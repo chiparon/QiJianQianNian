@@ -1,99 +1,60 @@
-import { getPorcelainById } from '../mock/data'
-import type { ModelInfo, ReconstructTask, TaskStatus } from '../types/porcelain'
-
-/**
- * PorcelainReconstructionService —— 三维重建服务接口。
- *
- * 默认调用真实后端（Python + TripoSR，地址见 VITE_RECONSTRUCT_BASE）。
- * 设置 VITE_USE_MOCK=true 时回退到前端 Mock（用于无后端演示）。
- */
-
-const BASE: string = import.meta.env.VITE_RECONSTRUCT_BASE ?? 'http://localhost:8000'
-const USE_MOCK: boolean = import.meta.env.VITE_USE_MOCK === 'true'
-
-const MOCK_DURATION = 2400
-const mockTasks = new Map<string, { status: TaskStatus; model?: ModelInfo }>()
-let mockSeq = 0
-const delay = (ms: number) => new Promise((r) => setTimeout(r, ms))
-
-async function httpJson<T>(url: string, options?: RequestInit): Promise<T> {
-  let res: Response
-  try {
-    res = await fetch(url, options)
-  } catch {
-    throw new Error('无法连接三维重建服务，请确认后端已启动（http://localhost:8000）')
+import { request } from '../api/client'
+import type {
+  CurrentPorcelain,
+  ModelInfo,
+  MouthChoice,
+  ReconstructTask,
+} from '../types/porcelain'
+export function asCurrent(model: ModelInfo): CurrentPorcelain {
+  return {
+    id: model.porcelain.id,
+    name: model.porcelain.name,
+    imageUrl: model.porcelain.imageUrl ?? null,
+    modelUrl: model.modelUrl,
+    previewUrl: model.mode === 'multiview' ? undefined : model.previewUrl,
+    engine: model.engine,
+    heatmapUrl: model.heatmapUrl,
+    source: 'uploaded',
+    status: 'success',
+    dynasty: null,
+    category: model.recognition?.category ?? null,
+    porcelain: model.porcelain,
+    recognition: model.recognition ?? null,
+    report: model.report,
   }
-  if (!res.ok) {
-    let detail = ''
-    try {
-      const body = await res.json()
-      detail = body?.detail ?? ''
-    } catch {
-      /* ignore */
-    }
-    throw new Error(detail || `HTTP ${res.status}`)
-  }
-  return (await res.json()) as T
 }
-
-interface BackendModelResponse {
-  modelUrl: string
-  heatmapUrl: string
-  report: ModelInfo['report']
-  shape: ModelInfo['shape']
-  note: string
-}
-
 export const PorcelainReconstructionService = {
-  async reconstruct(image: File | string): Promise<ReconstructTask> {
-    if (USE_MOCK) {
-      const taskId = `task-${Date.now()}-${++mockSeq}`
-      mockTasks.set(taskId, { status: 'processing' })
-      setTimeout(() => {
-        const s = mockTasks.get(taskId)
-        if (s) {
-          s.status = 'success'
-          s.model = {
-            porcelain: getPorcelainById('yuan-qinghua'),
-            modelUrl: null,
-            note: 'Mock 示意结果（未运行真实重建）。',
-          }
-        }
-      }, MOCK_DURATION)
-      return { taskId, status: 'processing' }
-    }
-
-    const form = new FormData()
-    form.append('file', image instanceof File ? image : new Blob([image], { type: 'image/png' }))
-    return httpJson<ReconstructTask>(`${BASE}/api/reconstruct`, { method: 'POST', body: form })
+  async reconstruct(
+    image: File | string,
+    engine?: string,
+    mouth: MouthChoice = 'auto',
+  ): Promise<ReconstructTask> {
+    if (!(image instanceof File)) throw new Error('请选择本地图片')
+    const body = new FormData()
+    body.append('file', image)
+    if (engine && engine !== 'auto') body.append('engine', engine)
+    if (mouth !== 'auto') body.append('mouth', mouth)
+    return request('/reconstruct', { method: 'POST', body })
   },
-
-  async getTaskStatus(taskId: string): Promise<TaskStatus> {
-    if (USE_MOCK) {
-      await delay(60)
-      return mockTasks.get(taskId)?.status ?? 'error'
-    }
-    const res = await httpJson<{ status: TaskStatus }>(`${BASE}/api/task/${taskId}`)
-    return res.status
+  getTask(taskId: string): Promise<ReconstructTask> {
+    return request('/task/' + taskId)
   },
-
-  async getModel(taskId: string): Promise<ModelInfo> {
-    if (USE_MOCK) {
-      await delay(60)
-      const s = mockTasks.get(taskId)
-      if (!s?.model) throw new Error('模型尚未生成或生成失败')
-      return s.model
-    }
-    const data = await httpJson<BackendModelResponse>(`${BASE}/api/model/${taskId}`)
-    return {
-      porcelain: getPorcelainById('yuan-qinghua'),
-      modelUrl: data.modelUrl,
-      heatmapUrl: data.heatmapUrl,
-      shape: data.shape,
-      report: data.report,
-      note: data.note,
-    }
+  /** 环绕建档：2～40 张多视角照片，走摄影测量（Meshroom）。 */
+  async reconstructMultiview(files: File[]): Promise<ReconstructTask> {
+    if (files.length < 2) throw new Error('至少需要 2 张照片')
+    if (files.length > 40) throw new Error('最多 40 张照片')
+    const body = new FormData()
+    files.forEach((file) => body.append('files', file))
+    return request('/reconstruct/multiview', { method: 'POST', body })
+  },
+  async getTaskStatus(taskId: string) {
+    return (await this.getTask(taskId)).status
+  },
+  getModel(taskId: string): Promise<ModelInfo> {
+    return request('/model/' + taskId)
+  },
+  deleteModel(taskId: string): Promise<{ ok: boolean; removedFiles: number }> {
+    return request('/models/' + taskId, { method: 'DELETE' })
   },
 }
-
 export default PorcelainReconstructionService

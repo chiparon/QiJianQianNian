@@ -1,65 +1,88 @@
-import { useState } from 'react'
-import { PorcelainViewer } from '../../components/PorcelainViewer'
-import { AIExplainPanel } from '../../components/AIExplainPanel'
-import { EvolutionModeSwitch } from '../../components/EvolutionModeSwitch'
-import { getPorcelainById } from '../../mock/data'
-import { usePorcelainModel } from '../../stores/PorcelainModelManager'
-
-const defaultPorcelain = getPorcelainById('song-ruyao')
+import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { PorcelainViewer } from "../../components/PorcelainViewer";
+import { AIExplainPanel } from "../../components/AIExplainPanel";
+import { useCatalog } from "../../stores/Platform";
+import type { Porcelain } from "../../types/porcelain";
 
 export default function AIExplain() {
-  const { current, clearCurrent } = usePorcelainModel()
-  const [selectedPartId, setSelectedPartId] = useState('neck')
-
-  const personalized = !!current && !!current.porcelain
-  const porcelain = personalized ? current.porcelain! : defaultPorcelain
+  const { items, error, loading } = useCatalog();
+  const [params, setParams] = useSearchParams();
+  const artifactParam = params.get("artifact");
+  const porcelain = items.find((item) => item.id === artifactParam) ?? items[0];
 
   return (
-    <div className="mx-auto max-w-6xl px-6 py-12">
-      <h1 className="font-display text-3xl font-semibold text-ink">AI 瓷器讲解</h1>
+    <div className="page-shell">
+      <h1 className="font-display text-3xl">AI瓷器讲解</h1>
       <p className="mt-2 text-sm text-ink-soft">
-        点击器物任意部位，AI 为你讲解该部位的形制、历史与相关知识。
+        点击三维器物部位，结合馆藏资料提问并查看来源。
       </p>
-
-      {personalized && (
-        <div className="mt-6 flex flex-col gap-4">
-          <EvolutionModeSwitch label="我的瓷器 · AI 讲解" backLabel="返回示例讲解" onBack={clearCurrent} />
-          {current.imageUrl && (
-            <div className="panel flex items-center gap-4 p-4">
-              <img
-                src={current.imageUrl}
-                alt="上传瓷器"
-                className="h-20 w-20 shrink-0 rounded-sm border border-ink/10 object-cover"
-              />
-              <div>
-                <span className="eyebrow">上传对象</span>
-                <p className="font-display text-ink">{current.name}</p>
-                <p className="mt-0.5 text-xs text-ink-soft/70">若有对应三维模型将优先展示。</p>
-              </div>
-            </div>
-          )}
-        </div>
+      {porcelain ? (
+        <>
+          <select
+            aria-label="讲解器物"
+            className="field mt-6 sm:w-auto sm:max-w-full"
+            value={porcelain.id}
+            onChange={(e) => {
+              const next = new URLSearchParams(params);
+              next.set("artifact", e.target.value);
+              setParams(next, { replace: true });
+            }}
+          >
+            {items.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.dynastyName} · {item.name}
+              </option>
+            ))}
+          </select>
+          <ArtifactExplanation key={porcelain.id} porcelain={porcelain} />
+        </>
+      ) : (
+        <p className="mt-10">
+          {error || (loading ? "加载馆藏…" : "馆藏数据为空")}
+        </p>
       )}
+    </div>
+  );
+}
 
-      <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[1fr_380px]">
-        <div className="panel h-[520px] overflow-hidden bg-ivory/40">
+function ArtifactExplanation({ porcelain }: { porcelain: Porcelain }) {
+  const [part, setPart] = useState("body");
+
+  return (
+    <div className="mt-6 grid gap-5 sm:mt-8 sm:gap-8 lg:grid-cols-[1fr_400px]">
+      <div>
+        <div className="panel h-[360px] overflow-hidden sm:h-[440px] lg:h-[520px]">
           <PorcelainViewer
+            photoTexture={!!porcelain.textureProjection}
+            frontAccurate={
+              porcelain.textureProjection?.geometry === "front-silhouette"
+            }
+            modelUrl={porcelain.modelUrl}
             shape={porcelain.shape}
             glaze={porcelain.glaze}
             parts={porcelain.parts}
-            selectedPartId={selectedPartId}
-            onPartSelect={setSelectedPartId}
-            className="h-full w-full"
+            selectedPartId={part}
+            onPartSelect={setPart}
+            showControls
           />
         </div>
-
-        <AIExplainPanel
-          porcelain={porcelain}
-          selectedPartId={selectedPartId}
-          onSelectPart={setSelectedPartId}
-          personalized={personalized}
-        />
+        <p className="mt-3 text-xs text-ink-soft">
+          拖动旋转 · 滚轮缩放 · 右键平移 · 双击聚焦
+        </p>
+        {porcelain.imageUrl && (
+          <img
+            src={porcelain.imageUrl}
+            alt={porcelain.name}
+            className="mt-4 h-32 w-full object-contain sm:mt-5 sm:h-40"
+          />
+        )}
       </div>
+      <AIExplainPanel
+        porcelain={porcelain}
+        selectedPartId={part}
+        onSelectPart={setPart}
+      />
     </div>
-  )
+  );
 }
