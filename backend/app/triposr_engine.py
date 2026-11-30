@@ -137,6 +137,10 @@ def get_model():
 def release():
     """把 TripoSR 从显存里卸掉，给别的引擎腾地方；下次重建会自动重新加载。"""
     global _model
+    with _preload_lock:
+        preload = _preload_thread
+    if preload is not None and preload.is_alive():
+        preload.join()
     if _model is None:
         return False
     with _lock:

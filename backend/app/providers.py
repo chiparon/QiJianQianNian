@@ -23,6 +23,10 @@ class ProviderError(RuntimeError):
     pass
 
 
+class ProviderNotConfigured(ProviderError):
+    pass
+
+
 class NoRedirect(request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         raise error.HTTPError(req.full_url, code, '接口发生重定向', headers, fp)
@@ -30,7 +34,7 @@ class NoRedirect(request.HTTPRedirectHandler):
 
 def post_json(url, body, headers, secret, timeout=180):
     if not secret:
-        raise ProviderError('模型服务尚未配置密钥')
+        raise ProviderNotConfigured('模型服务尚未配置密钥')
     req = request.Request(url, data=json.dumps(body, ensure_ascii=False).encode('utf-8'),
                           headers={'Content-Type': 'application/json', **headers}, method='POST')
     try:

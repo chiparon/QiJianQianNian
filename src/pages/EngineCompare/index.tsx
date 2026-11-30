@@ -25,7 +25,8 @@ function formatBytes(bytes?: number): string {
   return (bytes / 1024 / 1024).toFixed(2) + " MB"
 }
 
-function ResultCard({ result }: { result: EngineResult }) {
+function ResultCard({ result, showTexture }: { result: EngineResult; showTexture: boolean }) {
+  const modelUrl = (showTexture && result.texturedMeshUrl) || result.meshUrl
   return (
     <div className="panel flex flex-col overflow-hidden">
       <div className="flex items-center justify-between border-b border-ink/10 px-5 py-3">
@@ -38,11 +39,14 @@ function ResultCard({ result }: { result: EngineResult }) {
             : result.status}
         </span>
       </div>
-      {result.status === "success" && result.meshUrl ? (
+      {result.status === "success" && modelUrl ? (
         <>
           <div className="h-[300px] bg-ivory/40 sm:h-[360px]">
-            <ModelCompareViewer url={result.meshUrl} />
+            <ModelCompareViewer url={modelUrl} />
           </div>
+          {showTexture && result.textureWarning && (
+            <p className="px-5 pb-2 text-xs text-ink-soft">{result.textureWarning}</p>
+          )}
           <dl className="grid grid-cols-2 gap-x-4 gap-y-2 border-t border-ink/10 px-5 py-4 text-xs sm:grid-cols-3">
             <div>
               <dt className="text-ink-soft">顶点</dt>
@@ -61,7 +65,7 @@ function ResultCard({ result }: { result: EngineResult }) {
               <dd>{result.euler}</dd>
             </div>
             <div>
-              <dt className="text-ink-soft">GLB 大小</dt>
+              <dt className="text-ink-soft">几何 GLB</dt>
               <dd>{formatBytes(result.glbSizeBytes)}</dd>
             </div>
           </dl>
@@ -82,6 +86,7 @@ export default function EngineCompare() {
   const [picked, setPicked] = useState<EngineName[]>(["triposr", "hunyuan"])
   const [ready, setReady] = useState<Record<string, boolean>>({})
   const [job, setJob] = useState<EngineCompareJob | null>(null)
+  const [showTexture, setShowTexture] = useState(true)
   const [error, setError] = useState("")
   const inputRef = useRef<HTMLInputElement>(null)
   const activeRef = useRef(true)
@@ -165,11 +170,7 @@ export default function EngineCompare() {
         同一张照片分别用不同引擎生成，统一朝向和尺度，直接比较几何细节与工程表现。
       </p>
       <p className="mt-1 text-xs text-ink-soft">
-        这里只导出灰模，为的是排除贴图干扰、只看几何；带照片纹理的成品在{" "}
-        <Link to="/reconstruction" className="text-gold underline">
-          三维复原
-        </Link>
-        。
+        照片纹理来自同一张输入图，背面使用镜像。关闭纹理可直接查看几何。
       </p>
 
       {!user ? (
@@ -264,6 +265,16 @@ export default function EngineCompare() {
             )}
             {job && (
               <>
+                {Object.values(job.results ?? {}).some((result) => result.texturedMeshUrl) && (
+                  <label className="inline-flex items-center gap-2 text-sm text-ink">
+                    <input
+                      type="checkbox"
+                      checked={showTexture}
+                      onChange={(event) => setShowTexture(event.target.checked)}
+                    />
+                    显示照片纹理
+                  </label>
+                )}
                 {running && (
                   <div className="panel flex items-center gap-3 p-4 text-sm">
                     <span className="h-5 w-5 animate-spin rounded-full border-2 border-gold/30 border-t-gold" />
@@ -279,6 +290,7 @@ export default function EngineCompare() {
                     <ResultCard
                       key={name}
                       result={job.results?.[name] ?? { engine: name, status: "pending" }}
+                      showTexture={showTexture}
                     />
                   ))}
                 </div>

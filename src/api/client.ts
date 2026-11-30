@@ -6,6 +6,10 @@ const API_BASE: string =
 const TOKEN_KEY = 'qjqn-native-token'
 const assetAccessCache = new Map<string, Promise<string>>()
 
+export function getAccessToken() {
+  return localStorage.getItem(TOKEN_KEY)
+}
+
 export function setAccessToken(token?: string | null) {
   assetAccessCache.clear()
   if (token) localStorage.setItem(TOKEN_KEY, token)
@@ -25,7 +29,7 @@ export function backendEndpoint(path: string): string {
 async function resolvePrivateAsset(path: string, headers: Headers) {
   const parsed = new URL(path, BACKEND_ORIGIN || window.location.origin)
   if (parsed.searchParams.has('ticket')) return resolveBackendUrl(path) ?? path
-  const cacheKey = `${localStorage.getItem(TOKEN_KEY) ?? ''}:${parsed.pathname}`
+  const cacheKey = `${getAccessToken() ?? ''}:${parsed.pathname}`
   let pending = assetAccessCache.get(cacheKey)
   if (!pending) {
     pending = fetch(
@@ -76,7 +80,7 @@ export async function request<T>(
   options: RequestInit = {},
 ): Promise<T> {
   const headers = new Headers(options.headers)
-  const accessToken = localStorage.getItem(TOKEN_KEY)
+  const accessToken = getAccessToken()
   if (accessToken) headers.set('Authorization', `Bearer ${accessToken}`)
   if (!(options.body instanceof FormData))
     headers.set('Content-Type', 'application/json')

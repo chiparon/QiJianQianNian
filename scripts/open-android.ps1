@@ -9,4 +9,3 @@ $studio = if ($env:CAPACITOR_ANDROID_STUDIO_PATH -and (Test-Path -LiteralPath $e
 if (-not (Test-Path -LiteralPath $studio)) { throw "Android Studio not found: $studio" }
 
 Start-Process -FilePath $studio -ArgumentList (Join-Path $projectRoot 'android')
-

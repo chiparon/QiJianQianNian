@@ -1,12 +1,19 @@
 import { Suspense, useMemo, useRef } from 'react'
 import * as THREE from 'three'
-import { Canvas, useThree } from '@react-three/fiber'
-import { ContactShadows, OrbitControls, useGLTF } from '@react-three/drei'
+import { Canvas, useLoader, useThree } from '@react-three/fiber'
+import { ContactShadows, OrbitControls } from '@react-three/drei'
+import { GLTFLoader } from 'three-stdlib'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
+import { backendEndpoint, getAccessToken } from '../../api/client'
+
+class EngineCompareLoader extends GLTFLoader {}
 
 /** 加载 GLB 并按自身包围盒居中，底部落在 y=0，保证不同引擎模型取景一致。 */
 function CenteredModel({ url }: { url: string }) {
-  const { scene: original } = useGLTF(url)
+  const { scene: original } = useLoader(EngineCompareLoader, backendEndpoint(url), (loader) => {
+    const token = getAccessToken()
+    loader.setRequestHeader(token ? { Authorization: `Bearer ${token}` } : {})
+  })
   const { scene, center, size } = useMemo(() => {
     const cloned = original.clone(true)
     const box = new THREE.Box3().setFromObject(cloned)

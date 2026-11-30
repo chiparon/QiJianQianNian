@@ -5,6 +5,7 @@ sf3d（本地，需显式选择）、hunyuan（本地多模态形状，需显式
 多图引擎：meshroom（本地摄影测量，独立入口）。
 """
 import os
+import threading
 from pathlib import Path
 
 from . import config
@@ -54,6 +55,7 @@ def _auto_order():
 
 # 会占用显存的生成式引擎；8GB 卡上让它们同时驻留会把扩散步拖慢十倍。
 _GPU_ENGINES = ("triposr", "hunyuan")
+_inference_lock = threading.Lock()
 
 
 def _release_others(target: str) -> None:
@@ -90,8 +92,9 @@ def reconstruct(image_bytes, progress, engine=None):
             continue
         try:
             module = __import__(f"app.{name}_engine", fromlist=["reconstruct"])
-            _release_others(name)
-            return module.reconstruct(image_bytes, progress), name
+            with _inference_lock:
+                _release_others(name)
+                return module.reconstruct(image_bytes, progress), name
         except Exception as exc:
             errors.append(f"{name}: {exc}")
             if requested != "auto":

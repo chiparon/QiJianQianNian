@@ -8,6 +8,7 @@ export type ShapeProfile = Array<[number, number]>
 
 /** 别名：轮廓类型在查看器组件中的惯用名 */
 export type PorcelainShape = ShapeProfile
+export type MouthChoice = 'auto' | 'open' | 'covered'
 
 export interface GlazeStyle {
   /** 材质基色（celadon 为青釉色，bluewhite/fencai 为近白釉色） */
@@ -16,6 +17,8 @@ export interface GlazeStyle {
   metalness: number
   clearcoat: number
   decoration: DecorationStyle
+  exposedClayFoot?: boolean
+  bumpScale?: number
 }
 
 export interface PorcelainParams {
@@ -64,9 +67,13 @@ export interface Porcelain {
   originalName?: string
   textureProjection?: {
     version: number
+    geometry?: 'front-silhouette' | 'photo-aligned'
     coverage: 'front-half' | 'symmetric-full'
     method: string
     sourceBounds: number[]
+    mouth?: 'open' | 'covered' | 'unknown'
+    mouthSource?: 'photo' | 'user' | 'uncertain'
+    handleOpenings?: number
   }
 }
 
@@ -173,6 +180,8 @@ export interface ReconstructTask {
 
 /** 三维重建得到的模型信息。modelUrl 为真实 GLB 地址，Mock 时为 null（用程序化轮廓）。 */
 export interface ModelInfo {
+  mode?: 'multiview'
+  engine?: string
   /** 程序化兜底瓷器（Mock 或真实后端缺失时用于展示/识别） */
   porcelain: Porcelain
   modelUrl: string | null
@@ -217,6 +226,7 @@ export interface CurrentPorcelain {
   imageUrl: string | null
   modelUrl: string | null
   previewUrl?: string
+  engine?: ModelInfo['engine']
   heatmapUrl?: string | null
   source: ModelSource
   status: TaskStatus

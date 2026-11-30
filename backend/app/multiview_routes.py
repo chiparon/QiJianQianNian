@@ -44,12 +44,14 @@ def _rotation_for_orientation(axis):
     return tt.rotation_matrix(-np.pi / 2, [1, 0, 0])
 
 
-def _normalize_scene(scene):
-    """复刻 orient_upright + normalize_mesh，但对整个场景统一变换、保留贴图。"""
-    bounds = scene.bounds
-    extents = bounds[1] - bounds[0]
-    axis = int(np.argmax(extents))
-    scene.apply_transform(_rotation_for_orientation(axis))
+def _normalize_scene(scene, camera_up=None):
+    """对整个场景统一变换、保留贴图。"""
+    import trimesh
+
+    if camera_up is not None:
+        scene.apply_transform(trimesh.geometry.align_vectors(camera_up, [0, 1, 0]))
+    else:
+        scene.apply_transform(_rotation_for_orientation(int(np.argmax(scene.extents))))
 
     bounds = scene.bounds
     center = (bounds[0] + bounds[1]) / 2.0
@@ -91,7 +93,7 @@ def _run_multiview(task_id, image_paths):
             import trimesh
 
             scene = trimesh.load(raw_glb, force="scene")
-            scene = _normalize_scene(scene)
+            scene = _normalize_scene(scene, mesh.metadata.get("camera_up"))
 
             full_glb = Path(config.OUTPUT_DIR) / f"{task_id}.glb"
             scene.export(str(full_glb))

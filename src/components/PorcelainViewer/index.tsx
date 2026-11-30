@@ -11,12 +11,15 @@ import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import {
   ContactShadows,
+  Environment,
   Html,
+  Lightformer,
   OrbitControls,
   useGLTF,
 } from "@react-three/drei";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import { createGlazeTexture } from "./textures";
+import { createPhotoMaterial, photoSurfaceGeometry } from "./photoMaterial";
 import type {
   GlazeStyle,
   PorcelainPart,
@@ -33,6 +36,8 @@ export interface PorcelainViewerProps {
   /** 未来后端返回的 GLB 地址，优先于 shape 使用；加载失败时回退到程序化轮廓 */
   modelUrl?: string;
   photoTexture?: boolean;
+  frontAccurate?: boolean;
+  showcase?: boolean;
   /** 不确定性热力图 GLB 地址（与 modelUrl 同坐标系，用于切换显示） */
   heatmapUrl?: string;
   /** true 显示热力图，false 显示原始纹理 */
@@ -231,30 +236,47 @@ function HighlightSegment({
 
 function GLTFModel({
   url,
+  photoGlaze,
+  showcase = false,
   visible = true,
   parts,
   onPartSelect,
   region,
 }: {
   url: string;
+  photoGlaze?: GlazeStyle;
+  showcase?: boolean;
   visible?: boolean;
   parts?: PorcelainPart[];
   onPartSelect?: (id: string) => void;
   region?: { yMin: number; yMax: number };
 }) {
   const { scene: original } = useGLTF(url);
-  const scene = useMemo(() => {
+  const { scene, generatedGeometries } = useMemo(() => {
     const cloned = original.clone(true);
+    const generatedGeometries = new Map<THREE.BufferGeometry, THREE.BufferGeometry>();
     cloned.traverse((obj) => {
       const mesh = obj as THREE.Mesh;
       if (mesh.isMesh) {
+        const prepareMaterial = (material: THREE.Material) => {
+          const photo = material as THREE.MeshBasicMaterial;
+          if (!photoGlaze || !photo.isMeshBasicMaterial || !photo.map)
+            return material.clone();
+          if (!mesh.geometry.getAttribute("normal")) {
+            const sourceGeometry = mesh.geometry;
+            const geometry = generatedGeometries.get(sourceGeometry) ?? photoSurfaceGeometry(sourceGeometry);
+            generatedGeometries.set(sourceGeometry, geometry);
+            mesh.geometry = geometry;
+          }
+          return createPhotoMaterial(photo, photo.map, photoGlaze, showcase);
+        };
         mesh.material = Array.isArray(mesh.material)
-          ? mesh.material.map((m) => m.clone())
-          : mesh.material.clone();
+          ? mesh.material.map(prepareMaterial)
+          : prepareMaterial(mesh.material);
       }
     });
-    return cloned;
-  }, [original]);
+    return { scene: cloned, generatedGeometries };
+  }, [original, photoGlaze, showcase]);
   useEffect(() => {
     scene.visible = visible;
     scene.traverse((obj) => {
@@ -288,7 +310,7 @@ function GLTFModel({
                 )
                 .replace(
                   "#include <color_fragment>",
-                  `#include <color_fragment>\nif(abs(qjqnY-${region.yMin.toFixed(4)})<0.09 || abs(qjqnY-${region.yMax.toFixed(4)})<0.09) diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.79,0.66,0.35),0.8);`,
+                  `#include <color_fragment>\nfloat regionFade = smoothstep(${(region.yMin - .35).toFixed(4)}, ${(region.yMin + .35).toFixed(4)}, qjqnY) * (1.0 - smoothstep(${(region.yMax - .35).toFixed(4)}, ${(region.yMax + .35).toFixed(4)}, qjqnY)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.79,0.66,0.35), .13 * regionFade);`,
                 );
             };
             m.customProgramCacheKey = () =>
@@ -301,6 +323,7 @@ function GLTFModel({
   }, [scene, visible, region?.yMin, region?.yMax]);
   useEffect(
     () => () => {
+      generatedGeometries.forEach((geometry) => geometry.dispose());
       scene.traverse((obj) => {
         const mesh = obj as THREE.Mesh;
         if (mesh.isMesh)
@@ -310,7 +333,7 @@ function GLTFModel({
           ).forEach((m) => m.dispose());
       });
     },
-    [scene],
+    [scene, generatedGeometries],
   );
   return (
     <primitive
@@ -330,6 +353,86 @@ function LoadingFallback() {
     <Html center>
       <div className="whitespace-nowrap text-xs text-ink-soft">模型加载中…</div>
     </Html>
+  );
+}
+
+function CeramicStudio({ showcase }: { showcase: boolean }) {
+  if (showcase) {
+    return (
+      <Environment resolution={128} frames={1}>
+        <Lightformer
+          intensity={4.3}
+          position={[-4, 3, 5]}
+          target={[0, 0, 0]}
+          scale={[2.6, 6, 1]}
+        />
+        <Lightformer
+          intensity={3.4}
+          position={[5, 2, -4]}
+          target={[0, 0, 0]}
+          scale={[1.8, 6, 1]}
+        />
+        <Lightformer
+          intensity={1.6}
+          position={[0, 5, 1]}
+          target={[0, 0, 0]}
+          scale={[5, 3, 1]}
+        />
+      </Environment>
+    );
+  }
+  return (
+    <Environment resolution={128} frames={1}>
+      <Lightformer
+        intensity={2.3}
+        position={[-4, 4, 6]}
+        target={[0, 0, 0]}
+        scale={[4, 7, 1]}
+      />
+      <Lightformer
+        intensity={1.5}
+        position={[5, 1, -5]}
+        target={[0, 0, 0]}
+        scale={[2, 7, 1]}
+      />
+      <Lightformer
+        intensity={1.2}
+        position={[0, 7, -1]}
+        target={[0, 0, 0]}
+        scale={[6, 3, 1]}
+      />
+    </Environment>
+  );
+}
+
+function ShowcasePedestal({ radius }: { radius: number }) {
+  const outline = useMemo(() => [
+    new THREE.Vector2(0, -1.24),
+    new THREE.Vector2(radius * .96, -1.24),
+    new THREE.Vector2(radius * .99, -1.13),
+    new THREE.Vector2(radius, -.96),
+    new THREE.Vector2(radius, -.22),
+    new THREE.Vector2(radius * .99, -.10),
+    new THREE.Vector2(radius * .97, -.025),
+    new THREE.Vector2(0, -.025),
+  ], [radius]);
+  return (
+    <>
+      <mesh>
+        <latheGeometry args={[outline, 96]} />
+        <meshStandardMaterial color="#454038" roughness={.83} envMapIntensity={.45} />
+      </mesh>
+      <ContactShadows
+        position={[0, .012, 0]}
+        opacity={.62}
+        scale={radius * 1.95}
+        blur={2.4}
+        far={4}
+        resolution={256}
+        frames={1}
+        color="#18130e"
+      />
+    </>
   );
 }
 
@@ -357,6 +460,7 @@ function Rig({
   viewId,
   focusPoint,
   focusY,
+  zoomScale,
 }: {
   bounds: { minY: number; maxY: number; maxR: number };
   resetToken: number;
@@ -368,6 +472,7 @@ function Rig({
   viewId?: string;
   focusPoint?: [number, number, number];
   focusY?: number;
+  zoomScale: number;
 }) {
   const { camera } = useThree();
   const lastFocusY = useRef(focusY);
@@ -389,12 +494,12 @@ function Rig({
         .clone()
         .addScaledVector(
           direction,
-          Math.max(bounds.maxR * 2.4, (bounds.maxY - bounds.minY) * 0.85),
+          Math.max(bounds.maxR * 3.4, (bounds.maxY - bounds.minY) * 1.45) * zoomScale,
         ),
     );
     controlsRef.current.target.copy(target);
     controlsRef.current.update();
-  }, [focusY, camera, controlsRef, bounds]);
+  }, [focusY, camera, controlsRef, bounds, zoomScale]);
   useEffect(() => {
     if (!focusPoint || !controlsRef.current) return;
     const target = new THREE.Vector3(...focusPoint);
@@ -407,12 +512,12 @@ function Rig({
         .clone()
         .addScaledVector(
           direction,
-          Math.max(bounds.maxR * 2.4, (bounds.maxY - bounds.minY) * 0.85),
+          Math.max(bounds.maxR * 2.4, (bounds.maxY - bounds.minY) * 0.85) * zoomScale,
         ),
     );
     controlsRef.current.target.copy(target);
     controlsRef.current.update();
-  }, [focusPoint, camera, controlsRef, bounds]);
+  }, [focusPoint, camera, controlsRef, bounds, zoomScale]);
 
   useEffect(() => {
     if (resetToken <= 0) return;
@@ -446,10 +551,12 @@ function Rig({
 
 function ViewerControls({
   autoRotate,
+  frontAccurate,
   onToggleAutoRotate,
   onReset,
 }: {
   autoRotate: boolean;
+  frontAccurate: boolean;
   onToggleAutoRotate: () => void;
   onReset: () => void;
 }) {
@@ -458,14 +565,14 @@ function ViewerControls({
       <button
         type="button"
         onClick={onReset}
-        className="btn-ghost !min-h-9 whitespace-nowrap !px-2 !py-1 !text-[11px] sm:!px-3 sm:!py-1.5 sm:!text-xs"
+        className="btn-ghost !min-h-9 whitespace-nowrap !bg-paper/95 !px-2 !py-1 !text-[11px] sm:!px-3 sm:!py-1.5 sm:!text-xs"
       >
-        重置视角
+        {frontAccurate ? "回到正面" : "重置视角"}
       </button>
       <button
         type="button"
         onClick={onToggleAutoRotate}
-        className="btn-ghost !min-h-9 whitespace-nowrap !px-2 !py-1 !text-[11px] sm:!px-3 sm:!py-1.5 sm:!text-xs"
+        className="btn-ghost !min-h-9 whitespace-nowrap !bg-paper/95 !px-2 !py-1 !text-[11px] sm:!px-3 sm:!py-1.5 sm:!text-xs"
       >
         {autoRotate ? "停止旋转" : "自动旋转"}
       </button>
@@ -477,6 +584,8 @@ export function PorcelainViewer(props: PorcelainViewerProps) {
   const {
     modelUrl,
     photoTexture = false,
+    frontAccurate = false,
+    showcase = false,
     heatmapUrl,
     showHeatmap = false,
     shape,
@@ -493,7 +602,11 @@ export function PorcelainViewer(props: PorcelainViewerProps) {
     syncRef,
   } = props;
 
-  const [autoRotate, setAutoRotate] = useState(props.autoRotate ?? false);
+  const [autoRotate, setAutoRotate] = useState(
+    () =>
+      !!props.autoRotate &&
+      (!showcase || !window.matchMedia("(prefers-reduced-motion: reduce)").matches),
+  );
   const [localReset, setLocalReset] = useState(0);
   const [unobservedView, setUnobservedView] = useState(false);
   const [focusPoint, setFocusPoint] = useState<[number, number, number]>();
@@ -505,8 +618,10 @@ export function PorcelainViewer(props: PorcelainViewerProps) {
   const resolvedGlaze = glaze ?? DEFAULT_GLAZE;
 
   const bounds = useMemo(() => computeBounds(resolvedShape), [resolvedShape]);
-  const targetY = (bounds.maxY + bounds.minY) / 2;
-  const cameraDistance = Math.max(bounds.maxR * 4.5, bounds.maxY * 1.9, 38);
+  const targetY = (bounds.maxY + bounds.minY) / 2 - (showcase ? .45 : 0);
+  const fieldOfView = showcase ? 28 : (frontAccurate ? 16 : 40);
+  const zoomScale = Math.tan(THREE.MathUtils.degToRad(20)) / Math.tan(THREE.MathUtils.degToRad(fieldOfView / 2));
+  const cameraDistance = Math.max(bounds.maxR * 4.5, bounds.maxY * 1.9, 38) * zoomScale;
 
   const selectedPart = parts?.find((p) => p.id === selectedPartId);
   const highlightRegion = selectedPart
@@ -549,22 +664,32 @@ export function PorcelainViewer(props: PorcelainViewerProps) {
     <div className={"relative " + (className ?? "h-full w-full")}>
       <Canvas
         dpr={[1, 1.5]}
-        camera={{ position: [0, targetY, cameraDistance], fov: 40 }}
+        camera={{
+          position: [0, targetY + (showcase ? cameraDistance * .095 : 0), cameraDistance],
+          fov: fieldOfView,
+        }}
         gl={{ antialias: true, alpha: true }}
       >
-        <ambientLight intensity={1.4} />
-        <hemisphereLight args={["#ffffff", "#d8d2c2", 0.7]} />
-        <directionalLight position={[6, 10, 6]} intensity={1.9} />
-        <directionalLight
-          position={[-6, 4, -5]}
-          intensity={0.7}
-          color="#cfe0e8"
-        />
-        <pointLight
-          position={[0, targetY + 6, 6]}
-          intensity={0.5}
-          color="#ffffff"
-        />
+        {photoTexture && <CeramicStudio showcase={showcase} />}
+        {showcase ? (
+          <>
+            <hemisphereLight args={["#fff7e9", "#807164", .68]} />
+            <directionalLight position={[-5, 7, 8]} intensity={1.65} color="#fff8ec" />
+            <directionalLight position={[5, 5, -6]} intensity={.65} color="#f4f1e9" />
+          </>
+        ) : (
+          <>
+            <ambientLight intensity={photoTexture ? .75 : 1.4} />
+            <hemisphereLight args={["#ffffff", "#d8d2c2", photoTexture ? .50 : .7]} />
+            <directionalLight position={[6, 10, 6]} intensity={photoTexture ? .9 : 1.9} />
+            <directionalLight
+              position={[-6, 4, -5]}
+              intensity={photoTexture ? .30 : .7}
+              color="#cfe0e8"
+            />
+            <pointLight position={[0, targetY + 6, 6]} intensity={.5} color="#ffffff" />
+          </>
+        )}
 
         <Suspense fallback={<LoadingFallback />}>
           <group
@@ -589,10 +714,12 @@ export function PorcelainViewer(props: PorcelainViewerProps) {
               >
                 <GLTFModel
                   url={modelUrl}
+                  photoGlaze={photoTexture ? resolvedGlaze : undefined}
+                  showcase={showcase}
                   visible={!showHeatmap}
                   parts={parts}
                   onPartSelect={onPartSelect}
-                  region={highlightRegion}
+                  region={photoTexture ? undefined : highlightRegion}
                 />
               </ModelErrorBoundary>
             )}
@@ -609,29 +736,37 @@ export function PorcelainViewer(props: PorcelainViewerProps) {
             )}
             {!modelUrl && !heatmapUrl && vessel}
           </group>
+          {showcase && <ShowcasePedestal radius={bounds.maxR * 1.17} />}
         </Suspense>
 
-        {/* 展台 */}
-        <mesh position={[0, -0.45, 0]} receiveShadow>
-          <cylinderGeometry
-            args={[bounds.maxR * 1.35, bounds.maxR * 1.6, 0.9, 64]}
-          />
-          <meshStandardMaterial
-            color="#1e2a3a"
-            roughness={0.85}
-            metalness={0.08}
-          />
-        </mesh>
-
-        <ContactShadows
-          position={[0, 0.02, 0]}
-          opacity={0.35}
-          scale={bounds.maxR * 5}
-          blur={2.6}
-          far={3}
-          resolution={512}
-          color="#1e2a3a"
-        />
+        {!showcase && (
+          <>
+            <mesh position={[0, -0.45, 0]} receiveShadow>
+              <cylinderGeometry
+                args={[
+                  bounds.maxR * (photoTexture ? 1.16 : 1.35),
+                  bounds.maxR * (photoTexture ? 1.23 : 1.6),
+                  0.9,
+                  64,
+                ]}
+              />
+              <meshStandardMaterial
+                color={photoTexture ? "#a69a85" : "#1e2a3a"}
+                roughness={0.85}
+                metalness={0.08}
+              />
+            </mesh>
+            <ContactShadows
+              position={[0, 0.02, 0]}
+              opacity={0.35}
+              scale={bounds.maxR * 5}
+              blur={2.6}
+              far={3}
+              resolution={512}
+              color="#1e2a3a"
+            />
+          </>
+        )}
 
         <OrbitControls
           ref={controlsRef}
@@ -643,7 +778,7 @@ export function PorcelainViewer(props: PorcelainViewerProps) {
           minDistance={bounds.maxR * 2.2}
           maxDistance={cameraDistance * 2.2}
           autoRotate={autoRotate}
-          autoRotateSpeed={1.1}
+          autoRotateSpeed={showcase ? .62 : 1.1}
           onChange={handleChange}
         />
 
@@ -657,6 +792,7 @@ export function PorcelainViewer(props: PorcelainViewerProps) {
           syncingRef={syncingRef}
           viewId={viewId}
           focusPoint={focusPoint}
+          zoomScale={zoomScale}
           focusY={
             selectedPart
               ? (selectedPart.yMin + selectedPart.yMax) / 2
@@ -673,6 +809,7 @@ export function PorcelainViewer(props: PorcelainViewerProps) {
       {showControls && (
         <ViewerControls
           autoRotate={autoRotate}
+          frontAccurate={frontAccurate}
           onToggleAutoRotate={() => setAutoRotate((v) => !v)}
           onReset={() => setLocalReset((v) => v + 1)}
         />

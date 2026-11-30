@@ -6,6 +6,7 @@
 
 输出带贴图 OBJ，再用 trimesh 加载为可操作网格。只做真实本地计算，不伪造结果。
 """
+import json
 import os
 import shutil
 import subprocess
@@ -46,6 +47,66 @@ def _find_textured_obj(output_dir):
     if not candidates:
         raise RuntimeError("Meshroom 运行结束但未找到输出 OBJ")
     return candidates[0]
+
+
+def _prepare_masked_pipeline(work, input_dir):
+    from PIL import Image
+
+    from .foreground import remove_background
+
+    masks = work / "masks"
+    masks.mkdir(exist_ok=True)
+    for index, image_path in enumerate(sorted(input_dir.iterdir()), start=1):
+        with Image.open(image_path) as image:
+            alpha = remove_background(image).getchannel("A")
+        mask = alpha.point(lambda value: 255 if value >= 128 else 0)
+        if mask.getextrema() != (0, 255):
+            raise RuntimeError(f"第 {index} 张照片无法分离器物，请换一张主体清楚的照片。")
+        mask.save(masks / f"{image_path.stem}.png")
+
+    template = Path(config.MESHROOM_DIR, "lib", "meshroom", "pipelines", "photogrammetry.mg")
+    pipeline = json.loads(template.read_text(encoding="utf-8"))
+    # Keep the original images for feature matching so the support can still aid calibration.
+    pipeline["graph"]["PrepareDenseScene_1"]["inputs"]["masksFolders"] = [str(masks)]
+    path = work / "masked-photogrammetry.mg"
+    path.write_text(json.dumps(pipeline), encoding="utf-8")
+    return path
+
+
+def _camera_up(cache_dir):
+    import numpy as np
+
+    cameras_file = max(
+        cache_dir.glob("StructureFromMotion/*/cameras.sfm"),
+        default=None,
+        key=lambda path: path.stat().st_mtime_ns,
+    )
+    if cameras_file is None:
+        return None
+    cameras = json.loads(cameras_file.read_text(encoding="utf-8"))
+    poses = [entry["pose"]["transform"] for entry in cameras.get("poses", [])]
+    if not poses:
+        return None
+    # AliceVision stores world-to-camera rotations column first. Image Y points down.
+    rotations = [
+        np.asarray(pose["rotation"], dtype=float).reshape(3, 3, order="F")
+        for pose in poses
+    ]
+    image_up = -np.mean(rotations, axis=0)[1]
+    length = np.linalg.norm(image_up)
+    if length <= 1e-6:
+        return None
+    image_up /= length
+    if len(poses) >= 4:
+        centers = np.asarray([pose["center"] for pose in poses], dtype=float)
+        _, spread, axes = np.linalg.svd(centers - centers.mean(axis=0), full_matrices=False)
+        orbit_normal = axes[-1]
+        agreement = float(orbit_normal @ image_up)
+        # Use the orbit plane only when the camera positions span a largely planar ring.
+        if spread[1] >= 0.35 * spread[0] and spread[2] < 0.25 * spread[1] and abs(agreement) > 0.85:
+            image_up = np.sign(agreement) * orbit_normal
+    # AliceVision's OBJ export rotates the SfM coordinate system 180 degrees about X.
+    return (image_up * [1, -1, -1]).tolist()
 
 
 def reconstruct(
@@ -97,9 +158,12 @@ def reconstruct(
                     src_path, input_dir / f"img_{index:03d}{ext}"
                 )
 
+            progress("分离器物与背景", 16)
+            pipeline = _prepare_masked_pipeline(work, input_dir)
             progress("SfM 特征提取与相机配准", 20)
             command = [
                 config.MESHROOM_BATCH,
+                "--pipeline", str(pipeline),
                 "--input", str(input_dir),
                 "--output", str(output_dir),
                 "--cache", str(cache_dir),
@@ -150,6 +214,7 @@ def reconstruct(
                 mesh = loaded
             progress("重建完成", 98)
             mesh.metadata["source_obj"] = str(obj_path)
+            mesh.metadata["camera_up"] = _camera_up(cache_dir)
             if export_glb is not None:
                 mesh.metadata["exported_glb"] = str(export_glb)
             return mesh

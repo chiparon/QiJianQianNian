@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { PorcelainViewer } from "../../components/PorcelainViewer";
 import {
   asCurrent,
@@ -16,11 +16,14 @@ const MAX_BYTES = 12 * 1024 * 1024;
 interface Shot {
   file: File;
   url: string;
+  fromSinglePhoto?: boolean;
 }
 
 export default function Multiview() {
   const { user } = useAuth(),
     { setCurrent, clearCurrent } = usePorcelainModel();
+  const [search] = useSearchParams();
+  const sourceTaskId = search.get("from");
   const [shots, setShots] = useState<Shot[]>([]),
     [dragging, setDragging] = useState(false),
     [task, setTask] = useState<ReconstructTask | null>(null),
@@ -40,6 +43,36 @@ export default function Multiview() {
       shotsRef.current.forEach((shot) => URL.revokeObjectURL(shot.url));
     };
   }, []);
+
+  useEffect(() => {
+    if (!user || !sourceTaskId) return;
+    const controller = new AbortController();
+    async function loadFrontPhoto(taskId: string) {
+      try {
+        const model = await service.getModel(taskId);
+        const url = model.porcelain.imageUrl;
+        if (!url || controller.signal.aborted) return;
+        const response = await fetch(url, { signal: controller.signal });
+        if (!response.ok) throw new Error("之前的照片无法读取");
+        const blob = await response.blob();
+        if (controller.signal.aborted) return;
+        const file = new File([blob], "正面照片.jpg", { type: blob.type });
+        const previewUrl = URL.createObjectURL(file);
+        const previous = shotsRef.current;
+        if (previous.length >= MAX_IMAGES || previous.some((shot) => shot.fromSinglePhoto)) {
+          URL.revokeObjectURL(previewUrl);
+          return;
+        }
+        setShots([{ file, url: previewUrl, fromSinglePhoto: true }, ...previous]);
+      } catch {
+        if (!controller.signal.aborted) {
+          setError("未能带入上次的正面照片，可以从本机重新添加。");
+        }
+      }
+    }
+    void loadFrontPhoto(sourceTaskId);
+    return () => controller.abort();
+  }, [sourceTaskId, user?.id]);
 
   function addFiles(list: FileList | File[] | null) {
     if (!list) return;
@@ -141,12 +174,15 @@ export default function Multiview() {
         就行。
       </p>
       <p className="mt-1 text-xs text-ink-soft">
-        这一档不走推断，几何全部来自实拍，代价是慢：20 张照片大约 8–10 分钟。
+        建档需要相邻照片有足够重叠，底足等细节也要拍到。20 张照片通常需要数分钟。
       </p>
 
       {!user ? (
         <div className="panel mt-8 p-5">
-          <Link className="btn-gold w-full" to="/auth?next=/multiview">
+          <Link
+            className="btn-gold w-full"
+            to={`/auth?next=${encodeURIComponent(sourceTaskId ? `/multiview?from=${sourceTaskId}` : "/multiview")}`}
+          >
             登录后建档并保存模型
           </Link>
         </div>
@@ -158,6 +194,11 @@ export default function Multiview() {
               <p className="mt-2 text-sm leading-relaxed text-ink-soft">
                 沿一个方向匀速绕拍，每张之间转动约 15°，相邻照片重叠六成以上。
               </p>
+              {shots.some((shot) => shot.fromSinglePhoto) && (
+                <p className="mt-2 text-sm text-ink-soft">
+                  已带入上次的正面照片，请继续添加同一器物的其它角度。
+                </p>
+              )}
             </div>
 
             <div
@@ -274,7 +315,7 @@ export default function Multiview() {
               </div>
             ) : result ? (
               <PorcelainViewer
-                modelUrl={result.previewUrl ?? result.modelUrl ?? undefined}
+                modelUrl={result.modelUrl ?? result.previewUrl ?? undefined}
                 showControls
               />
             ) : (

@@ -11,12 +11,14 @@ from scipy.ndimage import binary_closing, binary_fill_holes, label, map_coordina
 from . import config
 from .foreground import remove_background
 
-PHOTO_SURFACE_VERSION = 3
+PHOTO_SURFACE_VERSION = 6
 
 
-def segment_photo(image):
+def segment_photo(image, *, keep_openings=False):
     alpha = np.asarray(remove_background(image))[:, :, 3]
-    mask = binary_fill_holes(binary_closing(alpha > 180, iterations=2))
+    mask = binary_closing(alpha > (150 if keep_openings else 180), iterations=2)
+    if not keep_openings:
+        mask = binary_fill_holes(mask)
     regions, count = label(mask)
     if not count: raise ValueError('照片未提取到器物前景')
     sizes = np.bincount(regions.ravel()); sizes[0] = 0
@@ -50,17 +52,34 @@ def photo_surface(image, mask=None, size=1536):
     sample_y=np.linspace(top,bottom,size)
     l=np.interp(sample_y,rows,left)[:,None]
     r=np.interp(sample_y,rows,right)[:,None]
-    angle=np.linspace(0,2*np.pi,size,endpoint=True)[None,:]
-    sample_x=(l+r)/2+(r-l)/2*np.sin(angle)
-    sample_rows=np.broadcast_to(sample_y[:,None],sample_x.shape)
-    pixels=np.asarray(image,dtype=np.float32)
-    sampled=np.stack([map_coordinates(pixels[:,:,c],[sample_rows,sample_x],order=1,mode='nearest') for c in range(3)],axis=-1)
-    # sin(theta)=sin(pi-theta)：前后同一x位置取相同照片颜色，侧面连续衔接。
+    angle = np.linspace(0, 2 * np.pi, size)
+    pixels = np.asarray(image, dtype=np.float32)
+    midpoint, radius = (l + r) / 2, (r - l) / 2
+
+    def sample_photo(horizontal):
+        x = midpoint + radius * horizontal
+        y = np.broadcast_to(sample_y[:, None], x.shape)
+        return np.stack([
+            map_coordinates(channel, [y, x], order=1, mode='nearest')
+            for channel in np.moveaxis(pixels, -1, 0)
+        ], axis=-1)
+
+    sampled = sample_photo(np.sin(angle))
+    for direction, middle in [(1, np.pi / 2), (-1, 3 * np.pi / 2)]:
+        offset = (angle - middle) / np.radians(32)
+        band = np.abs(offset) < 1
+        local = offset[band]
+        # Carry one continuous strip of the nearby motif across each seam.
+        # Feather its edges into the original projection on both sides.
+        neighbor = sample_photo(direction * (.79 + .105 * local))
+        taper = np.clip((1 - np.abs(local)) / .8, 0, 1)
+        weight = (taper * taper * (3 - 2 * taper))[None, :, None]
+        sampled[:, band] += (neighbor - sampled[:, band]) * weight
     atlas_image=Image.fromarray(np.round(sampled).astype(np.uint8))
     # JPEG 带有格式信息，glTF 导出将其嵌入为压缩纹理。
     buffer=io.BytesIO();atlas_image.save(buffer,format='JPEG',quality=94,subsampling=0)
     atlas_image=Image.open(io.BytesIO(buffer.getvalue()))
-    return profile,atlas_image,{'version':PHOTO_SURFACE_VERSION,'coverage':'symmetric-full','method':'正面照片纹饰投影与背面镜像','sourceBounds':[int(left.min()),top,int(right.max()),bottom]}
+    return profile,atlas_image,{'version':PHOTO_SURFACE_VERSION,'coverage':'symmetric-full','method':'正面照片投影、背面镜像及侧面纹路过渡','sourceBounds':[int(left.min()),top,int(right.max()),bottom]}
 
 
 def profile_mesh(profile,segments=128):
@@ -74,11 +93,16 @@ def profile_mesh(profile,segments=128):
     return trimesh.Trimesh(vertices=vertices,faces=faces,process=False)
 
 
-def apply_photo_texture(mesh,atlas):
-    mesh=mesh.copy()
+def apply_photo_texture(mesh,atlas,*,center_x=None):
+    vertices=np.asarray(mesh.vertices)
+    x = vertices[:, 0] if center_x is None else vertices[:, 0] - center_x
+    u=np.mod(np.arctan2(x,vertices[:,2])/(2*np.pi),1)
+    return attach_wrapped_photo_texture(mesh, atlas, u, preserve_normals=center_x is not None)
+
+
+def attach_wrapped_photo_texture(mesh, atlas, u, *, preserve_normals=True):
     vertices=np.asarray(mesh.vertices)
     lo,hi=mesh.bounds[:,1]
-    u=np.mod(np.arctan2(vertices[:,0],vertices[:,2])/(2*np.pi),1)
     v=(vertices[:,1]-lo)/(hi-lo)
     uv=np.column_stack([u,v])
     faces=mesh.faces.copy()
@@ -94,11 +118,18 @@ def apply_photo_texture(mesh,atlas):
             faces[face_id,corner]=duplicate[vertex_id]
     if extra_vertices:
         vertices=np.vstack([vertices,extra_vertices]);uv=np.vstack([uv,extra_uv])
+    textured=trimesh.Trimesh(vertices=vertices,faces=faces,process=False)
+    if preserve_normals:
+        normals = mesh.vertex_normals
+        textured.vertex_normals = np.vstack([normals, normals[list(duplicate)]])
+    return attach_photo_texture(textured, atlas, uv)
+
+
+def attach_photo_texture(mesh, atlas, uv):
     material=trimesh.visual.material.PBRMaterial(name='Visible photograph',baseColorTexture=atlas,
         baseColorFactor=[1.,1.,1.,1.],metallicFactor=0.,roughnessFactor=.9,doubleSided=True)
-    textured=trimesh.Trimesh(vertices=vertices,faces=faces,process=False)
-    textured.visual=trimesh.visual.texture.TextureVisuals(uv=uv,material=material)
-    return textured
+    mesh.visual=trimesh.visual.texture.TextureVisuals(uv=uv,material=material)
+    return mesh
 
 
 def export_photo_model(mesh,path):
@@ -124,12 +155,76 @@ def export_photo_model(mesh,path):
 
 
 def collection_surface(artifact,media):
+    from .catalog_handles import CATALOG_HANDLES, build_catalog_handle_mesh, prepare_catalog_surface
+    from .catalog_mouths import CATALOG_MOUTHS, build_catalog_vessel
+    from .catalog_texture import catalog_texture_version, texture_catalog_mesh
+    from .uncertainty import compute_coarse_shape
     image_path=Path(media)/f'{artifact["id"]}.jpg'
-    profile,atlas,projection=photo_surface(Image.open(image_path))
-    atlas.save(Path(media)/f'{artifact["id"]}.texture.jpg',quality=94,subsampling=0)
-    mesh=apply_photo_texture(profile_mesh(profile),atlas)
+    handles = CATALOG_HANDLES.get(artifact['id'])
+    with Image.open(image_path) as image:
+        surface = prepare_catalog_surface(image, handles)
+    mouth = CATALOG_MOUTHS.get(artifact['id'])
+    if handles:
+        mesh = build_catalog_handle_mesh(surface, handles, mouth)
+    elif mouth:
+        mesh = build_catalog_vessel(surface, mouth)
+    else:
+        mesh = surface.build_mesh()
+    profile = compute_coarse_shape(mesh, n=128)
+    model_method = '馆藏正面轮廓复原 · 厚度估计'
+    if mouth:
+        if handles:
+            preview = mesh.simplify_quadric_decimation(face_count=52000)
+            if preview.is_watertight and preview.euler_number == mesh.euler_number:
+                mesh = preview
+        mesh = texture_catalog_mesh(mesh, surface, handles, mouth=mouth)
+        surface.projection.update(
+            version=catalog_texture_version(mouth),
+            method='正面照片投影、侧面纹样补全与器口独立贴图',
+            mouth='open' if mouth.opening else 'covered',
+        )
+        model_method = '馆藏照片复原 · 口沿校准与内壁估计' if mouth.opening else '馆藏照片复原 · 保留可见盖形'
+    else:
+        if len(mesh.faces) > 24000:
+            mesh = mesh.simplify_quadric_decimation(face_count=24000)
+        mesh = surface.texture(mesh)
+    mesh.visual.material.baseColorTexture.save(Path(media)/f'{artifact["id"]}.texture.jpg',quality=95,subsampling=0)
     export_photo_model(mesh,Path(media)/f'{artifact["id"]}.glb')
     from .morphology import measure_profile
     return {**artifact,'shape':profile,'params':measure_profile(profile),
-        'modelUrl':f'/media/{artifact["id"]}.glb?v=photo-{PHOTO_SURFACE_VERSION}',
-        'textureProjection':projection,'modelMethod':'馆藏照片轮廓建模 + 前后镜像纹饰'}
+        'modelUrl':f'/media/{artifact["id"]}.glb?v=photo-{surface.projection["version"]}',
+        'textureProjection':surface.projection,'modelMethod':model_method}
+
+
+def retouch_collection_texture(artifact, media):
+    from .catalog_handles import CATALOG_HANDLES, prepare_catalog_surface
+    from .catalog_mouths import CATALOG_MOUTHS
+    from .catalog_texture import catalog_atlas, catalog_texture_version
+    existing = artifact.get('textureProjection') or {}
+    registered_mouth = existing.get('mouth') is not None
+    if not registered_mouth and existing.get('geometry') == 'front-silhouette':
+        raise ValueError('此模型采用正面投影，侧面纹饰过渡适用于环绕纹理模型。')
+    name = artifact['id']
+    spec = CATALOG_HANDLES.get(name) if registered_mouth else None
+    mouth = CATALOG_MOUTHS.get(name) if registered_mouth else None
+    version = catalog_texture_version(mouth)
+    if mouth and mouth.profile and existing.get('version') != version:
+        return collection_surface(artifact, media)
+    with Image.open(Path(media) / f'{name}.jpg') as image:
+        surface = prepare_catalog_surface(image, spec)
+    mesh_path = Path(media) / f'{name}.glb'
+    mesh = trimesh.load_mesh(mesh_path, process=False)
+    mesh = attach_photo_texture(mesh, catalog_atlas(surface, spec, mouth=mouth), mesh.visual.uv)
+    export_photo_model(mesh, mesh_path)
+    mesh.visual.material.baseColorTexture.save(Path(media) / f'{name}.texture.jpg', quality=95, subsampling=0)
+    return {
+        **artifact,
+        'modelUrl': f'/media/{name}.glb?v=photo-{version}',
+        'textureProjection': {
+            **existing,
+            'version': version,
+            'sourceBounds': surface.projection['sourceBounds'],
+            'method': '正面照片投影、侧面纹样补全与器口独立贴图' if mouth
+                      else '正面照片投影、侧面连续纹样补全与背面估计',
+        },
+    }

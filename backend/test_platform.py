@@ -98,6 +98,21 @@ class PlatformTests(unittest.TestCase):
         with patch('app.knowledge.text_completion',side_effect=ProviderError('服务超时')):
             self.assertEqual(self.client.post('/api/ask',json={'porcelainId':item['id'],'question':'制作工艺'}).status_code,502)
 
+    def test_ask_uses_catalog_excerpts_without_text_key(self):
+        item = self.items[0]
+        with patch.dict(os.environ, {'ATRIA_API_KEY': ''}):
+            for path, query in [
+                ('/api/ask', {'question': '制作工艺'}),
+                ('/api/ask/part', {'partId': 'mouth'}),
+            ]:
+                with self.subTest(path=path):
+                    response = self.client.post(path, json={'porcelainId': item['id'], **query})
+                    self.assertEqual(response.status_code, 200)
+                    result = response.json()
+                    self.assertIn('馆藏资料摘录', result['answer'])
+                    self.assertIn(f'[1] {item["name"]}', result['answer'])
+                    self.assertEqual(result['sources'][0]['url'], item['sources'][0]['url'])
+
     def test_model_privacy_persistence_and_restart(self):
         task_id='11111111-1111-4111-8111-111111111111'
         storage.save_reconstruction(task_id,{'taskId':task_id,'status':'success','porcelain':{'id':task_id},'created':time.time()},self.user['id'])

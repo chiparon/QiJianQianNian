@@ -368,6 +368,11 @@ export default function Learning() {
                     下载GLB
                   </a>
                 )}
+                {m.porcelain?.imageUrl && (
+                  <Link to={`/multiview?from=${m.taskId}`} className="btn-ghost">
+                    补拍环绕照片
+                  </Link>
+                )}
               </div>
             )}
             {m.status === "processing" && (

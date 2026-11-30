@@ -2,7 +2,13 @@
 
 瓷器智能学习与演化分析平台：文物库、单图三维重建、历史时间轴、形态对比、带来源的知识问答和互动学习。
 
-分支：`zjz`。各模块的已完成、未完成、数据缺口及与独立形态分支的区别见[分支完成情况](docs/branch-status.md)。
+## 馆藏与展示更新
+
+- 馆藏模型按照片校正器身轮廓和纹饰，并为器口单独建模。侧背纹饰与器口内壁深度来自单图估计。
+- 馆藏详情可以直达对应的 AI 讲解。切换文物时，照片、GLB 和问答上下文同步更新。
+- 首页展示北宋磁州窑梅瓶，可拖动旋转，点击展品名称打开馆藏详情。
+
+[器口和首页的效果预览](docs/zzh-previews/)
 
 ## 本机运行
 
@@ -14,13 +20,13 @@ npm run build
 ./start.ps1
 ```
 
-打开 http://127.0.0.1:8000 。启动脚本优先使用 `qjqn-gpu` Conda 环境；首次启动时会在后台下载并预热模型权重。服务同时提供前端页面与 API；开发时可另行运行 `npm run dev`，Vite 将 API、图片和模型请求转发至 8000 端口。Gemini 图片识别是可选增强项：未配置密钥或视觉服务暂时不可用时，系统会跳过器型识别并继续执行本地三维重建。
+打开 http://127.0.0.1:8000 。启动脚本优先使用 `backend/.venv`，其次使用 `qjqn-gpu` Conda 环境。首次启动时会在后台下载并预热模型权重。服务同时提供前端页面与 API。开发时可另行运行 `npm run dev`，Vite 将 API、图片和模型请求转发至 8000 端口。图片识别服务暂时不可用时，三维重建仍可继续。
 
 后端启动后会在后台预热当前使用的三维模型，网页和普通 API 不会被阻塞。`/health` 和三维复原页面会显示“读取权重、加载到 CUDA、已就绪”等状态；保持后端进程运行可避免重复冷加载。若只需运行不使用重建的轻量服务，可在 `.env` 设置 `QJQN_PRELOAD_MODELS=false`。
 
 ## Android 真机运行
 
-Android 端已经使用 Capacitor 接入，包名为 `cn.qijianqiannian.app`。本机工具位于 `D:\SoftWare`：Android Studio、JDK 21、Android SDK 36 与 Gradle 均由项目脚本自动识别，手机和电脑需连接同一局域网。
+Android 端使用 Capacitor，包名为 `cn.qijianqiannian.app`。构建需要 JDK 21 和 Android SDK 36。脚本支持读取环境变量、`backend/cache/android` 中的工具链和本机默认安装路径。手机和电脑需连接同一局域网。
 
 ```powershell
 # 1. 自动把电脑当前局域网 IPv4 写入本机 Android 配置
@@ -80,7 +86,9 @@ Copy-Item backend/.env.example backend/.env
 | 配置 | 用途 |
 | --- | --- |
 | ATRIA_BASE_URL / ATRIA_MODEL / ATRIA_API_KEY | 知识问答、对比分析与解释题评阅 |
-| GOOGLE_GEMINI_BASE_URL / GEMINI_MODEL / GEMINI_API_KEY | 图片识别与馆藏资料翻译 |
+| QJQN_VISION_PROVIDER | `chat-completions` 让识图复用 ATRIA 地址、模型与密钥，默认 `gemini` |
+| ATRIA_REASONING_EFFORT / ATRIA_TIMEOUT_SECONDS | 可选推理强度与接口超时秒数 |
+| GOOGLE_GEMINI_BASE_URL / GEMINI_MODEL / GEMINI_API_KEY | Gemini 模式下的图片识别与馆藏资料翻译 |
 | TRIPOSR_RESOLUTION | 网格提取分辨率，默认 128 |
 | QJQN_DEVICE | `auto` 优先 CUDA，亦可强制设为 `cuda` 或 `cpu` |
 | QJQN_RECONSTRUCTION_ENGINE | `auto` 默认按 TripoSR→InstantMesh 顺序选择；也可显式指定 triposr/sf3d/instantmesh/hunyuan 一种。页面上的快速/精细开关会按请求覆盖这一项 |
@@ -92,16 +100,16 @@ Copy-Item backend/.env.example backend/.env
 ## 已接入功能
 
 - 文物库：20 件馆藏，唐、宋、元、明、清各 4 件；名称搜索、朝代与器型筛选、图片、尺寸、馆藏编号、来源与收藏。
-- 三维重建：可选器型识别、**快速（TripoSR，约 10 秒）与精细（Hunyuan3D，约 1 分钟）两档可在页面直接切换**、无视觉密钥降级、实际阶段进度、取消任务、简化浏览网格、完整 GLB 下载、模型保存与恢复，以及彻底删除任务及其上传图片和模型。
+- 三维重建：快速（TripoSR）与精细（Hunyuan3D）两档、器口状态选择、正面轮廓与纹饰校正、可选器型识别、任务进度、取消、完整 GLB 下载以及模型保存与删除。单图结果可以带入环绕建档。
 - 环绕建档（页面 `/multiview`）：上传 2–40 张环绕照片，走 Meshroom 摄影测量得到真实几何与实拍贴图；适合能绕器物一周拍摄的教学标本，展柜内文物仍走单图复原。
-- 多引擎同图对比（页面 `/engine-compare`）：同一张照片分别用不同引擎生成，统一朝向和尺度，并排展示可旋转模型与顶点、面数、几何水密、欧拉数、GLB 大小；导出前自动去除体积解码产生的微小退化碎片，保留主体。
+- 多引擎同图对比（页面 `/engine-compare`）：统一不同引擎产物的朝向和尺度，可并排查看几何与同源照片纹理，并比较顶点、面数、几何水密性、欧拉数和 GLB 大小。
 - 历史演化：可拖动时间轴；上传器物按器型和可见特征检索同类馆藏；缺少同类记录时显示空状态。
 - 形态对比：统一展示高度，计算口径、腹径、足径、比例和腹径位置；同步视角、部位对齐和带资料来源的 AI 差异分析。
 - AI 讲解：整体与部位问答、自由输入、当前器物上下文、TF-IDF 检索和馆藏引用。
 - 学习中心：注册登录、探索记录、学习时长、进度、收藏、判断、工艺、观察、排序和自由解释题；服务端判分与 AI 评阅。
 - 首页：根据已探索器型推荐未探索馆藏与未完成任务。
 
-馆藏数据与照片来自[克利夫兰艺术博物馆 Open Access](https://www.clevelandart.org/open-access)，逐件记录 CC0 许可和原始链接。历史器物三维形态采用前景分割后的照片轮廓建模，正面纹饰由原照片投影并嵌入GLB；上传器物采用本地三维引擎网格，同样保留正面照片纹饰。背面采用正面镜像纹理，前后对称。馆藏厘米尺寸与高度统一为30的展示坐标分别保存。
+馆藏数据与照片逐件记录 CC0 许可和原始链接。历史器物使用照片轮廓建模，上传单图使用本地三维引擎。正面纹饰来自原照片，侧背纹饰由单图估计。馆藏厘米尺寸与归一化为 30 的展示高度分别保存。[克利夫兰艺术博物馆 Open Access](https://www.clevelandart.org/open-access)
 
 ## 数据与隐私
 

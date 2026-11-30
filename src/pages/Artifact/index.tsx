@@ -59,12 +59,16 @@ export default function Artifact() {
           <Sources sources={item.sources} />
         </div>
         <div>
-          <div className="panel h-80 overflow-hidden sm:h-96">
+          <div
+            className="panel h-80 overflow-hidden sm:h-96"
+            style={{ backgroundImage: "radial-gradient(ellipse at 45% 32%, #fffdf8, #ece5d9)" }}
+          >
             <PorcelainViewer
               shape={item.shape}
               glaze={item.glaze}
               modelUrl={item.modelUrl}
               photoTexture={!!item.textureProjection}
+              frontAccurate={item.textureProjection?.geometry === "front-silhouette"}
               parts={item.parts}
               selectedPartId={part}
               onPartSelect={setPart}
@@ -74,9 +78,10 @@ export default function Artifact() {
           <div className="mt-3 flex flex-wrap gap-2">
             {item.parts.map((p) => (
               <button
-                className="btn-ghost !px-3 !py-1"
+                className="btn-ghost !px-3 !py-1 aria-pressed:border-gold/70 aria-pressed:bg-gold/10"
                 key={p.id}
-                onClick={() => setPart(p.id)}
+                aria-pressed={part === p.id}
+                onClick={() => setPart((selected) => selected === p.id ? "" : p.id)}
               >
                 {p.name}
               </button>
@@ -85,7 +90,9 @@ export default function Artifact() {
           <p className="mt-3 text-xs text-ink-soft">{item.modelMethod}</p>
           {item.textureProjection && (
             <p className="mt-1 text-xs text-ink-soft">
-              纹饰来自正面照片 · 背面采用正面镜像纹理
+              {item.textureProjection.geometry === "front-silhouette"
+                ? "正面保留照片可见的形状与纹饰 · 侧面厚度和背面纹饰由单图估计"
+                : "纹饰来自正面照片 · 背面采用正面镜像纹理"}
             </p>
           )}
         </div>

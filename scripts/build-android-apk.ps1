@@ -12,4 +12,3 @@ if ($LASTEXITCODE -ne 0) { throw 'Android APK build failed' }
 $apk = Join-Path $projectRoot 'android\app\build\outputs\apk\debug\app-debug.apk'
 if (-not (Test-Path -LiteralPath $apk)) { throw 'APK output was not created' }
 Write-Host "APK: $apk"
-

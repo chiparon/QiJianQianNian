@@ -8,11 +8,12 @@ import {
   MediaTypeSelection,
 } from "@capacitor/camera";
 import type { MediaResult } from "@capacitor/camera";
+import type { MouthChoice } from "../../types/porcelain";
 
 export type ReconstructMode = "auto" | "hunyuan";
 
 interface UploadPanelProps {
-  onReconstruct: (file: File) => void;
+  onReconstruct: (file: File, mouth: MouthChoice) => void;
   loading?: boolean;
   mode?: ReconstructMode;
   onModeChange?: (mode: ReconstructMode) => void;
@@ -29,6 +30,7 @@ export function UploadPanel({
   const inputRef = useRef<HTMLInputElement>(null);
   const cameraRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
+  const [mouth, setMouth] = useState<MouthChoice>("auto");
   const [preview, setPreview] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
   const [checking, setChecking] = useState(false);
@@ -342,8 +344,8 @@ export function UploadPanel({
             {
               value: "auto" as const,
               title: "快速",
-              detail: "约 10 秒 · 4–5 万面",
-              hint: "先用它看器型对不对",
+              detail: "TripoSR · 照片轮廓校正",
+              hint: "适合快速查看器型与纹饰",
             },
             {
               value: "hunyuan" as const,
@@ -518,11 +520,26 @@ export function UploadPanel({
         </p>
       )}
 
+      {file && (
+        <label className="flex items-center gap-2 text-xs text-ink-soft">
+          器口
+          <select
+            className="min-w-0 flex-1 rounded border border-ink/20 bg-transparent px-2 py-2 text-ink"
+            value={mouth}
+            disabled={loading}
+            onChange={(event) => setMouth(event.target.value as MouthChoice)}
+          >
+            <option value="auto">自动判断</option>
+            <option value="open">敞口</option>
+            <option value="covered">有盖／封闭</option>
+          </select>
+        </label>
+      )}
       <button
         type="button"
         className="btn-gold disabled:cursor-not-allowed disabled:opacity-50"
         disabled={!file || loading}
-        onClick={() => file && onReconstruct(file)}
+        onClick={() => file && onReconstruct(file, mouth)}
       >
         {loading ? "正在复原…" : "开始三维复原"}
       </button>

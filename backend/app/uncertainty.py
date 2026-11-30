@@ -51,6 +51,72 @@ def normalize_mesh(mesh: trimesh.Trimesh, height: float = config.DISPLAY_HEIGHT)
     return mesh
 
 
+def drop_degenerate_components(mesh):
+    """焊接同位置顶点后保留面积最大的连通器物表面。"""
+    unique, inverse = trimesh.grouping.unique_rows(mesh.vertices)
+    welded = trimesh.Trimesh(
+        vertices=mesh.vertices[unique], faces=inverse[mesh.faces], process=False
+    )
+    welded.update_faces(welded.nondegenerate_faces() & welded.unique_faces())
+    welded.remove_unreferenced_vertices()
+    bodies = welded.split(only_watertight=False, repair=False)
+    if not len(bodies):
+        raise ValueError("引擎未生成可用的器物网格")
+    return max(bodies, key=lambda body: body.area)
+
+
+def orient_engine_mesh(mesh, engine):
+    """Align the exported up axis of the local engines."""
+    if engine == "triposr":
+        return mesh.copy().apply_transform(
+            trimesh.transformations.rotation_matrix(-np.pi / 2, [1, 0, 0])
+        )
+    if engine == "hunyuan":
+        return mesh
+    return orient_upright(mesh)
+
+
+def _vessel_up(mesh):
+    height = mesh.extents[1]
+    if height <= 1e-6:
+        return None
+    vertices = np.asarray(mesh.vertices)
+    centers = []
+    for level in np.linspace(.15, .85, 12):
+        y = mesh.bounds[0, 1] + height * level
+        section = vertices[np.abs(vertices[:, 1] - y) <= height * .025]
+        if len(section) < 24:
+            continue
+        bounds = np.percentile(section[:, [0, 2]], [5, 95], axis=0)
+        widths = bounds[1] - bounds[0]
+        if widths.max() > 0 and widths.min() / widths.max() >= .82:
+            centers.append([y, *bounds.mean(axis=0)])
+    if len(centers) < 8:
+        return None
+    y, x, z = np.asarray(centers).T
+    if np.ptp(y) < .5 * height:
+        return None
+    offsets = np.column_stack([x, z])
+    slope, intercept = np.polyfit(y, offsets, 1)
+    residual = offsets - (y[:, None] * slope + intercept)
+    tilt = np.degrees(np.arctan(np.linalg.norm(slope)))
+    if not .5 <= tilt <= 12 or np.linalg.norm(residual, axis=1).mean() > height * .025:
+        return None
+    return [slope[0], 1, slope[1]]
+
+
+def straighten_vessel(mesh):
+    """Level a small tilt when the vessel has enough round, aligned cross sections."""
+    current = mesh
+    for _ in range(2):
+        up = _vessel_up(current)
+        if up is None:
+            break
+        # Refit on the first correction's closer-to-horizontal cross sections.
+        current = current.copy().apply_transform(trimesh.geometry.align_vectors(up, [0, 1, 0]))
+    return current
+
+
 def vertex_uncertainty(mesh: trimesh.Trimesh) -> np.ndarray:
     """逐顶点不确定度 [0,1]。0 = 可观测（正对相机），1 = 推断（背面/遮挡）。"""
     normals = np.asarray(mesh.vertex_normals, dtype=np.float32)
@@ -157,7 +223,8 @@ def compute_coarse_shape(mesh: trimesh.Trimesh, n: int = 32) -> list[list[float]
     shape: list[list[float]] = []
     for i in range(n):
         y0, y1 = edges[i], edges[i + 1]
-        mask = (verts[:, 1] >= y0) & (verts[:, 1] < y1)
+        upper = verts[:, 1] <= y1 if i == n - 1 else verts[:, 1] < y1
+        mask = (verts[:, 1] >= y0) & upper
         if mask.sum() == 0:
             r = 0.0
         else:

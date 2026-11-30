@@ -2,7 +2,7 @@
 """重建引擎选择 API 闭环：登录 → 指定 engine 上传 → 轮询 → 校验产物标记。
 
 用法:
-    python test_engine_select_api.py [端口] [引擎]
+    python test_engine_select_api.py [端口] [引擎] [样片路径]
     python test_engine_select_api.py 8000 triposr
     python test_engine_select_api.py 8000 hunyuan
 """
@@ -15,10 +15,10 @@ import requests
 PORT = sys.argv[1] if len(sys.argv) > 1 else "8000"
 ENGINE = sys.argv[2] if len(sys.argv) > 2 else "triposr"
 BASE = f"http://127.0.0.1:{PORT}"
-IMAGE = Path(
-    r"D:\软创赛\QiJianQianNian\benchmark\三维重建评测_InstantMesh_Meshroom"
-    r"\三维重建评测_InstantMesh_Meshroom\InstantMesh\P04"
-    r"\P04-blue-white-double-ear-jar.jpg"
+IMAGE = (
+    Path(sys.argv[3])
+    if len(sys.argv) > 3
+    else Path(__file__).resolve().parent / "data" / "images" / "cma-94820.jpg"
 )
 
 

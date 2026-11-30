@@ -17,7 +17,7 @@ from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, Upload
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-from PIL import Image, UnidentifiedImageError
+from PIL import Image, ImageOps, UnidentifiedImageError
 
 from . import config, storage
 from .comparison_routes import router as comparison_router
@@ -25,7 +25,10 @@ from .morphology_routes import router as morphology_router
 from .multiview_routes import router as multiview_router
 from .platform_routes import current_user, inspect_image, require_user, router as platform_router
 from .providers import ProviderError, provider_status
-from .uncertainty import build_report, compute_coarse_shape, make_heatmap_mesh, normalize_mesh, orient_upright, vertex_uncertainty
+from .uncertainty import (
+    build_report, compute_coarse_shape, drop_degenerate_components, make_heatmap_mesh,
+    normalize_mesh, orient_engine_mesh, straighten_vessel, vertex_uncertainty,
+)
 
 app = FastAPI(title='器见千年 · 文物学习平台')
 app.include_router(comparison_router)
@@ -86,7 +89,7 @@ def update(task_id, **values):
     storage.save_reconstruction(task_id,task,owner)
 
 
-def _run_task(task_id, image_bytes, engine=None):
+def _run_task(task_id, image_bytes, engine=None, requested_mouth='auto'):
     global MODEL_LOADED
     started = time.time()
     try:
@@ -97,42 +100,101 @@ def _run_task(task_id, image_bytes, engine=None):
             if recognition_warning:
                 recognition_update['recognitionWarning'] = recognition_warning
             update(task_id,**recognition_update)
+            from .photo_surface import photo_surface, apply_photo_texture, export_photo_model
             from .reconstruction_engine import reconstruct
             mesh, engine = reconstruct(image_bytes,lambda stage,value: update(task_id,stage=stage,progress=value),engine=engine)
             MODEL_LOADED = True
-            update(task_id,stage='校正网格与生成热力图',progress=82)
-            mesh = normalize_mesh(orient_upright(mesh),config.DISPLAY_HEIGHT)
+            if engine in {'triposr', 'hunyuan'}:
+                mesh = drop_degenerate_components(mesh)
+                if mesh.is_watertight and mesh.volume < 0:
+                    mesh.invert()
+            mesh = normalize_mesh(straighten_vessel(orient_engine_mesh(mesh, engine)))
+            update(task_id,stage='校正正面轮廓与纹饰',progress=79)
+            surface = aligned = None
+            if engine in {'triposr', 'hunyuan'}:
+                from .front_surface import FrontSurface
+                from .upload_body import round_upload_body
+                from .upload_surface import (
+                    QUICK_SURFACE_VERSION, UPLOAD_SURFACE_VERSION, find_opening, fit_opening, smooth_quick_mesh,
+                    upload_exterior_atlas, upload_texture,
+                )
+                from .upload_topology import preview_preserves_openings, quick_handle_band, refine_upload_topology
+                if engine == 'triposr':
+                    mesh = normalize_mesh(smooth_quick_mesh(mesh))
+                try:
+                    with Image.open(io.BytesIO(image_bytes)) as image:
+                        surface = FrontSurface(image)
+                    aligned = surface.align_mesh(mesh)
+                except ValueError:
+                    pass
+            if surface is not None:
+                if aligned is not None:
+                    mesh = aligned
+                quick = engine == 'triposr'
+                handle_band = quick_handle_band(surface) if quick else None
+                if quick:
+                    mesh = normalize_mesh(smooth_quick_mesh(mesh, passes=4))
+                    mesh = round_upload_body(mesh, surface)
+                    model_method = 'TripoSR 快速重建 · 器身校正与周向纹饰'
+                else:
+                    model_method = 'Hunyuan3D 精细重建 · 照片轮廓校正'
+                mesh, mouth, mouth_status, mouth_source, handle_openings = refine_upload_topology(
+                    mesh, surface, requested_mouth, handle_band=handle_band,
+                )
+                if mouth is not None and engine == 'hunyuan':
+                    mesh = fit_opening(mesh, surface, mouth)
+                    mouth = find_opening(mesh) or mouth
+                projection = {
+                    **surface.projection, 'version': QUICK_SURFACE_VERSION if quick else UPLOAD_SURFACE_VERSION,
+                    'geometry': 'photo-aligned',
+                    'method': '照片轮廓校正、正面纹饰投影与侧面纹样延续',
+                    'mouth': mouth_status, 'mouthSource': mouth_source,
+                    'handleOpenings': handle_openings,
+                }
+                if mouth is not None:
+                    projection['method'] += '与器口独立贴图'
+                exterior = upload_exterior_atlas(surface, quick=quick, handle_band=handle_band)
+                texture_mesh = lambda target: upload_texture(target, surface, mouth, exterior, handle_band=handle_band)
+            else:
+                with Image.open(io.BytesIO(image_bytes)) as image:
+                    _, atlas, projection = photo_surface(image)
+                texture_mesh = lambda target: apply_photo_texture(target, atlas)
+                model_method = f'{engine.upper()} 单图重建 + 前后镜像纹饰'
+            update(task_id,stage='生成可观测性热力图',progress=82)
             uncertainty = vertex_uncertainty(mesh)
             heatmap = make_heatmap_mesh(mesh,uncertainty)
             report=build_report(mesh,uncertainty,(time.time()-started)*1000)
-            update(task_id,stage='提取照片轮廓与纹理',progress=86)
-            from .photo_surface import PHOTO_SURFACE_VERSION,photo_surface,apply_photo_texture,export_photo_model
-            _,atlas,projection=photo_surface(Image.open(io.BytesIO(image_bytes)))
-            mesh=apply_photo_texture(mesh,atlas)
             update(task_id,stage='写入完整三维模型',progress=90)
-            export_photo_model(mesh,Path(config.OUTPUT_DIR)/f'{task_id}.glb')
+            export_photo_model(texture_mesh(mesh.copy()),Path(config.OUTPUT_DIR)/f'{task_id}.glb')
             heatmap.export(str(Path(config.OUTPUT_DIR)/f'{task_id}.heatmap.glb'))
             update(task_id,stage='简化浏览网格',progress=93)
-            low = mesh.simplify_quadric_decimation(face_count=min(18000,len(mesh.faces)))
-            low=apply_photo_texture(low,atlas)
+            low = mesh.simplify_quadric_decimation(face_count=18000) if len(mesh.faces) > 18000 else mesh.copy()
+            if surface is not None and len(low.faces) < len(mesh.faces):
+                if (mesh.is_watertight and (not low.is_watertight or low.euler_number != mesh.euler_number)
+                        or not preview_preserves_openings(low, surface, handle_openings, mouth is not None)):
+                    low = mesh.copy()
             update(task_id,stage='写入浏览模型',progress=96)
-            export_photo_model(low,Path(config.OUTPUT_DIR)/f'{task_id}.preview.glb')
+            export_photo_model(texture_mesh(low),Path(config.OUTPUT_DIR)/f'{task_id}.preview.glb')
             update(task_id,stage='计算形态参数',progress=98)
             shape = compute_coarse_shape(mesh)
             from .morphology import measure_profile
             params = measure_profile(shape)
             parts = [{'id':key,'name':name,'yMin':a*30,'yMax':b*30,'formDescription':'','history':'','knowledge':''}
                      for key,name,a,b in [('foot','器足',0,.12),('mouth','器口',.92,1),('neck','器颈',.75,.92),('decoration','纹饰区域',.45,.60),('body','器身',.12,.75)]]
+            model_url = f'/files/{task_id}/mesh.glb?v=photo-{projection["version"]}'
+            preview_url = f'/files/{task_id}/preview.glb?v=photo-{projection["version"]}'
             porcelain = dict(id=task_id,name=recognition['type'],dynasty='unknown',dynastyName='年代未定',period='',
                 category=recognition['category'],summary=recognition['note'],description=recognition['note'],history='',
                 formFeatures=recognition['features'],decorationFeatures=recognition['decorationFeatures'],craftFeatures=[],
-                shape=shape,params=params,parts=parts,sources=[],modelMethod=f'{engine.upper()} 单图重建 + 前后镜像纹饰',textureProjection=projection,
-                imageUrl=f'/files/{task_id}/image.jpg',modelUrl=f'/files/{task_id}/mesh.glb?v=photo-{PHOTO_SURFACE_VERSION}',
+                shape=shape,params=params,parts=parts,sources=[],modelMethod=model_method,textureProjection=projection,
+                imageUrl=f'/files/{task_id}/image.jpg',modelUrl=model_url,
                 glaze={'color':'#ede5d3','roughness':.38,'metalness':.05,'clearcoat':.5,'decoration':'plain'})
-            update(task_id,status='success',stage='完成',progress=100,porcelain=porcelain,shape=shape,
+            if engine in {'triposr', 'hunyuan'}:
+                porcelain['glaze']['bumpScale'] = .075 if engine == 'triposr' else .10
+            update(task_id,status='success',stage='完成',progress=100,porcelain=porcelain,shape=shape,resolvedEngine=engine,
                    report={**report,'elapsedMs':int((time.time()-started)*1000)},textureProjection=projection,
-                   modelUrl=f'/files/{task_id}/mesh.glb?v=photo-{PHOTO_SURFACE_VERSION}',previewUrl=f'/files/{task_id}/preview.glb?v=photo-{PHOTO_SURFACE_VERSION}',
-                   heatmapUrl=f'/files/{task_id}/heatmap.glb',note=f'{engine.upper()} 单图重建 · 浏览网格已简化')
+                   modelUrl=model_url,previewUrl=preview_url,
+                   heatmapUrl=f'/files/{task_id}/heatmap.glb',note=model_method)
     except Exception as exc:
         task = storage.reconstruction(task_id)
         if task and task['status'] != 'cancelled': update(task_id,status='error',error=str(exc)[:600],stage='失败')
@@ -163,26 +225,30 @@ def health():
 
 
 @app.post('/api/reconstruct')
-async def reconstruct(file: UploadFile=File(...),engine: str=Form(None),user=Depends(require_user)):
+async def reconstruct(file: UploadFile=File(...),engine: str=Form(None),mouth: str=Form('auto'),user=Depends(require_user)):
     image_bytes = await file.read(12*1024*1024+1)
     if len(image_bytes)>12*1024*1024: raise HTTPException(413,'图片不能超过12MB')
     try:
         image = Image.open(io.BytesIO(image_bytes))
         if image.width*image.height>25_000_000: raise HTTPException(413,'图片像素过大')
-        image = image.convert('RGB'); image.thumbnail((1600,1600))
+        image = ImageOps.exif_transpose(image).convert('RGB'); image.thumbnail((1600,1600))
     except (UnidentifiedImageError,OSError,Image.DecompressionBombError): raise HTTPException(422,'无法读取图片') from None
     from .reconstruction_engine import SINGLE_IMAGE_ENGINES
     requested = (engine or '').strip().lower() or None
+    if requested == 'front':
+        requested = 'auto'
     if requested and requested not in {'auto',*SINGLE_IMAGE_ENGINES}:
         raise HTTPException(400,'不支持的引擎：'+requested+'，可选 auto、'+'、'.join(SINGLE_IMAGE_ENGINES))
+    if mouth not in {'auto', 'open', 'covered'}:
+        raise HTTPException(422,'器口状态请选择自动判断、敞口或有盖／封闭')
     with storage.connect() as db:
         active = [json.loads(r[0]) for r in db.execute('SELECT data FROM reconstructions WHERE owner_id=?',(user['id'],))]
     if any(x['status']=='processing' for x in active): raise HTTPException(409,'已有重建任务进行中')
     task_id = str(uuid.uuid4())
-    output = io.BytesIO(); image.save(output,format='JPEG',quality=90)
+    output = io.BytesIO(); image.save(output,format='JPEG',quality=94,subsampling=0)
     Path(config.OUTPUT_DIR,f'{task_id}.jpg').write_bytes(output.getvalue())
     storage.save_reconstruction(task_id,dict(taskId=task_id,status='processing',stage='等待处理',progress=0,created=time.time(),engine=requested or 'auto'),user['id'])
-    threading.Thread(target=_run_task,args=(task_id,output.getvalue(),requested),daemon=True).start()
+    threading.Thread(target=_run_task,args=(task_id,output.getvalue(),requested,mouth),daemon=True).start()
     return {'taskId':task_id,'status':'processing','engine':requested or 'auto'}
 
 

@@ -6,17 +6,39 @@ from pathlib import Path
 import trimesh
 from PIL import Image
 from app import config,storage
-from app.photo_surface import PHOTO_SURFACE_VERSION,collection_surface,photo_surface,apply_photo_texture,export_photo_model
+from app.catalog_mouths import CATALOG_MOUTHS
+from app.photo_surface import PHOTO_SURFACE_VERSION,collection_surface,photo_surface,apply_photo_texture,export_photo_model,retouch_collection_texture
 
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument('--uploaded-only',action='store_true');args=parser.parse_args()
+    parser=argparse.ArgumentParser()
+    scope=parser.add_mutually_exclusive_group()
+    scope.add_argument('--uploaded-only',action='store_true')
+    scope.add_argument('--collection-only',action='store_true')
+    scope.add_argument('--catalog-textures',action='store_true',help='更新馆藏纹理和已标注的器口及附件')
+    scope.add_argument('--artifact',help='只更新指定馆藏编号')
+    scope.add_argument('--retouch-artifact',help='只重做指定馆藏编号的环绕纹理')
+    args=parser.parse_args()
     seed=storage.DATA_DIR/'artifacts.json';media=storage.DATA_DIR/'images'
     if not args.uploaded_only:
         items=json.loads(seed.read_text(encoding='utf-8'))
+        target = args.artifact or args.retouch_artifact
+        if target and not any(item['id']==target for item in items):
+            parser.error(f'找不到馆藏：{target}')
+        update = retouch_collection_texture if args.retouch_artifact else collection_surface
         for i,item in enumerate(items):
-            items[i]=collection_surface(item,media)
-            seed.write_text(json.dumps(items,ensure_ascii=False,indent=2),encoding='utf-8')
+            if target and item['id']!=target:continue
+            if args.catalog_textures and item['id'] not in CATALOG_MOUTHS:
+                if item.get('textureProjection', {}).get('geometry') == 'front-silhouette':
+                    continue
+                items[i]=retouch_collection_texture(item,media)
+            else:
+                items[i]=update(item,media)
             print('TEXTURED_COLLECTION',item['id'],flush=True)
+        temporary=seed.with_suffix('.json.building')
+        temporary.write_text(json.dumps(items,ensure_ascii=False,indent=2),encoding='utf-8')
+        temporary.replace(seed)
+    if args.collection_only or args.catalog_textures or args.artifact or args.retouch_artifact:
+        return
     processed={}
     for database in [Path(storage.DB_PATH),Path(config.BASE_DIR)/'cache'/'smoke.sqlite3']:
         if not database.exists():continue
@@ -24,20 +46,27 @@ def main():
         try:
             for task_id,data in db.execute("SELECT id,data FROM reconstructions WHERE json_extract(data,'$.status')='success'").fetchall():
                 task=json.loads(data)
-                if task.get('textureProjection',{}).get('version')==PHOTO_SURFACE_VERSION:continue
+                if task.get('mode') == 'multiview' or not task.get('porcelain'):continue
+                projection=task.get('textureProjection',{})
+                if projection.get('geometry')=='front-silhouette' or projection.get('version',0)>=PHOTO_SURFACE_VERSION:continue
                 image_path=Path(config.OUTPUT_DIR,f'{task_id}.jpg');mesh_path=Path(config.OUTPUT_DIR,f'{task_id}.glb')
                 if not image_path.is_file() or not mesh_path.is_file():continue
                 if task_id not in processed:
-                    _,atlas,projection=photo_surface(Image.open(image_path))
+                    with Image.open(image_path) as image:
+                        _,atlas,projection=photo_surface(image)
                     mesh=trimesh.load(mesh_path,force='mesh',process=False)
+                    preview_path=Path(config.OUTPUT_DIR,f'{task_id}.preview.glb')
+                    low=(
+                        trimesh.load(preview_path,force='mesh',process=False)
+                        if preview_path.is_file()
+                        else mesh.simplify_quadric_decimation(face_count=min(18000,len(mesh.faces)))
+                    )
                     mesh=apply_photo_texture(mesh,atlas);export_photo_model(mesh,mesh_path)
-                    low=mesh.simplify_quadric_decimation(face_count=min(18000,len(mesh.faces)))
                     low=apply_photo_texture(low,atlas)
-                    export_photo_model(low,Path(config.OUTPUT_DIR,f'{task_id}.preview.glb'))
+                    export_photo_model(low,preview_path)
                     processed[task_id]=projection
                 task['textureProjection']=processed[task_id]
                 task['porcelain']['textureProjection']=processed[task_id]
-                task['porcelain']['modelMethod']='TripoSR 单图重建 + 前后镜像纹饰'
                 task['modelUrl']=f'/files/{task_id}/mesh.glb?v=photo-{PHOTO_SURFACE_VERSION}'
                 task['porcelain']['modelUrl']=task['modelUrl']
                 task['previewUrl']=f'/files/{task_id}/preview.glb?v=photo-{PHOTO_SURFACE_VERSION}'

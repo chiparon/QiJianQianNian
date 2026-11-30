@@ -13,6 +13,8 @@ export interface EngineResult {
   euler?: number
   glbSizeBytes?: number
   meshUrl?: string
+  texturedMeshUrl?: string
+  textureWarning?: string
   error?: string
 }
 

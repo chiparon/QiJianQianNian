@@ -46,7 +46,8 @@ export default function Home() {
       .then(setRecommendation)
       .catch(() => setRecommendation(null));
   }, [user?.id]);
-  const hero = items.find((x) => x.dynasty === "song") ?? items[0];
+  const featured = items.find((item) => item.id === "cma-119681");
+  const hero = featured ?? items.find((item) => item.dynasty === "song") ?? items[0];
   return (
     <div>
       {/* Hero */}
@@ -73,16 +74,32 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="h-[300px] sm:h-[380px] lg:h-[480px]">
+        <div
+          className={
+            "h-[300px] sm:h-[380px] lg:h-[480px]" +
+            (featured
+              ? " relative overflow-hidden rounded-2xl border border-[#574d40] bg-[radial-gradient(ellipse_at_48%_43%,#695c4e_0%,#443c34_49%,#292620_100%)] pb-7 sm:pb-0"
+              : "")
+          }
+        >
           {hero && (
             <PorcelainViewer
               modelUrl={hero.modelUrl}
               photoTexture={!!hero.textureProjection}
+              showcase={!!featured}
               shape={hero.shape}
               glaze={hero.glaze}
               autoRotate
               className="h-full w-full"
             />
+          )}
+          {featured && (
+            <Link
+              to={`/library/${featured.id}`}
+              className="absolute bottom-3 left-3 rounded px-2 py-1 text-xs text-[#f3e9d8] hover:underline sm:bottom-4 sm:left-4"
+            >
+              {featured.name} →
+            </Link>
           )}
         </div>
       </section>

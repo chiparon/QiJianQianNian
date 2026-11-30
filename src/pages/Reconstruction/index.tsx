@@ -10,7 +10,7 @@ import {
 import { usePorcelainModel } from "../../stores/PorcelainModelManager";
 import { useAuth } from "../../stores/Platform";
 import { backendEndpoint, request } from "../../api/client";
-import type { ModelInfo, ReconstructTask } from "../../types/porcelain";
+import type { ModelInfo, MouthChoice, ReconstructTask } from "../../types/porcelain";
 
 interface ModelPreloadStatus {
   status: "idle" | "loading" | "ready" | "error";
@@ -116,12 +116,12 @@ export default function Reconstruction() {
       void watch(id);
     }
   }, [user?.id]);
-  async function upload(file: File) {
+  async function upload(file: File, mouth: MouthChoice) {
     setError("");
     setResult(null);
     setSaved(false);
     try {
-      const created = await service.reconstruct(file, mode);
+      const created = await service.reconstruct(file, mode, mouth);
       setTask(created);
       localStorage.setItem("qjqn-pending:" + user?.id, created.taskId);
       await watch(created.taskId);
@@ -149,17 +149,29 @@ export default function Reconstruction() {
       ? {
           porcelain: current.porcelain,
           modelUrl: current.modelUrl,
+          previewUrl: current.previewUrl,
+          engine: current.engine,
           heatmapUrl: current.heatmapUrl,
           report: current.report,
           note: "",
         }
       : null);
+  const preferFullMesh = result?.mode === "multiview" || shown?.engine === "hunyuan";
+  const viewerModelUrl = preferFullMesh
+    ? shown?.modelUrl ?? shown?.previewUrl
+    : shown?.previewUrl ?? shown?.modelUrl;
+  const mouthProjection = shown?.porcelain.textureProjection;
+  const mouthLabel = mouthProjection?.mouthSource && {
+    open: "敞口",
+    covered: "有盖／封闭",
+    unknown: "待确认，可选择器口状态后重新复原",
+  }[mouthProjection.mouth ?? "unknown"];
   return (
     <div className="page-shell">
       <h1 className="font-display text-3xl">瓷器三维复原</h1>
       <p className="mt-2 text-sm text-ink-soft">
-        上传瓷器照片，识别可见器型并生成可交互的三维模型。快速模式几秒出结果，先确认器型；
-        精细模式重建结构更完整。想同时比较多个引擎，去{" "}
+        上传器物照片。快速模式结合原图校正正面轮廓与纹饰，精细模式适合查看更丰富的三维细节。
+        想同时比较多个引擎，去{" "}
         <Link to="/engine-compare" className="text-gold underline">多引擎同图对比</Link>。
       </p>
       <p className="mt-1 text-xs text-ink-soft">
@@ -241,7 +253,8 @@ export default function Reconstruction() {
               <>
                 <PorcelainViewer
                   photoTexture={!!shown.porcelain.textureProjection}
-                  modelUrl={result?.previewUrl ?? shown.modelUrl ?? undefined}
+                  frontAccurate={!!shown.porcelain.textureProjection?.geometry}
+                  modelUrl={viewerModelUrl ?? undefined}
                   heatmapUrl={shown.heatmapUrl ?? undefined}
                   showHeatmap={heatmap}
                   shape={shown.porcelain.shape}
@@ -269,10 +282,22 @@ export default function Reconstruction() {
           {error}
         </p>
       )}
+      {mouthLabel && shown && !loading && (
+        <p className="mt-3 text-sm text-ink-soft">
+          器口 · {mouthLabel}
+          {mouthProjection?.mouthSource === "user" && "（按所选状态生成）"}
+          {mouthProjection?.mouthSource === "photo" && "（根据照片判断）"}
+        </p>
+      )}
       {result && (
         <div className="panel mt-6 space-y-4 p-4 sm:p-6">
           <h2 className="font-display text-xl">{result.porcelain.name}</h2>
           <p>识别器型：{result.recognition?.category}</p>
+          {result.porcelain.textureProjection?.geometry && (
+            <p className="text-sm text-ink-soft">
+              正面轮廓和纹饰以照片为依据。想补全侧面、背面和底足细节，可添加同一器物的环绕照片。
+            </p>
+          )}
           <p className="text-sm text-ink-soft">
             {result.recognition?.features.join(" · ")}
           </p>
@@ -303,8 +328,11 @@ export default function Reconstruction() {
             <Link to="/timeline" className="btn-ghost">
               寻找历史器型
             </Link>
+            <Link to={`/multiview?from=${result.porcelain.id}`} className="btn-ghost">
+              补拍环绕照片
+            </Link>
             <Link to="/ai-explain" className="btn-ghost">
-              AI讲解
+              馆藏 AI 讲解
             </Link>
             {confirmDelete ? (
               <>

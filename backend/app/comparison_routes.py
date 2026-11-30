@@ -7,9 +7,9 @@ GET  /api/engine-compare/{id}/mesh/{engine}.glb   下载某个引擎的归一化
 
 注意：/api/compare 已被 morphology_routes 用于两件器物形态对比，本模块用独立前缀避免冲突。
 
-只做引擎几何本身的对比，不重复单图任务里的识别/热力/照片纹理流程；
-所有引擎产物统一朝向、统一缩放到展示高度，保证可直接并排比较。
+所有引擎产物统一朝向与展示高度，可并排查看几何和同源照片纹理。
 """
+import io
 import json
 import sqlite3
 import threading
@@ -23,9 +23,10 @@ from fastapi.responses import FileResponse
 from PIL import Image
 
 from . import config, storage
+from .photo_surface import apply_photo_texture, export_photo_model, photo_surface
 from .platform_routes import require_user
-from .reconstruction_engine import _available, _release_others
-from .uncertainty import normalize_mesh, orient_upright
+from .reconstruction_engine import _available, reconstruct
+from .uncertainty import drop_degenerate_components, normalize_mesh, orient_engine_mesh
 
 router = APIRouter(prefix="/api/engine-compare", tags=["engine-compare"])
 
@@ -70,49 +71,19 @@ def _load(job_id):
 # --------------------------------------------------------------------------
 # 指标计算
 # --------------------------------------------------------------------------
-def geometric_watertight(mesh):
-    """按 3D 位置合并后再判断，忽略 UV 接缝复制，返回(水密, euler)。"""
-    from trimesh import grouping
-
-    vertices = mesh.vertices
-    _, inv = grouping.unique_rows(vertices)
-    g = trimesh.Trimesh(vertices=vertices, faces=inv[mesh.faces], process=True)
-    return g.is_watertight, int(g.euler_number)
-
-
-def drop_degenerate_components(mesh):
-    """去除体积解码产生的微小退化碎片（如 3 顶点 2 面的孤立噪声），保留主体。
-
-    规则：按连通体拆分，丢弃面数低于 max(100, 总面数 0.1%) 的体。
-    主体器物本身面数远大于该阈值，不会被误删。
-    """
-    from trimesh import grouping
-
-    vertices = mesh.vertices
-    _, inv = grouping.unique_rows(vertices)
-    merged = trimesh.Trimesh(
-        vertices=vertices, faces=inv[mesh.faces], process=True
-    )
-    bodies = merged.split(only_watertight=False)
-    threshold = max(100, int(0.001 * len(merged.faces)))
-    keep = [b for b in bodies if len(b.faces) >= threshold]
-    if not keep or len(keep) == len(bodies):
-        # 全部被判定为碎片时原样返回，避免误删；无碎片时也避免无谓重建。
-        return mesh
-    cleaned = trimesh.util.concatenate(keep)
-    cleaned.merge_vertices()
-    return cleaned
-
-
-def _engine_module(name):
-    return __import__(f"app.{name}_engine", fromlist=["reconstruct"])
-
-
 def _run_compare(job_id, image_bytes, engines, owner):
     started = time.time()
     job_dir = Path(config.OUTPUT_DIR) / "compare" / job_id
     job_dir.mkdir(parents=True, exist_ok=True)
     try:
+        atlas = None
+        texture_warning = None
+        try:
+            with Image.open(io.BytesIO(image_bytes)) as image:
+                _, atlas, _ = photo_surface(image)
+        except (OSError, RuntimeError, ValueError) as exc:
+            texture_warning = f"照片纹理提取失败：{exc}"[:300]
+
         with _gate:
             for name in engines:
                 job = _load(job_id)
@@ -124,16 +95,10 @@ def _run_compare(job_id, image_bytes, engines, owner):
 
                 t0 = time.time()
                 try:
-                    module = _engine_module(name)
-                    # 同图对比是串行跑的，每个引擎开跑前先卸掉另一个占显存的模型，
-                    # 否则 8GB 卡上 Hunyuan 扩散会被挤到十几分钟。
-                    _release_others(name)
-                    mesh = module.reconstruct(
-                        image_bytes, lambda stage, value: None
+                    mesh, _ = reconstruct(
+                        image_bytes, lambda stage, value: None, engine=name,
                     )
-                    mesh = normalize_mesh(orient_upright(mesh), config.DISPLAY_HEIGHT)
-                    mesh = drop_degenerate_components(mesh)
-                    watertight, euler = geometric_watertight(mesh)
+                    mesh = normalize_mesh(orient_engine_mesh(drop_degenerate_components(mesh), name))
                     glb_path = job_dir / f"{name}.glb"
                     mesh.export(str(glb_path))
 
@@ -143,11 +108,20 @@ def _run_compare(job_id, image_bytes, engines, owner):
                         "vertices": len(mesh.vertices),
                         "faces": len(mesh.faces),
                         "elapsedMs": int((time.time() - t0) * 1000),
-                        "geometricWatertight": watertight,
-                        "euler": euler,
+                        "geometricWatertight": mesh.is_watertight,
+                        "euler": int(mesh.euler_number),
                         "glbSizeBytes": glb_path.stat().st_size,
                         "meshUrl": f"/api/engine-compare/{job_id}/mesh/{name}.glb",
                     }
+                    if atlas is not None:
+                        try:
+                            textured = apply_photo_texture(mesh, atlas)
+                            export_photo_model(textured, job_dir / f"{name}.textured.glb")
+                            result["texturedMeshUrl"] = result["meshUrl"] + "?textured=true"
+                        except (OSError, RuntimeError, ValueError) as exc:
+                            result["textureWarning"] = f"照片纹理导出失败：{exc}"[:300]
+                    elif texture_warning:
+                        result["textureWarning"] = texture_warning
                 except Exception as exc:  # noqa: BLE001 单个引擎失败不拖垮其他
                     result = {
                         "status": "error",
@@ -188,7 +162,7 @@ async def create_compare(
     if len(image_bytes) > 12 * 1024 * 1024:
         raise HTTPException(413, "图片不能超过 12MB")
     try:
-        image = Image.open(__import__("io").BytesIO(image_bytes)).convert("RGB")
+        image = Image.open(io.BytesIO(image_bytes)).convert("RGB")
         image.thumbnail((1600, 1600))
     except Exception:  # noqa: BLE001
         raise HTTPException(422, "无法读取图片") from None
@@ -236,13 +210,14 @@ def get_compare(job_id: str, user=Depends(require_user)):
 
 
 @router.get("/{job_id}/mesh/{engine}.glb")
-def compare_mesh(job_id: str, engine: str, user=Depends(require_user)):
+def compare_mesh(job_id: str, engine: str, textured: bool = False, user=Depends(require_user)):
     job = _load(job_id)
     if not job or job["owner_id"] != user["id"]:
         raise HTTPException(404, "对比任务不存在")
     if engine not in job["engines"]:
         raise HTTPException(404, "该引擎未参与对比")
-    path = Path(config.OUTPUT_DIR) / "compare" / job_id / f"{engine}.glb"
+    name = f"{engine}.textured.glb" if textured else f"{engine}.glb"
+    path = Path(config.OUTPUT_DIR) / "compare" / job_id / name
     if not path.is_file():
         raise HTTPException(404, "模型尚未生成")
     return FileResponse(path, media_type="model/gltf-binary")

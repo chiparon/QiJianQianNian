@@ -2,6 +2,7 @@ import { request } from '../api/client'
 import type {
   CurrentPorcelain,
   ModelInfo,
+  MouthChoice,
   ReconstructTask,
 } from '../types/porcelain'
 export function asCurrent(model: ModelInfo): CurrentPorcelain {
@@ -10,7 +11,8 @@ export function asCurrent(model: ModelInfo): CurrentPorcelain {
     name: model.porcelain.name,
     imageUrl: model.porcelain.imageUrl ?? null,
     modelUrl: model.modelUrl,
-    previewUrl: model.previewUrl,
+    previewUrl: model.mode === 'multiview' ? undefined : model.previewUrl,
+    engine: model.engine,
     heatmapUrl: model.heatmapUrl,
     source: 'uploaded',
     status: 'success',
@@ -25,11 +27,13 @@ export const PorcelainReconstructionService = {
   async reconstruct(
     image: File | string,
     engine?: string,
+    mouth: MouthChoice = 'auto',
   ): Promise<ReconstructTask> {
     if (!(image instanceof File)) throw new Error('请选择本地图片')
     const body = new FormData()
     body.append('file', image)
     if (engine && engine !== 'auto') body.append('engine', engine)
+    if (mouth !== 'auto') body.append('mouth', mouth)
     return request('/reconstruct', { method: 'POST', body })
   },
   getTask(taskId: string): Promise<ReconstructTask> {
