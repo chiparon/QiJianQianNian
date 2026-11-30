@@ -30,6 +30,8 @@ with TestClient(app) as client:
     assert task['status']=='success',task
     model=client.get('/api/model/'+task_id).json()
     print('LIVE_VISION',model['recognition'],flush=True)
+    assert not model.get('recognitionWarning'), model['recognitionWarning']
+    assert model['recognition']['category'] == item['category'], model['recognition']
     print('LIVE_RECONSTRUCTION',model['report'],flush=True)
     assert client.get(model['modelUrl']).status_code==200
     assert client.get(model['previewUrl']).status_code==200

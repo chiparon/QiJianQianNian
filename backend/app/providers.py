@@ -28,13 +28,13 @@ class NoRedirect(request.HTTPRedirectHandler):
         raise error.HTTPError(req.full_url, code, '接口发生重定向', headers, fp)
 
 
-def post_json(url, body, headers, secret):
+def post_json(url, body, headers, secret, timeout=180):
     if not secret:
         raise ProviderError('模型服务尚未配置密钥')
     req = request.Request(url, data=json.dumps(body, ensure_ascii=False).encode('utf-8'),
                           headers={'Content-Type': 'application/json', **headers}, method='POST')
     try:
-        with request.build_opener(NoRedirect).open(req, timeout=180) as response:
+        with request.build_opener(NoRedirect).open(req, timeout=timeout) as response:
             return json.load(response)
     except error.HTTPError as exc:
         message = exc.read().decode('utf-8', errors='replace').replace(secret, '[redacted]')
@@ -60,29 +60,58 @@ def parse_object(text):
     return result
 
 
-def text_completion(messages, max_tokens=1600):
+def _chat_completion(messages, max_tokens, empty_response_error):
     key = os.environ.get('ATRIA_API_KEY', '')
     base = os.environ.get('ATRIA_BASE_URL', 'https://api.atria-asi.ai/v1').rstrip('/')
-    result = post_json(f'{base}/chat/completions', {
+    body = {
         'model': os.environ.get('ATRIA_MODEL', 'Atria-Dawn-Preview'),
         'messages': messages, 'max_completion_tokens': max_tokens,
-    }, {'Authorization': f'Bearer {key}'}, key)
+    }
+    reasoning_effort = os.environ.get('ATRIA_REASONING_EFFORT', '').strip()
+    if reasoning_effort:
+        body['reasoning_effort'] = reasoning_effort
+    try:
+        timeout = int(os.environ.get('ATRIA_TIMEOUT_SECONDS', '180'))
+        if timeout <= 0:
+            raise ValueError()
+    except ValueError:
+        raise ProviderError('ATRIA_TIMEOUT_SECONDS 必须是正整数') from None
+    result = post_json(f'{base}/chat/completions', body, {'Authorization': f'Bearer {key}'}, key, timeout=timeout)
     try:
         content = result['choices'][0]['message']['content']
         if not isinstance(content, str) or not content.strip():
             raise ValueError()
         return content.strip()
     except (KeyError, IndexError, TypeError, ValueError):
-        raise ProviderError('文本服务没有返回回答正文') from None
+        raise ProviderError(empty_response_error) from None
+
+
+def text_completion(messages, max_tokens=1600):
+    return _chat_completion(messages, max_tokens, '文本服务没有返回回答正文')
+
+
+def _uses_chat_vision():
+    return os.environ.get('QJQN_VISION_PROVIDER', 'gemini').strip().lower() == 'chat-completions'
 
 
 def vision_completion(image_bytes, mime_type, prompt):
+    encoded_image = base64.b64encode(image_bytes).decode('ascii')
+    if _uses_chat_vision():
+        content = [
+            {'type': 'text', 'text': prompt + '\n仅返回 JSON 对象。'},
+            {'type': 'image_url', 'image_url': {'url': f'data:{mime_type};base64,{encoded_image}'}},
+        ]
+        response = _chat_completion(
+            [{'role': 'user', 'content': content}], 2048, '视觉服务没有返回识别正文',
+        )
+        return parse_object(response)
+
     key = os.environ.get('GEMINI_API_KEY', '')
     base = os.environ.get('GOOGLE_GEMINI_BASE_URL', 'https://generativelanguage.googleapis.com').rstrip('/')
     model = os.environ.get('GEMINI_MODEL', 'gemini-3.8-flash')
     result = post_json(f'{base}/v1beta/models/{model}:generateContent', {
         'contents': [{'role': 'user', 'parts': [{'text': prompt}, {
-            'inlineData': {'mimeType': mime_type, 'data': base64.b64encode(image_bytes).decode('ascii')},
+            'inlineData': {'mimeType': mime_type, 'data': encoded_image},
         }]}], 'generationConfig': {'maxOutputTokens': 2048, 'responseMimeType': 'application/json'},
     }, {'x-goog-api-key': key}, key)
     try:
@@ -94,7 +123,12 @@ def vision_completion(image_bytes, mime_type, prompt):
 
 
 def provider_status():
-    return {'textConfigured': bool(os.environ.get('ATRIA_API_KEY')),
-            'visionConfigured': bool(os.environ.get('GEMINI_API_KEY')),
-            'textModel': os.environ.get('ATRIA_MODEL', 'Atria-Dawn-Preview'),
-            'visionModel': os.environ.get('GEMINI_MODEL', 'gemini-3.8-flash')}
+    text_configured = bool(os.environ.get('ATRIA_API_KEY'))
+    text_model = os.environ.get('ATRIA_MODEL', 'Atria-Dawn-Preview')
+    chat_vision = _uses_chat_vision()
+    return {
+        'textConfigured': text_configured,
+        'visionConfigured': text_configured if chat_vision else bool(os.environ.get('GEMINI_API_KEY')),
+        'textModel': text_model,
+        'visionModel': text_model if chat_vision else os.environ.get('GEMINI_MODEL', 'gemini-3.8-flash'),
+    }
