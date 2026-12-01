@@ -76,6 +76,15 @@ export interface Porcelain {
   institution?: string
   accessionNumber?: string
   originalName?: string
+  /** 重建质量评分，随后端 quality_report 落库；旧记录可能没有。 */
+  quality?: {
+    version: number
+    engine: string
+    score: number
+    grade: string
+    items: Record<string, { name: string; score: number; weight: number }>
+    method: string
+  } | null
   textureProjection?: {
     version: number
     geometry?: 'front-silhouette' | 'photo-aligned'

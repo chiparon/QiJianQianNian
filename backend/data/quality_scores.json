@@ -1,0 +1,3714 @@
+{
+ "generatedAt": "2026-12-01T13:26:21",
+ "engines": [
+  "hunyuan",
+  "silhouette",
+  "triposr"
+ ],
+ "weights": {
+  "structure": 0.3,
+  "silhouette": 0.3,
+  "texture": 0.15,
+  "evidence": 0.15,
+  "economy": 0.1
+ },
+ "caveat": "测量轨网格由照片掩膜生成，其轮廓保真属构造性优势，跨轨比较应以生成轨为主要观察对象。",
+ "rows": [
+  {
+   "id": "cma-94820",
+   "name": "黑釉罐",
+   "engine": "silhouette",
+   "version": 1,
+   "score": 92.7,
+   "grade": "优",
+   "items": {
+    "structure": {
+     "name": "结构完整",
+     "note": "水密性、退化面与法线一致性",
+     "weight": 0.3,
+     "score": 100.0,
+     "detail": {
+      "watertight": true,
+      "windingConsistent": true,
+      "degenerateRatio": 0.0,
+      "eulerNumber": 2
+     }
+    },
+    "silhouette": {
+     "name": "轮廓保真",
+     "note": "模型正投影与照片轮廓的交并比",
+     "weight": 0.3,
+     "score": 99.3,
+     "detail": {
+      "iou": 0.9932,
+      "projectedPixels": 42001,
+      "referencePixels": 42084,
+      "resolution": [
+       223,
+       256
+      ],
+      "samples": 400000
+     }
+    },
+    "texture": {
+     "name": "纹理质量",
+     "note": "贴图密度落在理想区间内的表面积占比",
+     "weight": 0.15,
+     "score": 83.1,
+     "detail": {
+      "wellTexturedArea": 0.831,
+      "stretchP90": 1.495,
+      "stretchP10": 0.272,
+      "texturedFaces": 119602
+     }
+    },
+    "evidence": {
+     "name": "证据充分",
+     "note": "由照片直接观测到的表面占比",
+     "weight": 0.15,
+     "score": 69.6,
+     "detail": {
+      "observedRatio": 0.174,
+      "inferredRatio": 0.607,
+      "singleViewBaseline": 0.25
+     }
+    },
+    "economy": {
+     "name": "网格经济",
+     "note": "面数是否适合实时浏览",
+     "weight": 0.1,
+     "score": 100.0,
+     "detail": {
+      "faces": 120000,
+      "idealRange": [
+       20000,
+       120000
+      ]
+     }
+    }
+   },
+   "method": "结构30 + 轮廓30 + 纹理15 + 证据15 + 经济10，缺项计0并标注",
+   "elapsedMs": 1519,
+   "faces": 120000
+  },
+  {
+   "id": "cma-111799",
+   "name": "罐",
+   "engine": "silhouette",
+   "version": 1,
+   "score": 89.4,
+   "grade": "优",
+   "items": {
+    "structure": {
+     "name": "结构完整",
+     "note": "水密性、退化面与法线一致性",
+     "weight": 0.3,
+     "score": 100.0,
+     "detail": {
+      "watertight": true,
+      "windingConsistent": true,
+      "degenerateRatio": 0.0,
+      "eulerNumber": -4
+     }
+    },
+    "silhouette": {
+     "name": "轮廓保真",
+     "note": "模型正投影与照片轮廓的交并比",
+     "weight": 0.3,
+     "score": 98.9,
+     "detail": {
+      "iou": 0.9894,
+      "projectedPixels": 40314,
+      "referencePixels": 40292,
+      "resolution": [
+       210,
+       256
+      ],
+      "samples": 400000
+     }
+    },
+    "texture": {
+     "name": "纹理质量",
+     "note": "贴图密度落在理想区间内的表面积占比",
+     "weight": 0.15,
+     "score": 82.0,
+     "detail": {
+      "wellTexturedArea": 0.82,
+      "stretchP90": 1.512,
+      "stretchP10": 0.296,
+      "texturedFaces": 293063
+     }
+    },
+    "evidence": {
+     "name": "证据充分",
+     "note": "由照片直接观测到的表面占比",
+     "weight": 0.15,
+     "score": 73.3,
+     "detail": {
+      "observedRatio": 0.183,
+      "inferredRatio": 0.6,
+      "singleViewBaseline": 0.25
+     }
+    },
+    "economy": {
+     "name": "网格经济",
+     "note": "面数是否适合实时浏览",
+     "weight": 0.1,
+     "score": 63.7,
+     "detail": {
+      "faces": 294166,
+      "idealRange": [
+       20000,
+       120000
+      ]
+     }
+    }
+   },
+   "method": "结构30 + 轮廓30 + 纹理15 + 证据15 + 经济10，缺项计0并标注",
+   "elapsedMs": 2137,
+   "faces": 294166
+  },
+  {
+   "id": "cma-119577",
+   "name": "罐",
+   "engine": "silhouette",
+   "version": 1,
+   "score": 92.7,
+   "grade": "优",
+   "items": {
+    "structure": {
+     "name": "结构完整",
+     "note": "水密性、退化面与法线一致性",
+     "weight": 0.3,
+     "score": 100.0,
+     "detail": {
+      "watertight": true,
+      "windingConsistent": true,
+      "degenerateRatio": 0.0,
+      "eulerNumber": 2
+     }
+    },
+    "silhouette": {
+     "name": "轮廓保真",
+     "note": "模型正投影与照片轮廓的交并比",
+     "weight": 0.3,
+     "score": 99.2,
+     "detail": {
+      "iou": 0.9917,
+      "projectedPixels": 46739,
+      "referencePixels": 46828,
+      "resolution": [
+       259,
+       256
+      ],
+      "samples": 400000
+     }
+    },
+    "texture": {
+     "name": "纹理质量",
+     "note": "贴图密度落在理想区间内的表面积占比",
+     "weight": 0.15,
+     "score": 80.1,
+     "detail": {
+      "wellTexturedArea": 0.801,
+      "stretchP90": 1.558,
+      "stretchP10": 0.289,
+      "texturedFaces": 119701
+     }
+    },
+    "evidence": {
+     "name": "证据充分",
+     "note": "由照片直接观测到的表面占比",
+     "weight": 0.15,
+     "score": 72.8,
+     "detail": {
+      "observedRatio": 0.182,
+      "inferredRatio": 0.618,
+      "singleViewBaseline": 0.25
+     }
+    },
+    "economy": {
+     "name": "网格经济",
+     "note": "面数是否适合实时浏览",
+     "weight": 0.1,
+     "score": 100.0,
+     "detail": {
+      "faces": 120000,
+      "idealRange": [
+       20000,
+       120000
+      ]
+     }
+    }
+   },
+   "method": "结构30 + 轮廓30 + 纹理15 + 证据15 + 经济10，缺项计0并标注",
+   "elapsedMs": 1621,
+   "faces": 120000
+  },
+  {
+   "id": "cma-125996",
+   "name": "罐",
+   "engine": "silhouette",
+   "version": 1,
+   "score": 92.8,
+   "grade": "优",
+   "items": {
+    "structure": {
+     "name": "结构完整",
+     "note": "水密性、退化面与法线一致性",
+     "weight": 0.3,
+     "score": 100.0,
+     "detail": {
+      "watertight": true,
+      "windingConsistent": true,
+      "degenerateRatio": 0.0,
+      "eulerNumber": 2
+     }
+    },
+    "silhouette": {
+     "name": "轮廓保真",
+     "note": "模型正投影与照片轮廓的交并比",
+     "weight": 0.3,
+     "score": 99.4,
+     "detail": {
+      "iou": 0.9936,
+      "projectedPixels": 48852,
+      "referencePixels": 48962,
+      "resolution": [
+       253,
+       256
+      ],
+      "samples": 400000
+     }
+    },
+    "texture": {
+     "name": "纹理质量",
+     "note": "贴图密度落在理想区间内的表面积占比",
+     "weight": 0.15,
+     "score": 82.4,
+     "detail": {
+      "wellTexturedArea": 0.824,
+      "stretchP90": 1.527,
+      "stretchP10": 0.299,
+      "texturedFaces": 119623
+     }
+    },
+    "evidence": {
+     "name": "证据充分",
+     "note": "由照片直接观测到的表面占比",
+     "weight": 0.15,
+     "score": 71.1,
+     "detail": {
+      "observedRatio": 0.178,
+      "inferredRatio": 0.608,
+      "singleViewBaseline": 0.25
+     }
+    },
+    "economy": {
+     "name": "网格经济",
+     "note": "面数是否适合实时浏览",
+     "weight": 0.1,
+     "score": 100.0,
+     "detail": {
+      "faces": 120000,
+      "idealRange": [
+       20000,
+       120000
+      ]
+     }
+    }
+   },
+   "method": "结构30 + 轮廓30 + 纹理15 + 证据15 + 经济10，缺项计0并标注",
+   "elapsedMs": 1616,
+   "faces": 120000
+  },
+  {
+   "id": "cma-284746",
+   "name": "刻花卉纹梅瓶",
+   "engine": "silhouette",
+   "version": 1,
+   "score": 95.3,
+   "grade": "优",
+   "items": {
+    "structure": {
+     "name": "结构完整",
+     "note": "水密性、退化面与法线一致性",
+     "weight": 0.3,
+     "score": 100.0,
+     "detail": {
+      "watertight": true,
+      "windingConsistent": true,
+      "degenerateRatio": 0.0,
+      "eulerNumber": 2
+     }
+    },
+    "silhouette": {
+     "name": "轮廓保真",
+     "note": "模型正投影与照片轮廓的交并比",
+     "weight": 0.3,
+     "score": 99.2,
+     "detail": {
+      "iou": 0.9919,
+      "projectedPixels": 29168,
+      "referencePixels": 29170,
+      "resolution": [
+       159,
+       256
+      ],
+      "samples": 325632
+     }
+    },
+    "texture": {
+     "name": "纹理质量",
+     "note": "贴图密度落在理想区间内的表面积占比",
+     "weight": 0.15,
+     "score": 82.6,
+     "detail": {
+      "wellTexturedArea": 0.826,
+      "stretchP90": 1.488,
+      "stretchP10": 0.284,
+      "texturedFaces": 119684
+     }
+    },
+    "evidence": {
+     "name": "证据充分",
+     "note": "由照片直接观测到的表面占比",
+     "weight": 0.15,
+     "score": 87.8,
+     "detail": {
+      "observedRatio": 0.219,
+      "inferredRatio": 0.595,
+      "singleViewBaseline": 0.25
+     }
+    },
+    "economy": {
+     "name": "网格经济",
+     "note": "面数是否适合实时浏览",
+     "weight": 0.1,
+     "score": 100.0,
+     "detail": {
+      "faces": 120000,
+      "idealRange": [
+       20000,
+       120000
+      ]
+     }
+    }
+   },
+   "method": "结构30 + 轮廓30 + 纹理15 + 证据15 + 经济10，缺项计0并标注",
+   "elapsedMs": 1012,
+   "faces": 120000
+  },
+  {
+   "id": "cma-119681",
+   "name": "梅瓶：磁州窑",
+   "engine": "silhouette",
+   "version": 1,
+   "score": 95.1,
+   "grade": "优",
+   "items": {
+    "structure": {
+     "name": "结构完整",
+     "note": "水密性、退化面与法线一致性",
+     "weight": 0.3,
+     "score": 100.0,
+     "detail": {
+      "watertight": true,
+      "windingConsistent": true,
+      "degenerateRatio": 0.0,
+      "eulerNumber": 2
+     }
+    },
+    "silhouette": {
+     "name": "轮廓保真",
+     "note": "模型正投影与照片轮廓的交并比",
+     "weight": 0.3,
+     "score": 99.3,
+     "detail": {
+      "iou": 0.9927,
+      "projectedPixels": 30923,
+      "referencePixels": 30901,
+      "resolution": [
+       167,
+       256
+      ],
+      "samples": 342016
+     }
+    },
+    "texture": {
+     "name": "纹理质量",
+     "note": "贴图密度落在理想区间内的表面积占比",
+     "weight": 0.15,
+     "score": 82.8,
+     "detail": {
+      "wellTexturedArea": 0.828,
+      "stretchP90": 1.497,
+      "stretchP10": 0.283,
+      "texturedFaces": 119672
+     }
+    },
+    "evidence": {
+     "name": "证据充分",
+     "note": "由照片直接观测到的表面占比",
+     "weight": 0.15,
+     "score": 85.8,
+     "detail": {
+      "observedRatio": 0.214,
+      "inferredRatio": 0.595,
+      "singleViewBaseline": 0.25
+     }
+    },
+    "economy": {
+     "name": "网格经济",
+     "note": "面数是否适合实时浏览",
+     "weight": 0.1,
+     "score": 100.0,
+     "detail": {
+      "faces": 120000,
+      "idealRange": [
+       20000,
+       120000
+      ]
+     }
+    }
+   },
+   "method": "结构30 + 轮廓30 + 纹理15 + 证据15 + 经济10，缺项计0并标注",
+   "elapsedMs": 1084,
+   "faces": 120000
+  },
+  {
+   "id": "cma-134979",
+   "name": "梅瓶",
+   "engine": "silhouette",
+   "version": 1,
+   "score": 95.6,
+   "grade": "优",
+   "items": {
+    "structure": {
+     "name": "结构完整",
+     "note": "水密性、退化面与法线一致性",
+     "weight": 0.3,
+     "score": 100.0,
+     "detail": {
+      "watertight": true,
+      "windingConsistent": true,
+      "degenerateRatio": 0.0,
+      "eulerNumber": 2
+     }
+    },
+    "silhouette": {
+     "name": "轮廓保真",
+     "note": "模型正投影与照片轮廓的交并比",
+     "weight": 0.3,
+     "score": 99.3,
+     "detail": {
+      "iou": 0.9928,
+      "projectedPixels": 28139,
+      "referencePixels": 28176,
+      "resolution": [
+       154,
+       256
+      ],
+      "samples": 315392
+     }
+    },
+    "texture": {
+     "name": "纹理质量",
+     "note": "贴图密度落在理想区间内的表面积占比",
+     "weight": 0.15,
+     "score": 83.0,
+     "detail": {
+      "wellTexturedArea": 0.83,
+      "stretchP90": 1.508,
+      "stretchP10": 0.287,
+      "texturedFaces": 119663
+     }
+    },
+    "evidence": {
+     "name": "证据充分",
+     "note": "由照片直接观测到的表面占比",
+     "weight": 0.15,
+     "score": 89.4,
+     "detail": {
+      "observedRatio": 0.223,
+      "inferredRatio": 0.593,
+      "singleViewBaseline": 0.25
+     }
+    },
+    "economy": {
+     "name": "网格经济",
+     "note": "面数是否适合实时浏览",
+     "weight": 0.1,
+     "score": 100.0,
+     "detail": {
+      "faces": 120000,
+      "idealRange": [
+       20000,
+       120000
+      ]
+     }
+    }
+   },
+   "method": "结构30 + 轮廓30 + 纹理15 + 证据15 + 经济10，缺项计0并标注",
+   "elapsedMs": 1001,
+   "faces": 120000
+  },
+  {
+   "id": "cma-153286",
+   "name": "梅瓶",
+   "engine": "silhouette",
+   "version": 1,
+   "score": 96.8,
+   "grade": "优",
+   "items": {
+    "structure": {
+     "name": "结构完整",
+     "note": "水密性、退化面与法线一致性",
+     "weight": 0.3,
+     "score": 100.0,
+     "detail": {
+      "watertight": true,
+      "windingConsistent": true,
+      "degenerateRatio": 0.0,
+      "eulerNumber": 2
+     }
+    },
+    "silhouette": {
+     "name": "轮廓保真",
+     "note": "模型正投影与照片轮廓的交并比",
+     "weight": 0.3,
+     "score": 99.0,
+     "detail": {
+      "iou": 0.9902,
+      "projectedPixels": 20416,
+      "referencePixels": 20426,
+      "resolution": [
+       102,
+       256
+      ],
+      "samples": 208896
+     }
+    },
+    "texture": {
+     "name": "纹理质量",
+     "note": "贴图密度落在理想区间内的表面积占比",
+     "weight": 0.15,
+     "score": 80.5,
+     "detail": {
+      "wellTexturedArea": 0.805,
+      "stretchP90": 1.424,
+      "stretchP10": 0.341,
+      "texturedFaces": 119707
+     }
+    },
+    "evidence": {
+     "name": "证据充分",
+     "note": "由照片直接观测到的表面占比",
+     "weight": 0.15,
+     "score": 100.0,
+     "detail": {
+      "observedRatio": 0.255,
+      "inferredRatio": 0.583,
+      "singleViewBaseline": 0.25
+     }
+    },
+    "economy": {
+     "name": "网格经济",
+     "note": "面数是否适合实时浏览",
+     "weight": 0.1,
+     "score": 100.0,
+     "detail": {
+      "faces": 120000,
+      "idealRange": [
+       20000,
+       120000
+      ]
+     }
+    }
+   },
+   "method": "结构30 + 轮廓30 + 纹理15 + 证据15 + 经济10，缺项计0并标注",
+   "elapsedMs": 731,
+   "faces": 120000
+  },
+  {
+   "id": "cma-311692",
+   "name": "刻龙纹梅瓶",
+   "engine": "silhouette",
+   "version": 1,
+   "score": 95.4,
+   "grade": "优",
+   "items": {
+    "structure": {
+     "name": "结构完整",
+     "note": "水密性、退化面与法线一致性",
+     "weight": 0.3,
+     "score": 100.0,
+     "detail": {
+      "watertight": true,
+      "windingConsistent": true,
+      "degenerateRatio": 0.0,
+      "eulerNumber": 2
+     }
+    },
+    "silhouette": {
+     "name": "轮廓保真",
+     "note": "模型正投影与照片轮廓的交并比",
+     "weight": 0.3,
+     "score": 99.1,
+     "detail": {
+      "iou": 0.9907,
+      "projectedPixels": 28725,
+      "referencePixels": 28732,
+      "resolution": [
+       149,
+       256
+      ],
+      "samples": 305152
+     }
+    },
+    "texture": {
+     "name": "纹理质量",
+     "note": "贴图密度落在理想区间内的表面积占比",
+     "weight": 0.15,
+     "score": 83.4,
+     "detail": {
+      "wellTexturedArea": 0.834,
+      "stretchP90": 1.53,
+      "stretchP10": 0.299,
+      "texturedFaces": 119635
+     }
+    },
+    "evidence": {
+     "name": "证据充分",
+     "note": "由照片直接观测到的表面占比",
+     "weight": 0.15,
+     "score": 87.6,
+     "detail": {
+      "observedRatio": 0.219,
+      "inferredRatio": 0.594,
+      "singleViewBaseline": 0.25
+     }
+    },
+    "economy": {
+     "name": "网格经济",
+     "note": "面数是否适合实时浏览",
+     "weight": 0.1,
+     "score": 100.0,
+     "detail": {
+      "faces": 120000,
+      "idealRange": [
+       20000,
+       120000
+      ]
+     }
+    }
+   },
+   "method": "结构30 + 轮廓30 + 纹理15 + 证据15 + 经济10，缺项计0并标注",
+   "elapsedMs": 1022,
+   "faces": 120000
+  },
+  {
+   "id": "cma-149955",
+   "name": "吉州窑水波纹梅瓶",
+   "engine": "silhouette",
+   "version": 1,
+   "score": 95.5,
+   "grade": "优",
+   "items": {
+    "structure": {
+     "name": "结构完整",
+     "note": "水密性、退化面与法线一致性",
+     "weight": 0.3,
+     "score": 100.0,
+     "detail": {
+      "watertight": true,
+      "windingConsistent": true,
+      "degenerateRatio": 0.0,
+      "eulerNumber": 2
+     }
+    },
+    "silhouette": {
+     "name": "轮廓保真",
+     "note": "模型正投影与照片轮廓的交并比",
+     "weight": 0.3,
+     "score": 99.2,
+     "detail": {
+      "iou": 0.9922,
+      "projectedPixels": 33022,
+      "referencePixels": 33138,
+      "resolution": [
+       162,
+       256
+      ],
+      "samples": 331776
+     }
+    },
+    "texture": {
+     "name": "纹理质量",
+     "note": "贴图密度落在理想区间内的表面积占比",
+     "weight": 0.15,
+     "score": 81.5,
+     "detail": {
+      "wellTexturedArea": 0.815,
+      "stretchP90": 1.494,
+      "stretchP10": 0.288,
+      "texturedFaces": 119620
+     }
+    },
+    "evidence": {
+     "name": "证据充分",
+     "note": "由照片直接观测到的表面占比",
+     "weight": 0.15,
+     "score": 89.8,
+     "detail": {
+      "observedRatio": 0.224,
+      "inferredRatio": 0.597,
+      "singleViewBaseline": 0.25
+     }
+    },
+    "economy": {
+     "name": "网格经济",
+     "note": "面数是否适合实时浏览",
+     "weight": 0.1,
+     "score": 100.0,
+     "detail": {
+      "faces": 120000,
+      "idealRange": [
+       20000,
+       120000
+      ]
+     }
+    }
+   },
+   "method": "结构30 + 轮廓30 + 纹理15 + 证据15 + 经济10，缺项计0并标注",
+   "elapsedMs": 1104,
+   "faces": 120000
+  },
+  {
+   "id": "cma-137198",
+   "name": "青花双狮头罐",
+   "engine": "silhouette",
+   "version": 1,
+   "score": 92.9,
+   "grade": "优",
+   "items": {
+    "structure": {
+     "name": "结构完整",
+     "note": "水密性、退化面与法线一致性",
+     "weight": 0.3,
+     "score": 100.0,
+     "detail": {
+      "watertight": true,
+      "windingConsistent": true,
+      "degenerateRatio": 0.0,
+      "eulerNumber": 2
+     }
+    },
+    "silhouette": {
+     "name": "轮廓保真",
+     "note": "模型正投影与照片轮廓的交并比",
+     "weight": 0.3,
+     "score": 99.1,
+     "detail": {
+      "iou": 0.9914,
+      "projectedPixels": 39036,
+      "referencePixels": 39085,
+      "resolution": [
+       231,
+       256
+      ],
+      "samples": 400000
+     }
+    },
+    "texture": {
+     "name": "纹理质量",
+     "note": "贴图密度落在理想区间内的表面积占比",
+     "weight": 0.15,
+     "score": 82.1,
+     "detail": {
+      "wellTexturedArea": 0.821,
+      "stretchP90": 1.555,
+      "stretchP10": 0.279,
+      "texturedFaces": 119589
+     }
+    },
+    "evidence": {
+     "name": "证据充分",
+     "note": "由照片直接观测到的表面占比",
+     "weight": 0.15,
+     "score": 72.5,
+     "detail": {
+      "observedRatio": 0.181,
+      "inferredRatio": 0.615,
+      "singleViewBaseline": 0.25
+     }
+    },
+    "economy": {
+     "name": "网格经济",
+     "note": "面数是否适合实时浏览",
+     "weight": 0.1,
+     "score": 100.0,
+     "detail": {
+      "faces": 120000,
+      "idealRange": [
+       20000,
+       120000
+      ]
+     }
+    }
+   },
+   "method": "结构30 + 轮廓30 + 纹理15 + 证据15 + 经济10，缺项计0并标注",
+   "elapsedMs": 1406,
+   "faces": 120000
+  },
+  {
+   "id": "cma-140187",
+   "name": "附装饰性环耳瓶：龙泉窑",
+   "engine": "silhouette",
+   "version": 1,
+   "score": 94.0,
+   "grade": "优",
+   "items": {
+    "structure": {
+     "name": "结构完整",
+     "note": "水密性、退化面与法线一致性",
+     "weight": 0.3,
+     "score": 100.0,
+     "detail": {
+      "watertight": true,
+      "windingConsistent": true,
+      "degenerateRatio": 0.0,
+      "eulerNumber": -2
+     }
+    },
+    "silhouette": {
+     "name": "轮廓保真",
+     "note": "模型正投影与照片轮廓的交并比",
+     "weight": 0.3,
+     "score": 98.7,
+     "detail": {
+      "iou": 0.9872,
+      "projectedPixels": 22437,
+      "referencePixels": 22411,
+      "resolution": [
+       117,
+       256
+      ],
+      "samples": 239616
+     }
+    },
+    "texture": {
+     "name": "纹理质量",
+     "note": "贴图密度落在理想区间内的表面积占比",
+     "weight": 0.15,
+     "score": 81.6,
+     "detail": {
+      "wellTexturedArea": 0.816,
+      "stretchP90": 1.555,
+      "stretchP10": 0.303,
+      "texturedFaces": 157330
+     }
+    },
+    "evidence": {
+     "name": "证据充分",
+     "note": "由照片直接观测到的表面占比",
+     "weight": 0.15,
+     "score": 86.2,
+     "detail": {
+      "observedRatio": 0.215,
+      "inferredRatio": 0.595,
+      "singleViewBaseline": 0.25
+     }
+    },
+    "economy": {
+     "name": "网格经济",
+     "note": "面数是否适合实时浏览",
+     "weight": 0.1,
+     "score": 92.1,
+     "detail": {
+      "faces": 157880,
+      "idealRange": [
+       20000,
+       120000
+      ]
+     }
+    }
+   },
+   "method": "结构30 + 轮廓30 + 纹理15 + 证据15 + 经济10，缺项计0并标注",
+   "elapsedMs": 1194,
+   "faces": 157880
+  },
+  {
+   "id": "cma-122443",
+   "name": "珐华莲花纹梅瓶",
+   "engine": "silhouette",
+   "version": 1,
+   "score": 96.5,
+   "grade": "优",
+   "items": {
+    "structure": {
+     "name": "结构完整",
+     "note": "水密性、退化面与法线一致性",
+     "weight": 0.3,
+     "score": 100.0,
+     "detail": {
+      "watertight": true,
+      "windingConsistent": true,
+      "degenerateRatio": 0.0,
+      "eulerNumber": 2
+     }
+    },
+    "silhouette": {
+     "name": "轮廓保真",
+     "note": "模型正投影与照片轮廓的交并比",
+     "weight": 0.3,
+     "score": 98.9,
+     "detail": {
+      "iou": 0.989,
+      "projectedPixels": 23811,
+      "referencePixels": 23779,
+      "resolution": [
+       130,
+       256
+      ],
+      "samples": 266240
+     }
+    },
+    "texture": {
+     "name": "纹理质量",
+     "note": "贴图密度落在理想区间内的表面积占比",
+     "weight": 0.15,
+     "score": 82.1,
+     "detail": {
+      "wellTexturedArea": 0.821,
+      "stretchP90": 1.515,
+      "stretchP10": 0.31,
+      "texturedFaces": 119678
+     }
+    },
+    "evidence": {
+     "name": "证据充分",
+     "note": "由照片直接观测到的表面占比",
+     "weight": 0.15,
+     "score": 96.7,
+     "detail": {
+      "observedRatio": 0.242,
+      "inferredRatio": 0.59,
+      "singleViewBaseline": 0.25
+     }
+    },
+    "economy": {
+     "name": "网格经济",
+     "note": "面数是否适合实时浏览",
+     "weight": 0.1,
+     "score": 100.0,
+     "detail": {
+      "faces": 120000,
+      "idealRange": [
+       20000,
+       120000
+      ]
+     }
+    }
+   },
+   "method": "结构30 + 轮廓30 + 纹理15 + 证据15 + 经济10，缺项计0并标注",
+   "elapsedMs": 837,
+   "faces": 120000
+  },
+  {
+   "id": "cma-140168",
+   "name": "云肩折枝牡丹纹梅瓶",
+   "engine": "silhouette",
+   "version": 1,
+   "score": 95.0,
+   "grade": "优",
+   "items": {
+    "structure": {
+     "name": "结构完整",
+     "note": "水密性、退化面与法线一致性",
+     "weight": 0.3,
+     "score": 100.0,
+     "detail": {
+      "watertight": true,
+      "windingConsistent": true,
+      "degenerateRatio": 0.0,
+      "eulerNumber": 2
+     }
+    },
+    "silhouette": {
+     "name": "轮廓保真",
+     "note": "模型正投影与照片轮廓的交并比",
+     "weight": 0.3,
+     "score": 99.1,
+     "detail": {
+      "iou": 0.9911,
+      "projectedPixels": 28579,
+      "referencePixels": 28557,
+      "resolution": [
+       160,
+       256
+      ],
+      "samples": 327680
+     }
+    },
+    "texture": {
+     "name": "纹理质量",
+     "note": "贴图密度落在理想区间内的表面积占比",
+     "weight": 0.15,
+     "score": 82.9,
+     "detail": {
+      "wellTexturedArea": 0.829,
+      "stretchP90": 1.521,
+      "stretchP10": 0.287,
+      "texturedFaces": 119644
+     }
+    },
+    "evidence": {
+     "name": "证据充分",
+     "note": "由照片直接观测到的表面占比",
+     "weight": 0.15,
+     "score": 85.8,
+     "detail": {
+      "observedRatio": 0.214,
+      "inferredRatio": 0.595,
+      "singleViewBaseline": 0.25
+     }
+    },
+    "economy": {
+     "name": "网格经济",
+     "note": "面数是否适合实时浏览",
+     "weight": 0.1,
+     "score": 100.0,
+     "detail": {
+      "faces": 120000,
+      "idealRange": [
+       20000,
+       120000
+      ]
+     }
+    }
+   },
+   "method": "结构30 + 轮廓30 + 纹理15 + 证据15 + 经济10，缺项计0并标注",
+   "elapsedMs": 1004,
+   "faces": 120000
+  },
+  {
+   "id": "cma-76524",
+   "name": "白釉暗花罐",
+   "engine": "silhouette",
+   "version": 1,
+   "score": 92.1,
+   "grade": "优",
+   "items": {
+    "structure": {
+     "name": "结构完整",
+     "note": "水密性、退化面与法线一致性",
+     "weight": 0.3,
+     "score": 100.0,
+     "detail": {
+      "watertight": true,
+      "windingConsistent": true,
+      "degenerateRatio": 0.0,
+      "eulerNumber": 2
+     }
+    },
+    "silhouette": {
+     "name": "轮廓保真",
+     "note": "模型正投影与照片轮廓的交并比",
+     "weight": 0.3,
+     "score": 99.4,
+     "detail": {
+      "iou": 0.994,
+      "projectedPixels": 55597,
+      "referencePixels": 55563,
+      "resolution": [
+       272,
+       256
+      ],
+      "samples": 400000
+     }
+    },
+    "texture": {
+     "name": "纹理质量",
+     "note": "贴图密度落在理想区间内的表面积占比",
+     "weight": 0.15,
+     "score": 83.6,
+     "detail": {
+      "wellTexturedArea": 0.836,
+      "stretchP90": 1.592,
+      "stretchP10": 0.301,
+      "texturedFaces": 119575
+     }
+    },
+    "evidence": {
+     "name": "证据充分",
+     "note": "由照片直接观测到的表面占比",
+     "weight": 0.15,
+     "score": 65.0,
+     "detail": {
+      "observedRatio": 0.163,
+      "inferredRatio": 0.61,
+      "singleViewBaseline": 0.25
+     }
+    },
+    "economy": {
+     "name": "网格经济",
+     "note": "面数是否适合实时浏览",
+     "weight": 0.1,
+     "score": 100.0,
+     "detail": {
+      "faces": 120000,
+      "idealRange": [
+       20000,
+       120000
+      ]
+     }
+    }
+   },
+   "method": "结构30 + 轮廓30 + 纹理15 + 证据15 + 经济10，缺项计0并标注",
+   "elapsedMs": 1620,
+   "faces": 120000
+  },
+  {
+   "id": "cma-94798",
+   "name": "葫芦形瓶：定窑",
+   "engine": "silhouette",
+   "version": 1,
+   "score": 93.3,
+   "grade": "优",
+   "items": {
+    "structure": {
+     "name": "结构完整",
+     "note": "水密性、退化面与法线一致性",
+     "weight": 0.3,
+     "score": 100.0,
+     "detail": {
+      "watertight": true,
+      "windingConsistent": true,
+      "degenerateRatio": 0.0,
+      "eulerNumber": 2
+     }
+    },
+    "silhouette": {
+     "name": "轮廓保真",
+     "note": "模型正投影与照片轮廓的交并比",
+     "weight": 0.3,
+     "score": 98.4,
+     "detail": {
+      "iou": 0.9835,
+      "projectedPixels": 19272,
+      "referencePixels": 19274,
+      "resolution": [
+       131,
+       256
+      ],
+      "samples": 268288
+     }
+    },
+    "texture": {
+     "name": "纹理质量",
+     "note": "贴图密度落在理想区间内的表面积占比",
+     "weight": 0.15,
+     "score": 83.8,
+     "detail": {
+      "wellTexturedArea": 0.838,
+      "stretchP90": 1.548,
+      "stretchP10": 0.319,
+      "texturedFaces": 119567
+     }
+    },
+    "evidence": {
+     "name": "证据充分",
+     "note": "由照片直接观测到的表面占比",
+     "weight": 0.15,
+     "score": 74.7,
+     "detail": {
+      "observedRatio": 0.187,
+      "inferredRatio": 0.592,
+      "singleViewBaseline": 0.25
+     }
+    },
+    "economy": {
+     "name": "网格经济",
+     "note": "面数是否适合实时浏览",
+     "weight": 0.1,
+     "score": 100.0,
+     "detail": {
+      "faces": 120000,
+      "idealRange": [
+       20000,
+       120000
+      ]
+     }
+    }
+   },
+   "method": "结构30 + 轮廓30 + 纹理15 + 证据15 + 经济10，缺项计0并标注",
+   "elapsedMs": 791,
+   "faces": 120000
+  },
+  {
+   "id": "cma-154732",
+   "name": "波涛龙纹梅瓶",
+   "engine": "silhouette",
+   "version": 1,
+   "score": 94.4,
+   "grade": "优",
+   "items": {
+    "structure": {
+     "name": "结构完整",
+     "note": "水密性、退化面与法线一致性",
+     "weight": 0.3,
+     "score": 100.0,
+     "detail": {
+      "watertight": true,
+      "windingConsistent": true,
+      "degenerateRatio": 0.0,
+      "eulerNumber": 2
+     }
+    },
+    "silhouette": {
+     "name": "轮廓保真",
+     "note": "模型正投影与照片轮廓的交并比",
+     "weight": 0.3,
+     "score": 99.0,
+     "detail": {
+      "iou": 0.9898,
+      "projectedPixels": 27480,
+      "referencePixels": 27556,
+      "resolution": [
+       153,
+       256
+      ],
+      "samples": 313344
+     }
+    },
+    "texture": {
+     "name": "纹理质量",
+     "note": "贴图密度落在理想区间内的表面积占比",
+     "weight": 0.15,
+     "score": 83.2,
+     "detail": {
+      "wellTexturedArea": 0.832,
+      "stretchP90": 1.522,
+      "stretchP10": 0.281,
+      "texturedFaces": 119599
+     }
+    },
+    "evidence": {
+     "name": "证据充分",
+     "note": "由照片直接观测到的表面占比",
+     "weight": 0.15,
+     "score": 81.6,
+     "detail": {
+      "observedRatio": 0.204,
+      "inferredRatio": 0.602,
+      "singleViewBaseline": 0.25
+     }
+    },
+    "economy": {
+     "name": "网格经济",
+     "note": "面数是否适合实时浏览",
+     "weight": 0.1,
+     "score": 100.0,
+     "detail": {
+      "faces": 120000,
+      "idealRange": [
+       20000,
+       120000
+      ]
+     }
+    }
+   },
+   "method": "结构30 + 轮廓30 + 纹理15 + 证据15 + 经济10，缺项计0并标注",
+   "elapsedMs": 976,
+   "faces": 120000
+  },
+  {
+   "id": "cma-84460",
+   "name": "釉下钴蓝装饰瓜棱瓶",
+   "engine": "silhouette",
+   "version": 1,
+   "score": 92.4,
+   "grade": "优",
+   "items": {
+    "structure": {
+     "name": "结构完整",
+     "note": "水密性、退化面与法线一致性",
+     "weight": 0.3,
+     "score": 100.0,
+     "detail": {
+      "watertight": true,
+      "windingConsistent": true,
+      "degenerateRatio": 0.0,
+      "eulerNumber": 2
+     }
+    },
+    "silhouette": {
+     "name": "轮廓保真",
+     "note": "模型正投影与照片轮廓的交并比",
+     "weight": 0.3,
+     "score": 98.7,
+     "detail": {
+      "iou": 0.9865,
+      "projectedPixels": 22113,
+      "referencePixels": 22081,
+      "resolution": [
+       149,
+       256
+      ],
+      "samples": 305152
+     }
+    },
+    "texture": {
+     "name": "纹理质量",
+     "note": "贴图密度落在理想区间内的表面积占比",
+     "weight": 0.15,
+     "score": 83.7,
+     "detail": {
+      "wellTexturedArea": 0.837,
+      "stretchP90": 1.533,
+      "stretchP10": 0.321,
+      "texturedFaces": 156579
+     }
+    },
+    "evidence": {
+     "name": "证据充分",
+     "note": "由照片直接观测到的表面占比",
+     "weight": 0.15,
+     "score": 73.3,
+     "detail": {
+      "observedRatio": 0.183,
+      "inferredRatio": 0.594,
+      "singleViewBaseline": 0.25
+     }
+    },
+    "economy": {
+     "name": "网格经济",
+     "note": "面数是否适合实时浏览",
+     "weight": 0.1,
+     "score": 92.3,
+     "detail": {
+      "faces": 157100,
+      "idealRange": [
+       20000,
+       120000
+      ]
+     }
+    }
+   },
+   "method": "结构30 + 轮廓30 + 纹理15 + 证据15 + 经济10，缺项计0并标注",
+   "elapsedMs": 1214,
+   "faces": 157100
+  },
+  {
+   "id": "cma-93946",
+   "name": "瓶",
+   "engine": "silhouette",
+   "version": 1,
+   "score": 95.3,
+   "grade": "优",
+   "items": {
+    "structure": {
+     "name": "结构完整",
+     "note": "水密性、退化面与法线一致性",
+     "weight": 0.3,
+     "score": 100.0,
+     "detail": {
+      "watertight": true,
+      "windingConsistent": true,
+      "degenerateRatio": 0.0,
+      "eulerNumber": -2
+     }
+    },
+    "silhouette": {
+     "name": "轮廓保真",
+     "note": "模型正投影与照片轮廓的交并比",
+     "weight": 0.3,
+     "score": 98.6,
+     "detail": {
+      "iou": 0.9864,
+      "projectedPixels": 23505,
+      "referencePixels": 23469,
+      "resolution": [
+       126,
+       256
+      ],
+      "samples": 258048
+     }
+    },
+    "texture": {
+     "name": "纹理质量",
+     "note": "贴图密度落在理想区间内的表面积占比",
+     "weight": 0.15,
+     "score": 81.2,
+     "detail": {
+      "wellTexturedArea": 0.812,
+      "stretchP90": 1.525,
+      "stretchP10": 0.286,
+      "texturedFaces": 119656
+     }
+    },
+    "evidence": {
+     "name": "证据充分",
+     "note": "由照片直接观测到的表面占比",
+     "weight": 0.15,
+     "score": 90.1,
+     "detail": {
+      "observedRatio": 0.225,
+      "inferredRatio": 0.599,
+      "singleViewBaseline": 0.25
+     }
+    },
+    "economy": {
+     "name": "网格经济",
+     "note": "面数是否适合实时浏览",
+     "weight": 0.1,
+     "score": 100.0,
+     "detail": {
+      "faces": 120000,
+      "idealRange": [
+       20000,
+       120000
+      ]
+     }
+    }
+   },
+   "method": "结构30 + 轮廓30 + 纹理15 + 证据15 + 经济10，缺项计0并标注",
+   "elapsedMs": 858,
+   "faces": 120000
+  },
+  {
+   "id": "cma-94847",
+   "name": "罐：广东",
+   "engine": "silhouette",
+   "version": 1,
+   "score": 96.1,
+   "grade": "优",
+   "items": {
+    "structure": {
+     "name": "结构完整",
+     "note": "水密性、退化面与法线一致性",
+     "weight": 0.3,
+     "score": 100.0,
+     "detail": {
+      "watertight": true,
+      "windingConsistent": true,
+      "degenerateRatio": 0.0,
+      "eulerNumber": 2
+     }
+    },
+    "silhouette": {
+     "name": "轮廓保真",
+     "note": "模型正投影与照片轮廓的交并比",
+     "weight": 0.3,
+     "score": 99.0,
+     "detail": {
+      "iou": 0.99,
+      "projectedPixels": 26627,
+      "referencePixels": 26650,
+      "resolution": [
+       142,
+       256
+      ],
+      "samples": 290816
+     }
+    },
+    "texture": {
+     "name": "纹理质量",
+     "note": "贴图密度落在理想区间内的表面积占比",
+     "weight": 0.15,
+     "score": 82.2,
+     "detail": {
+      "wellTexturedArea": 0.822,
+      "stretchP90": 1.503,
+      "stretchP10": 0.299,
+      "texturedFaces": 119678
+     }
+    },
+    "evidence": {
+     "name": "证据充分",
+     "note": "由照片直接观测到的表面占比",
+     "weight": 0.15,
+     "score": 93.6,
+     "detail": {
+      "observedRatio": 0.234,
+      "inferredRatio": 0.591,
+      "singleViewBaseline": 0.25
+     }
+    },
+    "economy": {
+     "name": "网格经济",
+     "note": "面数是否适合实时浏览",
+     "weight": 0.1,
+     "score": 100.0,
+     "detail": {
+      "faces": 120000,
+      "idealRange": [
+       20000,
+       120000
+      ]
+     }
+    }
+   },
+   "method": "结构30 + 轮廓30 + 纹理15 + 证据15 + 经济10，缺项计0并标注",
+   "elapsedMs": 941,
+   "faces": 120000
+  },
+  {
+   "id": "cma-94820",
+   "name": "黑釉罐",
+   "engine": "triposr",
+   "version": 1,
+   "score": 67.1,
+   "grade": "中",
+   "items": {
+    "structure": {
+     "name": "结构完整",
+     "note": "水密性、退化面与法线一致性",
+     "weight": 0.3,
+     "score": 50.0,
+     "detail": {
+      "watertight": false,
+      "windingConsistent": true,
+      "degenerateRatio": 0.0,
+      "eulerNumber": -15
+     }
+    },
+    "silhouette": {
+     "name": "轮廓保真",
+     "note": "模型正投影与照片轮廓的交并比",
+     "weight": 0.3,
+     "score": 62.1,
+     "detail": {
+      "iou": 0.6209,
+      "projectedPixels": 64346,
+      "referencePixels": 42084,
+      "resolution": [
+       346,
+       256
+      ],
+      "samples": 400000
+     }
+    },
+    "texture": {
+     "name": "纹理质量",
+     "note": "贴图密度落在理想区间内的表面积占比",
+     "weight": 0.15,
+     "score": 77.8,
+     "detail": {
+      "wellTexturedArea": 0.778,
+      "stretchP90": 1.639,
+      "stretchP10": 0.31,
+      "texturedFaces": 45270
+     }
+    },
+    "evidence": {
+     "name": "证据充分",
+     "note": "由照片直接观测到的表面占比",
+     "weight": 0.15,
+     "score": 78.5,
+     "detail": {
+      "observedRatio": 0.196,
+      "inferredRatio": 0.629,
+      "singleViewBaseline": 0.25
+     }
+    },
+    "economy": {
+     "name": "网格经济",
+     "note": "面数是否适合实时浏览",
+     "weight": 0.1,
+     "score": 100.0,
+     "detail": {
+      "faces": 45270,
+      "idealRange": [
+       20000,
+       120000
+      ]
+     }
+    }
+   },
+   "method": "结构30 + 轮廓30 + 纹理15 + 证据15 + 经济10，缺项计0并标注",
+   "elapsedMs": 11683,
+   "faces": 45270
+  },
+  {
+   "id": "cma-111799",
+   "name": "罐",
+   "engine": "triposr",
+   "version": 1,
+   "score": 68.8,
+   "grade": "中",
+   "items": {
+    "structure": {
+     "name": "结构完整",
+     "note": "水密性、退化面与法线一致性",
+     "weight": 0.3,
+     "score": 50.0,
+     "detail": {
+      "watertight": false,
+      "windingConsistent": true,
+      "degenerateRatio": 0.0,
+      "eulerNumber": 1
+     }
+    },
+    "silhouette": {
+     "name": "轮廓保真",
+     "note": "模型正投影与照片轮廓的交并比",
+     "weight": 0.3,
+     "score": 61.8,
+     "detail": {
+      "iou": 0.6177,
+      "projectedPixels": 62309,
+      "referencePixels": 40292,
+      "resolution": [
+       324,
+       256
+      ],
+      "samples": 400000
+     }
+    },
+    "texture": {
+     "name": "纹理质量",
+     "note": "贴图密度落在理想区间内的表面积占比",
+     "weight": 0.15,
+     "score": 90.3,
+     "detail": {
+      "wellTexturedArea": 0.903,
+      "stretchP90": 1.302,
+      "stretchP10": 0.54,
+      "texturedFaces": 31747
+     }
+    },
+    "evidence": {
+     "name": "证据充分",
+     "note": "由照片直接观测到的表面占比",
+     "weight": 0.15,
+     "score": 78.4,
+     "detail": {
+      "observedRatio": 0.196,
+      "inferredRatio": 0.633,
+      "singleViewBaseline": 0.25
+     }
+    },
+    "economy": {
+     "name": "网格经济",
+     "note": "面数是否适合实时浏览",
+     "weight": 0.1,
+     "score": 100.0,
+     "detail": {
+      "faces": 31748,
+      "idealRange": [
+       20000,
+       120000
+      ]
+     }
+    }
+   },
+   "method": "结构30 + 轮廓30 + 纹理15 + 证据15 + 经济10，缺项计0并标注",
+   "elapsedMs": 1521,
+   "faces": 31748
+  },
+  {
+   "id": "cma-119577",
+   "name": "罐",
+   "engine": "triposr",
+   "version": 1,
+   "score": 73.8,
+   "grade": "良",
+   "items": {
+    "structure": {
+     "name": "结构完整",
+     "note": "水密性、退化面与法线一致性",
+     "weight": 0.3,
+     "score": 50.0,
+     "detail": {
+      "watertight": false,
+      "windingConsistent": true,
+      "degenerateRatio": 0.0,
+      "eulerNumber": 3
+     }
+    },
+    "silhouette": {
+     "name": "轮廓保真",
+     "note": "模型正投影与照片轮廓的交并比",
+     "weight": 0.3,
+     "score": 81.6,
+     "detail": {
+      "iou": 0.816,
+      "projectedPixels": 47462,
+      "referencePixels": 46828,
+      "resolution": [
+       257,
+       256
+      ],
+      "samples": 400000
+     }
+    },
+    "texture": {
+     "name": "纹理质量",
+     "note": "贴图密度落在理想区间内的表面积占比",
+     "weight": 0.15,
+     "score": 88.1,
+     "detail": {
+      "wellTexturedArea": 0.881,
+      "stretchP90": 1.301,
+      "stretchP10": 0.435,
+      "texturedFaces": 49281
+     }
+    },
+    "evidence": {
+     "name": "证据充分",
+     "note": "由照片直接观测到的表面占比",
+     "weight": 0.15,
+     "score": 74.2,
+     "detail": {
+      "observedRatio": 0.185,
+      "inferredRatio": 0.666,
+      "singleViewBaseline": 0.25
+     }
+    },
+    "economy": {
+     "name": "网格经济",
+     "note": "面数是否适合实时浏览",
+     "weight": 0.1,
+     "score": 100.0,
+     "detail": {
+      "faces": 49282,
+      "idealRange": [
+       20000,
+       120000
+      ]
+     }
+    }
+   },
+   "method": "结构30 + 轮廓30 + 纹理15 + 证据15 + 经济10，缺项计0并标注",
+   "elapsedMs": 1602,
+   "faces": 49282
+  },
+  {
+   "id": "cma-125996",
+   "name": "罐",
+   "engine": "triposr",
+   "version": 1,
+   "score": 73.6,
+   "grade": "良",
+   "items": {
+    "structure": {
+     "name": "结构完整",
+     "note": "水密性、退化面与法线一致性",
+     "weight": 0.3,
+     "score": 50.0,
+     "detail": {
+      "watertight": false,
+      "windingConsistent": true,
+      "degenerateRatio": 0.0,
+      "eulerNumber": 3
+     }
+    },
+    "silhouette": {
+     "name": "轮廓保真",
+     "note": "模型正投影与照片轮廓的交并比",
+     "weight": 0.3,
+     "score": 84.9,
+     "detail": {
+      "iou": 0.8492,
+      "projectedPixels": 52382,
+      "referencePixels": 48962,
+      "resolution": [
+       265,
+       256
+      ],
+      "samples": 400000
+     }
+    },
+    "texture": {
+     "name": "纹理质量",
+     "note": "贴图密度落在理想区间内的表面积占比",
+     "weight": 0.15,
+     "score": 88.3,
+     "detail": {
+      "wellTexturedArea": 0.883,
+      "stretchP90": 1.257,
+      "stretchP10": 0.453,
+      "texturedFaces": 52498
+     }
+    },
+    "evidence": {
+     "name": "证据充分",
+     "note": "由照片直接观测到的表面占比",
+     "weight": 0.15,
+     "score": 65.6,
+     "detail": {
+      "observedRatio": 0.164,
+      "inferredRatio": 0.66,
+      "singleViewBaseline": 0.25
+     }
+    },
+    "economy": {
+     "name": "网格经济",
+     "note": "面数是否适合实时浏览",
+     "weight": 0.1,
+     "score": 100.0,
+     "detail": {
+      "faces": 52498,
+      "idealRange": [
+       20000,
+       120000
+      ]
+     }
+    }
+   },
+   "method": "结构30 + 轮廓30 + 纹理15 + 证据15 + 经济10，缺项计0并标注",
+   "elapsedMs": 1629,
+   "faces": 52498
+  },
+  {
+   "id": "cma-284746",
+   "name": "刻花卉纹梅瓶",
+   "engine": "triposr",
+   "version": 1,
+   "score": 59.5,
+   "grade": "中",
+   "items": {
+    "structure": {
+     "name": "结构完整",
+     "note": "水密性、退化面与法线一致性",
+     "weight": 0.3,
+     "score": 50.0,
+     "detail": {
+      "watertight": false,
+      "windingConsistent": true,
+      "degenerateRatio": 0.0,
+      "eulerNumber": 3
+     }
+    },
+    "silhouette": {
+     "name": "轮廓保真",
+     "note": "模型正投影与照片轮廓的交并比",
+     "weight": 0.3,
+     "score": 36.0,
+     "detail": {
+      "iou": 0.3601,
+      "projectedPixels": 78952,
+      "referencePixels": 29170,
+      "resolution": [
+       419,
+       256
+      ],
+      "samples": 400000
+     }
+    },
+    "texture": {
+     "name": "纹理质量",
+     "note": "贴图密度落在理想区间内的表面积占比",
+     "weight": 0.15,
+     "score": 73.0,
+     "detail": {
+      "wellTexturedArea": 0.73,
+      "stretchP90": 1.64,
+      "stretchP10": 0.303,
+      "texturedFaces": 27496
+     }
+    },
+    "evidence": {
+     "name": "证据充分",
+     "note": "由照片直接观测到的表面占比",
+     "weight": 0.15,
+     "score": 84.8,
+     "detail": {
+      "observedRatio": 0.212,
+      "inferredRatio": 0.621,
+      "singleViewBaseline": 0.25
+     }
+    },
+    "economy": {
+     "name": "网格经济",
+     "note": "面数是否适合实时浏览",
+     "weight": 0.1,
+     "score": 100.0,
+     "detail": {
+      "faces": 27496,
+      "idealRange": [
+       20000,
+       120000
+      ]
+     }
+    }
+   },
+   "method": "结构30 + 轮廓30 + 纹理15 + 证据15 + 经济10，缺项计0并标注",
+   "elapsedMs": 1575,
+   "faces": 27496
+  },
+  {
+   "id": "cma-119681",
+   "name": "梅瓶：磁州窑",
+   "engine": "triposr",
+   "version": 1,
+   "score": 63.5,
+   "grade": "中",
+   "items": {
+    "structure": {
+     "name": "结构完整",
+     "note": "水密性、退化面与法线一致性",
+     "weight": 0.3,
+     "score": 50.0,
+     "detail": {
+      "watertight": false,
+      "windingConsistent": true,
+      "degenerateRatio": 0.0,
+      "eulerNumber": 1
+     }
+    },
+    "silhouette": {
+     "name": "轮廓保真",
+     "note": "模型正投影与照片轮廓的交并比",
+     "weight": 0.3,
+     "score": 39.8,
+     "detail": {
+      "iou": 0.3979,
+      "projectedPixels": 74633,
+      "referencePixels": 30901,
+      "resolution": [
+       399,
+       256
+      ],
+      "samples": 400000
+     }
+    },
+    "texture": {
+     "name": "纹理质量",
+     "note": "贴图密度落在理想区间内的表面积占比",
+     "weight": 0.15,
+     "score": 81.1,
+     "detail": {
+      "wellTexturedArea": 0.811,
+      "stretchP90": 1.689,
+      "stretchP10": 0.337,
+      "texturedFaces": 26555
+     }
+    },
+    "evidence": {
+     "name": "证据充分",
+     "note": "由照片直接观测到的表面占比",
+     "weight": 0.15,
+     "score": 96.3,
+     "detail": {
+      "observedRatio": 0.241,
+      "inferredRatio": 0.616,
+      "singleViewBaseline": 0.25
+     }
+    },
+    "economy": {
+     "name": "网格经济",
+     "note": "面数是否适合实时浏览",
+     "weight": 0.1,
+     "score": 100.0,
+     "detail": {
+      "faces": 26556,
+      "idealRange": [
+       20000,
+       120000
+      ]
+     }
+    }
+   },
+   "method": "结构30 + 轮廓30 + 纹理15 + 证据15 + 经济10，缺项计0并标注",
+   "elapsedMs": 1520,
+   "faces": 26556
+  },
+  {
+   "id": "cma-134979",
+   "name": "梅瓶",
+   "engine": "triposr",
+   "version": 1,
+   "score": 58.6,
+   "grade": "中",
+   "items": {
+    "structure": {
+     "name": "结构完整",
+     "note": "水密性、退化面与法线一致性",
+     "weight": 0.3,
+     "score": 50.0,
+     "detail": {
+      "watertight": false,
+      "windingConsistent": true,
+      "degenerateRatio": 0.0,
+      "eulerNumber": 1
+     }
+    },
+    "silhouette": {
+     "name": "轮廓保真",
+     "note": "模型正投影与照片轮廓的交并比",
+     "weight": 0.3,
+     "score": 29.5,
+     "detail": {
+      "iou": 0.2954,
+      "projectedPixels": 87460,
+      "referencePixels": 28176,
+      "resolution": [
+       460,
+       256
+      ],
+      "samples": 400000
+     }
+    },
+    "texture": {
+     "name": "纹理质量",
+     "note": "贴图密度落在理想区间内的表面积占比",
+     "weight": 0.15,
+     "score": 77.1,
+     "detail": {
+      "wellTexturedArea": 0.771,
+      "stretchP90": 1.762,
+      "stretchP10": 0.255,
+      "texturedFaces": 24059
+     }
+    },
+    "evidence": {
+     "name": "证据充分",
+     "note": "由照片直接观测到的表面占比",
+     "weight": 0.15,
+     "score": 88.0,
+     "detail": {
+      "observedRatio": 0.22,
+      "inferredRatio": 0.636,
+      "singleViewBaseline": 0.25
+     }
+    },
+    "economy": {
+     "name": "网格经济",
+     "note": "面数是否适合实时浏览",
+     "weight": 0.1,
+     "score": 100.0,
+     "detail": {
+      "faces": 24060,
+      "idealRange": [
+       20000,
+       120000
+      ]
+     }
+    }
+   },
+   "method": "结构30 + 轮廓30 + 纹理15 + 证据15 + 经济10，缺项计0并标注",
+   "elapsedMs": 1557,
+   "faces": 24060
+  },
+  {
+   "id": "cma-153286",
+   "name": "梅瓶",
+   "engine": "triposr",
+   "version": 1,
+   "score": 50.0,
+   "grade": "待改进",
+   "items": {
+    "structure": {
+     "name": "结构完整",
+     "note": "水密性、退化面与法线一致性",
+     "weight": 0.3,
+     "score": 50.0,
+     "detail": {
+      "watertight": false,
+      "windingConsistent": true,
+      "degenerateRatio": 0.0,
+      "eulerNumber": 1
+     }
+    },
+    "silhouette": {
+     "name": "轮廓保真",
+     "note": "模型正投影与照片轮廓的交并比",
+     "weight": 0.3,
+     "score": 14.9,
+     "detail": {
+      "iou": 0.1488,
+      "projectedPixels": 135471,
+      "referencePixels": 20426,
+      "resolution": [
+       663,
+       256
+      ],
+      "samples": 400000
+     }
+    },
+    "texture": {
+     "name": "纹理质量",
+     "note": "贴图密度落在理想区间内的表面积占比",
+     "weight": 0.15,
+     "score": 57.9,
+     "detail": {
+      "wellTexturedArea": 0.579,
+      "stretchP90": 2.463,
+      "stretchP10": 0.244,
+      "texturedFaces": 14660
+     }
+    },
+    "evidence": {
+     "name": "证据充分",
+     "note": "由照片直接观测到的表面占比",
+     "weight": 0.15,
+     "score": 97.1,
+     "detail": {
+      "observedRatio": 0.243,
+      "inferredRatio": 0.604,
+      "singleViewBaseline": 0.25
+     }
+    },
+    "economy": {
+     "name": "网格经济",
+     "note": "面数是否适合实时浏览",
+     "weight": 0.1,
+     "score": 73.3,
+     "detail": {
+      "faces": 14660,
+      "idealRange": [
+       20000,
+       120000
+      ]
+     }
+    }
+   },
+   "method": "结构30 + 轮廓30 + 纹理15 + 证据15 + 经济10，缺项计0并标注",
+   "elapsedMs": 1595,
+   "faces": 14660
+  },
+  {
+   "id": "cma-311692",
+   "name": "刻龙纹梅瓶",
+   "engine": "triposr",
+   "version": 1,
+   "score": 58.9,
+   "grade": "中",
+   "items": {
+    "structure": {
+     "name": "结构完整",
+     "note": "水密性、退化面与法线一致性",
+     "weight": 0.3,
+     "score": 50.0,
+     "detail": {
+      "watertight": false,
+      "windingConsistent": true,
+      "degenerateRatio": 0.0,
+      "eulerNumber": 1
+     }
+    },
+    "silhouette": {
+     "name": "轮廓保真",
+     "note": "模型正投影与照片轮廓的交并比",
+     "weight": 0.3,
+     "score": 31.1,
+     "detail": {
+      "iou": 0.3106,
+      "projectedPixels": 87846,
+      "referencePixels": 28732,
+      "resolution": [
+       447,
+       256
+      ],
+      "samples": 400000
+     }
+    },
+    "texture": {
+     "name": "纹理质量",
+     "note": "贴图密度落在理想区间内的表面积占比",
+     "weight": 0.15,
+     "score": 79.2,
+     "detail": {
+      "wellTexturedArea": 0.792,
+      "stretchP90": 1.672,
+      "stretchP10": 0.312,
+      "texturedFaces": 20795
+     }
+    },
+    "evidence": {
+     "name": "证据充分",
+     "note": "由照片直接观测到的表面占比",
+     "weight": 0.15,
+     "score": 84.9,
+     "detail": {
+      "observedRatio": 0.212,
+      "inferredRatio": 0.637,
+      "singleViewBaseline": 0.25
+     }
+    },
+    "economy": {
+     "name": "网格经济",
+     "note": "面数是否适合实时浏览",
+     "weight": 0.1,
+     "score": 100.0,
+     "detail": {
+      "faces": 20796,
+      "idealRange": [
+       20000,
+       120000
+      ]
+     }
+    }
+   },
+   "method": "结构30 + 轮廓30 + 纹理15 + 证据15 + 经济10，缺项计0并标注",
+   "elapsedMs": 1623,
+   "faces": 20796
+  },
+  {
+   "id": "cma-149955",
+   "name": "吉州窑水波纹梅瓶",
+   "engine": "triposr",
+   "version": 1,
+   "score": 60.5,
+   "grade": "中",
+   "items": {
+    "structure": {
+     "name": "结构完整",
+     "note": "水密性、退化面与法线一致性",
+     "weight": 0.3,
+     "score": 50.0,
+     "detail": {
+      "watertight": false,
+      "windingConsistent": true,
+      "degenerateRatio": 0.0,
+      "eulerNumber": 1
+     }
+    },
+    "silhouette": {
+     "name": "轮廓保真",
+     "note": "模型正投影与照片轮廓的交并比",
+     "weight": 0.3,
+     "score": 36.8,
+     "detail": {
+      "iou": 0.3677,
+      "projectedPixels": 87238,
+      "referencePixels": 33138,
+      "resolution": [
+       425,
+       256
+      ],
+      "samples": 400000
+     }
+    },
+    "texture": {
+     "name": "纹理质量",
+     "note": "贴图密度落在理想区间内的表面积占比",
+     "weight": 0.15,
+     "score": 63.4,
+     "detail": {
+      "wellTexturedArea": 0.634,
+      "stretchP90": 2.44,
+      "stretchP10": 0.302,
+      "texturedFaces": 22356
+     }
+    },
+    "evidence": {
+     "name": "证据充分",
+     "note": "由照片直接观测到的表面占比",
+     "weight": 0.15,
+     "score": 100.0,
+     "detail": {
+      "observedRatio": 0.32,
+      "inferredRatio": 0.581,
+      "singleViewBaseline": 0.25
+     }
+    },
+    "economy": {
+     "name": "网格经济",
+     "note": "面数是否适合实时浏览",
+     "weight": 0.1,
+     "score": 100.0,
+     "detail": {
+      "faces": 22356,
+      "idealRange": [
+       20000,
+       120000
+      ]
+     }
+    }
+   },
+   "method": "结构30 + 轮廓30 + 纹理15 + 证据15 + 经济10，缺项计0并标注",
+   "elapsedMs": 1603,
+   "faces": 22356
+  },
+  {
+   "id": "cma-137198",
+   "name": "青花双狮头罐",
+   "engine": "triposr",
+   "version": 1,
+   "score": 70.2,
+   "grade": "良",
+   "items": {
+    "structure": {
+     "name": "结构完整",
+     "note": "水密性、退化面与法线一致性",
+     "weight": 0.3,
+     "score": 50.0,
+     "detail": {
+      "watertight": false,
+      "windingConsistent": true,
+      "degenerateRatio": 0.0,
+      "eulerNumber": 3
+     }
+    },
+    "silhouette": {
+     "name": "轮廓保真",
+     "note": "模型正投影与照片轮廓的交并比",
+     "weight": 0.3,
+     "score": 70.0,
+     "detail": {
+      "iou": 0.7001,
+      "projectedPixels": 49603,
+      "referencePixels": 39085,
+      "resolution": [
+       286,
+       256
+      ],
+      "samples": 400000
+     }
+    },
+    "texture": {
+     "name": "纹理质量",
+     "note": "贴图密度落在理想区间内的表面积占比",
+     "weight": 0.15,
+     "score": 82.3,
+     "detail": {
+      "wellTexturedArea": 0.823,
+      "stretchP90": 1.529,
+      "stretchP10": 0.344,
+      "texturedFaces": 41488
+     }
+    },
+    "evidence": {
+     "name": "证据充分",
+     "note": "由照片直接观测到的表面占比",
+     "weight": 0.15,
+     "score": 79.2,
+     "detail": {
+      "observedRatio": 0.198,
+      "inferredRatio": 0.634,
+      "singleViewBaseline": 0.25
+     }
+    },
+    "economy": {
+     "name": "网格经济",
+     "note": "面数是否适合实时浏览",
+     "weight": 0.1,
+     "score": 100.0,
+     "detail": {
+      "faces": 41492,
+      "idealRange": [
+       20000,
+       120000
+      ]
+     }
+    }
+   },
+   "method": "结构30 + 轮廓30 + 纹理15 + 证据15 + 经济10，缺项计0并标注",
+   "elapsedMs": 1703,
+   "faces": 41492
+  },
+  {
+   "id": "cma-140187",
+   "name": "附装饰性环耳瓶：龙泉窑",
+   "engine": "triposr",
+   "version": 1,
+   "score": 52.1,
+   "grade": "待改进",
+   "items": {
+    "structure": {
+     "name": "结构完整",
+     "note": "水密性、退化面与法线一致性",
+     "weight": 0.3,
+     "score": 50.0,
+     "detail": {
+      "watertight": false,
+      "windingConsistent": true,
+      "degenerateRatio": 0.0,
+      "eulerNumber": -3
+     }
+    },
+    "silhouette": {
+     "name": "轮廓保真",
+     "note": "模型正投影与照片轮廓的交并比",
+     "weight": 0.3,
+     "score": 17.7,
+     "detail": {
+      "iou": 0.1768,
+      "projectedPixels": 108084,
+      "referencePixels": 22411,
+      "resolution": [
+       573,
+       256
+      ],
+      "samples": 400000
+     }
+    },
+    "texture": {
+     "name": "纹理质量",
+     "note": "贴图密度落在理想区间内的表面积占比",
+     "weight": 0.15,
+     "score": 57.7,
+     "detail": {
+      "wellTexturedArea": 0.577,
+      "stretchP90": 2.789,
+      "stretchP10": 0.194,
+      "texturedFaces": 20095
+     }
+    },
+    "evidence": {
+     "name": "证据充分",
+     "note": "由照片直接观测到的表面占比",
+     "weight": 0.15,
+     "score": 87.3,
+     "detail": {
+      "observedRatio": 0.218,
+      "inferredRatio": 0.639,
+      "singleViewBaseline": 0.25
+     }
+    },
+    "economy": {
+     "name": "网格经济",
+     "note": "面数是否适合实时浏览",
+     "weight": 0.1,
+     "score": 100.0,
+     "detail": {
+      "faces": 20096,
+      "idealRange": [
+       20000,
+       120000
+      ]
+     }
+    }
+   },
+   "method": "结构30 + 轮廓30 + 纹理15 + 证据15 + 经济10，缺项计0并标注",
+   "elapsedMs": 1564,
+   "faces": 20096
+  },
+  {
+   "id": "cma-122443",
+   "name": "珐华莲花纹梅瓶",
+   "engine": "triposr",
+   "version": 1,
+   "score": 54.7,
+   "grade": "待改进",
+   "items": {
+    "structure": {
+     "name": "结构完整",
+     "note": "水密性、退化面与法线一致性",
+     "weight": 0.3,
+     "score": 50.0,
+     "detail": {
+      "watertight": false,
+      "windingConsistent": true,
+      "degenerateRatio": 0.0,
+      "eulerNumber": 3
+     }
+    },
+    "silhouette": {
+     "name": "轮廓保真",
+     "note": "模型正投影与照片轮廓的交并比",
+     "weight": 0.3,
+     "score": 22.4,
+     "detail": {
+      "iou": 0.2244,
+      "projectedPixels": 95823,
+      "referencePixels": 23779,
+      "resolution": [
+       511,
+       256
+      ],
+      "samples": 400000
+     }
+    },
+    "texture": {
+     "name": "纹理质量",
+     "note": "贴图密度落在理想区间内的表面积占比",
+     "weight": 0.15,
+     "score": 57.8,
+     "detail": {
+      "wellTexturedArea": 0.578,
+      "stretchP90": 2.856,
+      "stretchP10": 0.183,
+      "texturedFaces": 18494
+     }
+    },
+    "evidence": {
+     "name": "证据充分",
+     "note": "由照片直接观测到的表面占比",
+     "weight": 0.15,
+     "score": 100.0,
+     "detail": {
+      "observedRatio": 0.288,
+      "inferredRatio": 0.586,
+      "singleViewBaseline": 0.25
+     }
+    },
+    "economy": {
+     "name": "网格经济",
+     "note": "面数是否适合实时浏览",
+     "weight": 0.1,
+     "score": 92.5,
+     "detail": {
+      "faces": 18494,
+      "idealRange": [
+       20000,
+       120000
+      ]
+     }
+    }
+   },
+   "method": "结构30 + 轮廓30 + 纹理15 + 证据15 + 经济10，缺项计0并标注",
+   "elapsedMs": 1612,
+   "faces": 18494
+  },
+  {
+   "id": "cma-140168",
+   "name": "云肩折枝牡丹纹梅瓶",
+   "engine": "triposr",
+   "version": 1,
+   "score": 60.2,
+   "grade": "中",
+   "items": {
+    "structure": {
+     "name": "结构完整",
+     "note": "水密性、退化面与法线一致性",
+     "weight": 0.3,
+     "score": 50.0,
+     "detail": {
+      "watertight": false,
+      "windingConsistent": true,
+      "degenerateRatio": 0.0,
+      "eulerNumber": 1
+     }
+    },
+    "silhouette": {
+     "name": "轮廓保真",
+     "note": "模型正投影与照片轮廓的交并比",
+     "weight": 0.3,
+     "score": 32.8,
+     "detail": {
+      "iou": 0.3279,
+      "projectedPixels": 79067,
+      "referencePixels": 28557,
+      "resolution": [
+       425,
+       256
+      ],
+      "samples": 400000
+     }
+    },
+    "texture": {
+     "name": "纹理质量",
+     "note": "贴图密度落在理想区间内的表面积占比",
+     "weight": 0.15,
+     "score": 79.9,
+     "detail": {
+      "wellTexturedArea": 0.799,
+      "stretchP90": 1.605,
+      "stretchP10": 0.285,
+      "texturedFaces": 27012
+     }
+    },
+    "evidence": {
+     "name": "证据充分",
+     "note": "由照片直接观测到的表面占比",
+     "weight": 0.15,
+     "score": 89.0,
+     "detail": {
+      "observedRatio": 0.223,
+      "inferredRatio": 0.644,
+      "singleViewBaseline": 0.25
+     }
+    },
+    "economy": {
+     "name": "网格经济",
+     "note": "面数是否适合实时浏览",
+     "weight": 0.1,
+     "score": 100.0,
+     "detail": {
+      "faces": 27012,
+      "idealRange": [
+       20000,
+       120000
+      ]
+     }
+    }
+   },
+   "method": "结构30 + 轮廓30 + 纹理15 + 证据15 + 经济10，缺项计0并标注",
+   "elapsedMs": 1558,
+   "faces": 27012
+  },
+  {
+   "id": "cma-76524",
+   "name": "白釉暗花罐",
+   "engine": "triposr",
+   "version": 1,
+   "score": 77.6,
+   "grade": "良",
+   "items": {
+    "structure": {
+     "name": "结构完整",
+     "note": "水密性、退化面与法线一致性",
+     "weight": 0.3,
+     "score": 50.0,
+     "detail": {
+      "watertight": false,
+      "windingConsistent": true,
+      "degenerateRatio": 0.0,
+      "eulerNumber": -1
+     }
+    },
+    "silhouette": {
+     "name": "轮廓保真",
+     "note": "模型正投影与照片轮廓的交并比",
+     "weight": 0.3,
+     "score": 93.7,
+     "detail": {
+      "iou": 0.937,
+      "projectedPixels": 55841,
+      "referencePixels": 55563,
+      "resolution": [
+       270,
+       256
+      ],
+      "samples": 400000
+     }
+    },
+    "texture": {
+     "name": "纹理质量",
+     "note": "贴图密度落在理想区间内的表面积占比",
+     "weight": 0.15,
+     "score": 92.8,
+     "detail": {
+      "wellTexturedArea": 0.928,
+      "stretchP90": 1.146,
+      "stretchP10": 0.618,
+      "texturedFaces": 50116
+     }
+    },
+    "evidence": {
+     "name": "证据充分",
+     "note": "由照片直接观测到的表面占比",
+     "weight": 0.15,
+     "score": 70.6,
+     "detail": {
+      "observedRatio": 0.177,
+      "inferredRatio": 0.654,
+      "singleViewBaseline": 0.25
+     }
+    },
+    "economy": {
+     "name": "网格经济",
+     "note": "面数是否适合实时浏览",
+     "weight": 0.1,
+     "score": 100.0,
+     "detail": {
+      "faces": 50116,
+      "idealRange": [
+       20000,
+       120000
+      ]
+     }
+    }
+   },
+   "method": "结构30 + 轮廓30 + 纹理15 + 证据15 + 经济10，缺项计0并标注",
+   "elapsedMs": 1642,
+   "faces": 50116
+  },
+  {
+   "id": "cma-94798",
+   "name": "葫芦形瓶：定窑",
+   "engine": "triposr",
+   "version": 1,
+   "score": 47.7,
+   "grade": "待改进",
+   "items": {
+    "structure": {
+     "name": "结构完整",
+     "note": "水密性、退化面与法线一致性",
+     "weight": 0.3,
+     "score": 50.0,
+     "detail": {
+      "watertight": false,
+      "windingConsistent": true,
+      "degenerateRatio": 0.0,
+      "eulerNumber": 1
+     }
+    },
+    "silhouette": {
+     "name": "轮廓保真",
+     "note": "模型正投影与照片轮廓的交并比",
+     "weight": 0.3,
+     "score": 13.6,
+     "detail": {
+      "iou": 0.136,
+      "projectedPixels": 75908,
+      "referencePixels": 19274,
+      "resolution": [
+       504,
+       256
+      ],
+      "samples": 400000
+     }
+    },
+    "texture": {
+     "name": "纹理质量",
+     "note": "贴图密度落在理想区间内的表面积占比",
+     "weight": 0.15,
+     "score": 60.2,
+     "detail": {
+      "wellTexturedArea": 0.602,
+      "stretchP90": 3.033,
+      "stretchP10": 0.233,
+      "texturedFaces": 16908
+     }
+    },
+    "evidence": {
+     "name": "证据充分",
+     "note": "由照片直接观测到的表面占比",
+     "weight": 0.15,
+     "score": 74.0,
+     "detail": {
+      "observedRatio": 0.185,
+      "inferredRatio": 0.637,
+      "singleViewBaseline": 0.25
+     }
+    },
+    "economy": {
+     "name": "网格经济",
+     "note": "面数是否适合实时浏览",
+     "weight": 0.1,
+     "score": 84.5,
+     "detail": {
+      "faces": 16908,
+      "idealRange": [
+       20000,
+       120000
+      ]
+     }
+    }
+   },
+   "method": "结构30 + 轮廓30 + 纹理15 + 证据15 + 经济10，缺项计0并标注",
+   "elapsedMs": 1660,
+   "faces": 16908
+  },
+  {
+   "id": "cma-154732",
+   "name": "波涛龙纹梅瓶",
+   "engine": "triposr",
+   "version": 1,
+   "score": 58.3,
+   "grade": "中",
+   "items": {
+    "structure": {
+     "name": "结构完整",
+     "note": "水密性、退化面与法线一致性",
+     "weight": 0.3,
+     "score": 50.0,
+     "detail": {
+      "watertight": false,
+      "windingConsistent": true,
+      "degenerateRatio": 0.0,
+      "eulerNumber": 1
+     }
+    },
+    "silhouette": {
+     "name": "轮廓保真",
+     "note": "模型正投影与照片轮廓的交并比",
+     "weight": 0.3,
+     "score": 30.1,
+     "detail": {
+      "iou": 0.3006,
+      "projectedPixels": 76495,
+      "referencePixels": 27556,
+      "resolution": [
+       413,
+       256
+      ],
+      "samples": 400000
+     }
+    },
+    "texture": {
+     "name": "纹理质量",
+     "note": "贴图密度落在理想区间内的表面积占比",
+     "weight": 0.15,
+     "score": 67.7,
+     "detail": {
+      "wellTexturedArea": 0.677,
+      "stretchP90": 2.108,
+      "stretchP10": 0.228,
+      "texturedFaces": 25064
+     }
+    },
+    "evidence": {
+     "name": "证据充分",
+     "note": "由照片直接观测到的表面占比",
+     "weight": 0.15,
+     "score": 94.2,
+     "detail": {
+      "observedRatio": 0.235,
+      "inferredRatio": 0.624,
+      "singleViewBaseline": 0.25
+     }
+    },
+    "economy": {
+     "name": "网格经济",
+     "note": "面数是否适合实时浏览",
+     "weight": 0.1,
+     "score": 100.0,
+     "detail": {
+      "faces": 25064,
+      "idealRange": [
+       20000,
+       120000
+      ]
+     }
+    }
+   },
+   "method": "结构30 + 轮廓30 + 纹理15 + 证据15 + 经济10，缺项计0并标注",
+   "elapsedMs": 1628,
+   "faces": 25064
+  },
+  {
+   "id": "cma-84460",
+   "name": "釉下钴蓝装饰瓜棱瓶",
+   "engine": "triposr",
+   "version": 1,
+   "score": 50.5,
+   "grade": "待改进",
+   "items": {
+    "structure": {
+     "name": "结构完整",
+     "note": "水密性、退化面与法线一致性",
+     "weight": 0.3,
+     "score": 50.0,
+     "detail": {
+      "watertight": false,
+      "windingConsistent": true,
+      "degenerateRatio": 0.0,
+      "eulerNumber": 1
+     }
+    },
+    "silhouette": {
+     "name": "轮廓保真",
+     "note": "模型正投影与照片轮廓的交并比",
+     "weight": 0.3,
+     "score": 18.0,
+     "detail": {
+      "iou": 0.1804,
+      "projectedPixels": 64555,
+      "referencePixels": 22081,
+      "resolution": [
+       433,
+       256
+      ],
+      "samples": 400000
+     }
+    },
+    "texture": {
+     "name": "纹理质量",
+     "note": "贴图密度落在理想区间内的表面积占比",
+     "weight": 0.15,
+     "score": 65.4,
+     "detail": {
+      "wellTexturedArea": 0.654,
+      "stretchP90": 1.994,
+      "stretchP10": 0.162,
+      "texturedFaces": 24360
+     }
+    },
+    "evidence": {
+     "name": "证据充分",
+     "note": "由照片直接观测到的表面占比",
+     "weight": 0.15,
+     "score": 68.3,
+     "detail": {
+      "observedRatio": 0.171,
+      "inferredRatio": 0.659,
+      "singleViewBaseline": 0.25
+     }
+    },
+    "economy": {
+     "name": "网格经济",
+     "note": "面数是否适合实时浏览",
+     "weight": 0.1,
+     "score": 100.0,
+     "detail": {
+      "faces": 24360,
+      "idealRange": [
+       20000,
+       120000
+      ]
+     }
+    }
+   },
+   "method": "结构30 + 轮廓30 + 纹理15 + 证据15 + 经济10，缺项计0并标注",
+   "elapsedMs": 1610,
+   "faces": 24360
+  },
+  {
+   "id": "cma-93946",
+   "name": "瓶",
+   "engine": "triposr",
+   "version": 1,
+   "score": 53.3,
+   "grade": "待改进",
+   "items": {
+    "structure": {
+     "name": "结构完整",
+     "note": "水密性、退化面与法线一致性",
+     "weight": 0.3,
+     "score": 50.0,
+     "detail": {
+      "watertight": false,
+      "windingConsistent": true,
+      "degenerateRatio": 0.0,
+      "eulerNumber": -1
+     }
+    },
+    "silhouette": {
+     "name": "轮廓保真",
+     "note": "模型正投影与照片轮廓的交并比",
+     "weight": 0.3,
+     "score": 22.1,
+     "detail": {
+      "iou": 0.2214,
+      "projectedPixels": 104267,
+      "referencePixels": 23469,
+      "resolution": [
+       547,
+       256
+      ],
+      "samples": 400000
+     }
+    },
+    "texture": {
+     "name": "纹理质量",
+     "note": "贴图密度落在理想区间内的表面积占比",
+     "weight": 0.15,
+     "score": 61.9,
+     "detail": {
+      "wellTexturedArea": 0.619,
+      "stretchP90": 2.478,
+      "stretchP10": 0.318,
+      "texturedFaces": 20443
+     }
+    },
+    "evidence": {
+     "name": "证据充分",
+     "note": "由照片直接观测到的表面占比",
+     "weight": 0.15,
+     "score": 82.5,
+     "detail": {
+      "observedRatio": 0.206,
+      "inferredRatio": 0.625,
+      "singleViewBaseline": 0.25
+     }
+    },
+    "economy": {
+     "name": "网格经济",
+     "note": "面数是否适合实时浏览",
+     "weight": 0.1,
+     "score": 100.0,
+     "detail": {
+      "faces": 20444,
+      "idealRange": [
+       20000,
+       120000
+      ]
+     }
+    }
+   },
+   "method": "结构30 + 轮廓30 + 纹理15 + 证据15 + 经济10，缺项计0并标注",
+   "elapsedMs": 1598,
+   "faces": 20444
+  },
+  {
+   "id": "cma-94847",
+   "name": "罐：广东",
+   "engine": "triposr",
+   "version": 1,
+   "score": 58.0,
+   "grade": "中",
+   "items": {
+    "structure": {
+     "name": "结构完整",
+     "note": "水密性、退化面与法线一致性",
+     "weight": 0.3,
+     "score": 50.0,
+     "detail": {
+      "watertight": false,
+      "windingConsistent": true,
+      "degenerateRatio": 0.0,
+      "eulerNumber": 1
+     }
+    },
+    "silhouette": {
+     "name": "轮廓保真",
+     "note": "模型正投影与照片轮廓的交并比",
+     "weight": 0.3,
+     "score": 29.2,
+     "detail": {
+      "iou": 0.2923,
+      "projectedPixels": 87694,
+      "referencePixels": 26650,
+      "resolution": [
+       456,
+       256
+      ],
+      "samples": 400000
+     }
+    },
+    "texture": {
+     "name": "纹理质量",
+     "note": "贴图密度落在理想区间内的表面积占比",
+     "weight": 0.15,
+     "score": 61.6,
+     "detail": {
+      "wellTexturedArea": 0.616,
+      "stretchP90": 2.509,
+      "stretchP10": 0.29,
+      "texturedFaces": 20584
+     }
+    },
+    "evidence": {
+     "name": "证据充分",
+     "note": "由照片直接观测到的表面占比",
+     "weight": 0.15,
+     "score": 100.0,
+     "detail": {
+      "observedRatio": 0.304,
+      "inferredRatio": 0.587,
+      "singleViewBaseline": 0.25
+     }
+    },
+    "economy": {
+     "name": "网格经济",
+     "note": "面数是否适合实时浏览",
+     "weight": 0.1,
+     "score": 100.0,
+     "detail": {
+      "faces": 20584,
+      "idealRange": [
+       20000,
+       120000
+      ]
+     }
+    }
+   },
+   "method": "结构30 + 轮廓30 + 纹理15 + 证据15 + 经济10，缺项计0并标注",
+   "elapsedMs": 1625,
+   "faces": 20584
+  },
+  {
+   "id": "cma-94820",
+   "name": "黑釉罐",
+   "engine": "hunyuan",
+   "version": 1,
+   "score": 77.4,
+   "grade": "良",
+   "items": {
+    "structure": {
+     "name": "结构完整",
+     "note": "水密性、退化面与法线一致性",
+     "weight": 0.3,
+     "score": 50.0,
+     "detail": {
+      "watertight": false,
+      "windingConsistent": true,
+      "degenerateRatio": 0.0,
+      "eulerNumber": 1
+     }
+    },
+    "silhouette": {
+     "name": "轮廓保真",
+     "note": "模型正投影与照片轮廓的交并比",
+     "weight": 0.3,
+     "score": 91.1,
+     "detail": {
+      "iou": 0.9107,
+      "projectedPixels": 46055,
+      "referencePixels": 42084,
+      "resolution": [
+       229,
+       256
+      ],
+      "samples": 400000
+     }
+    },
+    "texture": {
+     "name": "纹理质量",
+     "note": "贴图密度落在理想区间内的表面积占比",
+     "weight": 0.15,
+     "score": 85.2,
+     "detail": {
+      "wellTexturedArea": 0.852,
+      "stretchP90": 2.078,
+      "stretchP10": 0.742,
+      "texturedFaces": 119998
+     }
+    },
+    "evidence": {
+     "name": "证据充分",
+     "note": "由照片直接观测到的表面占比",
+     "weight": 0.15,
+     "score": 82.0,
+     "detail": {
+      "observedRatio": 0.205,
+      "inferredRatio": 0.635,
+      "singleViewBaseline": 0.25
+     }
+    },
+    "economy": {
+     "name": "网格经济",
+     "note": "面数是否适合实时浏览",
+     "weight": 0.1,
+     "score": 100.0,
+     "detail": {
+      "faces": 120000,
+      "idealRange": [
+       20000,
+       120000
+      ]
+     }
+    }
+   },
+   "method": "结构30 + 轮廓30 + 纹理15 + 证据15 + 经济10，缺项计0并标注",
+   "elapsedMs": 47454,
+   "faces": 120000
+  },
+  {
+   "id": "cma-111799",
+   "name": "罐",
+   "engine": "hunyuan",
+   "version": 1,
+   "score": 78.7,
+   "grade": "良",
+   "items": {
+    "structure": {
+     "name": "结构完整",
+     "note": "水密性、退化面与法线一致性",
+     "weight": 0.3,
+     "score": 50.0,
+     "detail": {
+      "watertight": false,
+      "windingConsistent": true,
+      "degenerateRatio": 0.0,
+      "eulerNumber": -15
+     }
+    },
+    "silhouette": {
+     "name": "轮廓保真",
+     "note": "模型正投影与照片轮廓的交并比",
+     "weight": 0.3,
+     "score": 93.4,
+     "detail": {
+      "iou": 0.9341,
+      "projectedPixels": 42842,
+      "referencePixels": 40292,
+      "resolution": [
+       218,
+       256
+      ],
+      "samples": 400000
+     }
+    },
+    "texture": {
+     "name": "纹理质量",
+     "note": "贴图密度落在理想区间内的表面积占比",
+     "weight": 0.15,
+     "score": 87.5,
+     "detail": {
+      "wellTexturedArea": 0.875,
+      "stretchP90": 1.757,
+      "stretchP10": 0.631,
+      "texturedFaces": 120000
+     }
+    },
+    "evidence": {
+     "name": "证据充分",
+     "note": "由照片直接观测到的表面占比",
+     "weight": 0.15,
+     "score": 83.7,
+     "detail": {
+      "observedRatio": 0.209,
+      "inferredRatio": 0.643,
+      "singleViewBaseline": 0.25
+     }
+    },
+    "economy": {
+     "name": "网格经济",
+     "note": "面数是否适合实时浏览",
+     "weight": 0.1,
+     "score": 100.0,
+     "detail": {
+      "faces": 120000,
+      "idealRange": [
+       20000,
+       120000
+      ]
+     }
+    }
+   },
+   "method": "结构30 + 轮廓30 + 纹理15 + 证据15 + 经济10，缺项计0并标注",
+   "elapsedMs": 26520,
+   "faces": 120000
+  },
+  {
+   "id": "cma-119577",
+   "name": "罐",
+   "engine": "hunyuan",
+   "version": 1,
+   "score": 77.5,
+   "grade": "良",
+   "items": {
+    "structure": {
+     "name": "结构完整",
+     "note": "水密性、退化面与法线一致性",
+     "weight": 0.3,
+     "score": 50.0,
+     "detail": {
+      "watertight": false,
+      "windingConsistent": true,
+      "degenerateRatio": 0.0,
+      "eulerNumber": 1
+     }
+    },
+    "silhouette": {
+     "name": "轮廓保真",
+     "note": "模型正投影与照片轮廓的交并比",
+     "weight": 0.3,
+     "score": 96.0,
+     "detail": {
+      "iou": 0.9598,
+      "projectedPixels": 47505,
+      "referencePixels": 46828,
+      "resolution": [
+       257,
+       256
+      ],
+      "samples": 400000
+     }
+    },
+    "texture": {
+     "name": "纹理质量",
+     "note": "贴图密度落在理想区间内的表面积占比",
+     "weight": 0.15,
+     "score": 81.6,
+     "detail": {
+      "wellTexturedArea": 0.816,
+      "stretchP90": 1.492,
+      "stretchP10": 0.496,
+      "texturedFaces": 120000
+     }
+    },
+    "evidence": {
+     "name": "证据充分",
+     "note": "由照片直接观测到的表面占比",
+     "weight": 0.15,
+     "score": 76.5,
+     "detail": {
+      "observedRatio": 0.191,
+      "inferredRatio": 0.648,
+      "singleViewBaseline": 0.25
+     }
+    },
+    "economy": {
+     "name": "网格经济",
+     "note": "面数是否适合实时浏览",
+     "weight": 0.1,
+     "score": 100.0,
+     "detail": {
+      "faces": 120000,
+      "idealRange": [
+       20000,
+       120000
+      ]
+     }
+    }
+   },
+   "method": "结构30 + 轮廓30 + 纹理15 + 证据15 + 经济10，缺项计0并标注",
+   "elapsedMs": 26725,
+   "faces": 120000
+  },
+  {
+   "id": "cma-125996",
+   "name": "罐",
+   "engine": "hunyuan",
+   "version": 1,
+   "score": 75.2,
+   "grade": "良",
+   "items": {
+    "structure": {
+     "name": "结构完整",
+     "note": "水密性、退化面与法线一致性",
+     "weight": 0.3,
+     "score": 50.0,
+     "detail": {
+      "watertight": false,
+      "windingConsistent": true,
+      "degenerateRatio": 2e-05,
+      "eulerNumber": 2
+     }
+    },
+    "silhouette": {
+     "name": "轮廓保真",
+     "note": "模型正投影与照片轮廓的交并比",
+     "weight": 0.3,
+     "score": 87.2,
+     "detail": {
+      "iou": 0.8724,
+      "projectedPixels": 55910,
+      "referencePixels": 48962,
+      "resolution": [
+       277,
+       256
+      ],
+      "samples": 400000
+     }
+    },
+    "texture": {
+     "name": "纹理质量",
+     "note": "贴图密度落在理想区间内的表面积占比",
+     "weight": 0.15,
+     "score": 90.7,
+     "detail": {
+      "wellTexturedArea": 0.907,
+      "stretchP90": 1.484,
+      "stretchP10": 0.717,
+      "texturedFaces": 119996
+     }
+    },
+    "evidence": {
+     "name": "证据充分",
+     "note": "由照片直接观测到的表面占比",
+     "weight": 0.15,
+     "score": 69.2,
+     "detail": {
+      "observedRatio": 0.173,
+      "inferredRatio": 0.658,
+      "singleViewBaseline": 0.25
+     }
+    },
+    "economy": {
+     "name": "网格经济",
+     "note": "面数是否适合实时浏览",
+     "weight": 0.1,
+     "score": 100.0,
+     "detail": {
+      "faces": 120000,
+      "idealRange": [
+       20000,
+       120000
+      ]
+     }
+    }
+   },
+   "method": "结构30 + 轮廓30 + 纹理15 + 证据15 + 经济10，缺项计0并标注",
+   "elapsedMs": 28542,
+   "faces": 120000
+  },
+  {
+   "id": "cma-284746",
+   "name": "刻花卉纹梅瓶",
+   "engine": "hunyuan",
+   "version": 1,
+   "score": 79.7,
+   "grade": "良",
+   "items": {
+    "structure": {
+     "name": "结构完整",
+     "note": "水密性、退化面与法线一致性",
+     "weight": 0.3,
+     "score": 50.0,
+     "detail": {
+      "watertight": false,
+      "windingConsistent": true,
+      "degenerateRatio": 0.0,
+      "eulerNumber": 1
+     }
+    },
+    "silhouette": {
+     "name": "轮廓保真",
+     "note": "模型正投影与照片轮廓的交并比",
+     "weight": 0.3,
+     "score": 94.9,
+     "detail": {
+      "iou": 0.9491,
+      "projectedPixels": 28698,
+      "referencePixels": 29170,
+      "resolution": [
+       157,
+       256
+      ],
+      "samples": 321536
+     }
+    },
+    "texture": {
+     "name": "纹理质量",
+     "note": "贴图密度落在理想区间内的表面积占比",
+     "weight": 0.15,
+     "score": 93.7,
+     "detail": {
+      "wellTexturedArea": 0.937,
+      "stretchP90": 1.595,
+      "stretchP10": 0.924,
+      "texturedFaces": 120000
+     }
+    },
+    "evidence": {
+     "name": "证据充分",
+     "note": "由照片直接观测到的表面占比",
+     "weight": 0.15,
+     "score": 81.4,
+     "detail": {
+      "observedRatio": 0.203,
+      "inferredRatio": 0.64,
+      "singleViewBaseline": 0.25
+     }
+    },
+    "economy": {
+     "name": "网格经济",
+     "note": "面数是否适合实时浏览",
+     "weight": 0.1,
+     "score": 100.0,
+     "detail": {
+      "faces": 120000,
+      "idealRange": [
+       20000,
+       120000
+      ]
+     }
+    }
+   },
+   "method": "结构30 + 轮廓30 + 纹理15 + 证据15 + 经济10，缺项计0并标注",
+   "elapsedMs": 25944,
+   "faces": 120000
+  },
+  {
+   "id": "cma-119681",
+   "name": "梅瓶：磁州窑",
+   "engine": "hunyuan",
+   "version": 1,
+   "score": 73.9,
+   "grade": "良",
+   "items": {
+    "structure": {
+     "name": "结构完整",
+     "note": "水密性、退化面与法线一致性",
+     "weight": 0.3,
+     "score": 50.0,
+     "detail": {
+      "watertight": false,
+      "windingConsistent": true,
+      "degenerateRatio": 0.0,
+      "eulerNumber": 3
+     }
+    },
+    "silhouette": {
+     "name": "轮廓保真",
+     "note": "模型正投影与照片轮廓的交并比",
+     "weight": 0.3,
+     "score": 78.2,
+     "detail": {
+      "iou": 0.7819,
+      "projectedPixels": 33062,
+      "referencePixels": 30901,
+      "resolution": [
+       192,
+       256
+      ],
+      "samples": 393216
+     }
+    },
+    "texture": {
+     "name": "纹理质量",
+     "note": "贴图密度落在理想区间内的表面积占比",
+     "weight": 0.15,
+     "score": 91.7,
+     "detail": {
+      "wellTexturedArea": 0.917,
+      "stretchP90": 1.669,
+      "stretchP10": 0.754,
+      "texturedFaces": 120000
+     }
+    },
+    "evidence": {
+     "name": "证据充分",
+     "note": "由照片直接观测到的表面占比",
+     "weight": 0.15,
+     "score": 78.2,
+     "detail": {
+      "observedRatio": 0.196,
+      "inferredRatio": 0.641,
+      "singleViewBaseline": 0.25
+     }
+    },
+    "economy": {
+     "name": "网格经济",
+     "note": "面数是否适合实时浏览",
+     "weight": 0.1,
+     "score": 100.0,
+     "detail": {
+      "faces": 120000,
+      "idealRange": [
+       20000,
+       120000
+      ]
+     }
+    }
+   },
+   "method": "结构30 + 轮廓30 + 纹理15 + 证据15 + 经济10，缺项计0并标注",
+   "elapsedMs": 25902,
+   "faces": 120000
+  },
+  {
+   "id": "cma-134979",
+   "name": "梅瓶",
+   "engine": "hunyuan",
+   "version": 1,
+   "score": 81.3,
+   "grade": "良",
+   "items": {
+    "structure": {
+     "name": "结构完整",
+     "note": "水密性、退化面与法线一致性",
+     "weight": 0.3,
+     "score": 50.0,
+     "detail": {
+      "watertight": false,
+      "windingConsistent": true,
+      "degenerateRatio": 0.0,
+      "eulerNumber": 1
+     }
+    },
+    "silhouette": {
+     "name": "轮廓保真",
+     "note": "模型正投影与照片轮廓的交并比",
+     "weight": 0.3,
+     "score": 95.1,
+     "detail": {
+      "iou": 0.9513,
+      "projectedPixels": 29280,
+      "referencePixels": 28176,
+      "resolution": [
+       156,
+       256
+      ],
+      "samples": 319488
+     }
+    },
+    "texture": {
+     "name": "纹理质量",
+     "note": "贴图密度落在理想区间内的表面积占比",
+     "weight": 0.15,
+     "score": 93.7,
+     "detail": {
+      "wellTexturedArea": 0.937,
+      "stretchP90": 1.647,
+      "stretchP10": 0.714,
+      "texturedFaces": 119999
+     }
+    },
+    "evidence": {
+     "name": "证据充分",
+     "note": "由照片直接观测到的表面占比",
+     "weight": 0.15,
+     "score": 91.4,
+     "detail": {
+      "observedRatio": 0.229,
+      "inferredRatio": 0.633,
+      "singleViewBaseline": 0.25
+     }
+    },
+    "economy": {
+     "name": "网格经济",
+     "note": "面数是否适合实时浏览",
+     "weight": 0.1,
+     "score": 100.0,
+     "detail": {
+      "faces": 120000,
+      "idealRange": [
+       20000,
+       120000
+      ]
+     }
+    }
+   },
+   "method": "结构30 + 轮廓30 + 纹理15 + 证据15 + 经济10，缺项计0并标注",
+   "elapsedMs": 25922,
+   "faces": 120000
+  },
+  {
+   "id": "cma-153286",
+   "name": "梅瓶",
+   "engine": "hunyuan",
+   "version": 1,
+   "score": 82.6,
+   "grade": "良",
+   "items": {
+    "structure": {
+     "name": "结构完整",
+     "note": "水密性、退化面与法线一致性",
+     "weight": 0.3,
+     "score": 50.0,
+     "detail": {
+      "watertight": false,
+      "windingConsistent": true,
+      "degenerateRatio": 0.0,
+      "eulerNumber": 1
+     }
+    },
+    "silhouette": {
+     "name": "轮廓保真",
+     "note": "模型正投影与照片轮廓的交并比",
+     "weight": 0.3,
+     "score": 95.9,
+     "detail": {
+      "iou": 0.9593,
+      "projectedPixels": 21209,
+      "referencePixels": 20426,
+      "resolution": [
+       105,
+       256
+      ],
+      "samples": 215040
+     }
+    },
+    "texture": {
+     "name": "纹理质量",
+     "note": "贴图密度落在理想区间内的表面积占比",
+     "weight": 0.15,
+     "score": 92.9,
+     "detail": {
+      "wellTexturedArea": 0.929,
+      "stretchP90": 1.355,
+      "stretchP10": 0.885,
+      "texturedFaces": 120000
+     }
+    },
+    "evidence": {
+     "name": "证据充分",
+     "note": "由照片直接观测到的表面占比",
+     "weight": 0.15,
+     "score": 98.9,
+     "detail": {
+      "observedRatio": 0.247,
+      "inferredRatio": 0.623,
+      "singleViewBaseline": 0.25
+     }
+    },
+    "economy": {
+     "name": "网格经济",
+     "note": "面数是否适合实时浏览",
+     "weight": 0.1,
+     "score": 100.0,
+     "detail": {
+      "faces": 120000,
+      "idealRange": [
+       20000,
+       120000
+      ]
+     }
+    }
+   },
+   "method": "结构30 + 轮廓30 + 纹理15 + 证据15 + 经济10，缺项计0并标注",
+   "elapsedMs": 25704,
+   "faces": 120000
+  }
+ ]
+}

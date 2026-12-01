@@ -26,9 +26,11 @@ from .morphology_routes import router as morphology_router
 from .multiview_routes import router as multiview_router
 from .platform_routes import current_user, inspect_image, require_user, router as platform_router
 from .providers import ProviderError, provider_status
+from .quality import quality_report
+from .quality_routes import router as quality_router
 from .uncertainty import (
     build_report, compute_coarse_shape, drop_degenerate_components, make_heatmap_mesh,
-    normalize_mesh, orient_engine_mesh, straighten_vessel, vertex_uncertainty,
+    normalize_mesh, orient_engine_mesh, reduce_faces, straighten_vessel, vertex_uncertainty,
 )
 
 app = FastAPI(title='器见千年 · 文物学习平台')
@@ -36,6 +38,7 @@ app.include_router(comparison_router)
 app.include_router(fingerprint_router)
 app.include_router(morphology_router)
 app.include_router(multiview_router)
+app.include_router(quality_router)
 app.include_router(platform_router)
 (storage.DATA_DIR / 'images').mkdir(exist_ok=True)
 app.mount('/media', StaticFiles(directory=storage.DATA_DIR / 'images'), name='media')
@@ -139,13 +142,22 @@ def _finish_silhouette_task(task_id, image_bytes, recognition, height_cm, starte
         surface = FrontSurface(image)
     update(task_id, stage='按照片轮廓生成网格', progress=60)
     mesh = normalize_mesh(surface.build_mesh())
+    # marching cubes 的原始输出动辄三四十万面，对轮廓体是浪费：
+    # 二次误差简化到 12 万面后轮廓 IoU 不降反升，水密性保持，文件和显存都省一大截。
+    if len(mesh.faces) > 120_000:
+        update(task_id, stage='简化冗余网格', progress=68)
+        mesh = reduce_faces(mesh)
     update(task_id, stage='生成可观测性热力图', progress=82)
     uncertainty = vertex_uncertainty(mesh)
     heatmap = make_heatmap_mesh(mesh, uncertainty)
     report = build_report(mesh, uncertainty, (time.time() - started) * 1000)
     update(task_id, stage='写入完整三维模型', progress=90)
-    export_photo_model(surface.texture(mesh.copy()), Path(config.OUTPUT_DIR) / f'{task_id}.glb')
+    textured = surface.texture(mesh.copy())
+    export_photo_model(textured, Path(config.OUTPUT_DIR) / f'{task_id}.glb')
     heatmap.export(str(Path(config.OUTPUT_DIR) / f'{task_id}.heatmap.glb'))
+    update(task_id, stage='评估重建质量', progress=92)
+    quality = quality_report(textured, mask=surface.mask, silhouette_width=surface.width,
+                             uncertainty=uncertainty, engine='silhouette')
     update(task_id, stage='简化浏览网格', progress=93)
     low = mesh.simplify_quadric_decimation(face_count=18000) if len(mesh.faces) > 18000 else mesh.copy()
     update(task_id, stage='写入浏览模型', progress=96)
@@ -182,12 +194,13 @@ def _finish_silhouette_task(task_id, image_bytes, recognition, height_cm, starte
         formFeatures=recognition['features'],decorationFeatures=recognition['decorationFeatures'],craftFeatures=[],
         shape=shape,params=params,parts=parts,sources=[],modelMethod='照片轮廓测量重建（纯 CPU）· 正面纹饰投影',
         textureProjection=projection,imageUrl=f'/files/{task_id}/image.jpg',modelUrl=model_url,measured=measured,
-        fingerprint=_fingerprint_of(params),
+        fingerprint=_fingerprint_of(params),quality=quality,
         glaze={'color':'#ede5d3','roughness':.38,'metalness':.05,'clearcoat':.5,'decoration':'plain','bumpScale':.06})
     update(task_id,status='success',stage='完成',progress=100,porcelain=porcelain,shape=shape,resolvedEngine='silhouette',
            report={**report,'elapsedMs':int((time.time()-started)*1000)},textureProjection=projection,
            modelUrl=model_url,previewUrl=preview_url,
-           heatmapUrl=f'/files/{task_id}/heatmap.glb',note=porcelain['modelMethod'],measured=measured)
+           heatmapUrl=f'/files/{task_id}/heatmap.glb',note=porcelain['modelMethod'],measured=measured,
+           quality=quality)
     if (os.environ.get('QJQN_WARM_EXPLAIN', 'true').lower() not in {'0', 'false', 'no', 'off'}
             and recognition.get('model') != 'local-fallback'):
         context = '；'.join(x for x in [
@@ -274,13 +287,29 @@ def _run_task(task_id, image_bytes, engine=None, requested_mouth='auto', height_
                     _, atlas, projection = photo_surface(image)
                 texture_mesh = lambda target: apply_photo_texture(target, atlas)
                 model_method = f'{engine.upper()} 单图重建 + 前后镜像纹饰'
+            # 生成轨原始输出常到五六十万面，手机转不动、GLB 也大；
+            # 在拓扑保护下压到 12 万面，轮廓几乎不变，加载和显存都明显轻。
+            if len(mesh.faces) > 120_000:
+                update(task_id,stage='简化冗余网格',progress=80)
+                mesh = reduce_faces(mesh)
             update(task_id,stage='生成可观测性热力图',progress=82)
             uncertainty = vertex_uncertainty(mesh)
             heatmap = make_heatmap_mesh(mesh,uncertainty)
             report=build_report(mesh,uncertainty,(time.time()-started)*1000)
             update(task_id,stage='写入完整三维模型',progress=90)
-            export_photo_model(texture_mesh(mesh.copy()),Path(config.OUTPUT_DIR)/f'{task_id}.glb')
+            full_mesh = texture_mesh(mesh.copy())
+            export_photo_model(full_mesh,Path(config.OUTPUT_DIR)/f'{task_id}.glb')
             heatmap.export(str(Path(config.OUTPUT_DIR)/f'{task_id}.heatmap.glb'))
+            update(task_id,stage='评估重建质量',progress=92)
+            # 评分参照统一取照片前景掩膜；上传路径已有 surface，其余现算一次。
+            quality_surface = surface
+            if quality_surface is None:
+                from .front_surface import FrontSurface as _QualitySurface
+                with Image.open(io.BytesIO(image_bytes)) as image:
+                    quality_surface = _QualitySurface(image)
+            quality = quality_report(full_mesh, mask=quality_surface.mask,
+                                     silhouette_width=quality_surface.width,
+                                     uncertainty=uncertainty, engine=engine)
             update(task_id,stage='简化浏览网格',progress=93)
             low = mesh.simplify_quadric_decimation(face_count=18000) if len(mesh.faces) > 18000 else mesh.copy()
             if surface is not None and len(low.faces) < len(mesh.faces):
@@ -302,13 +331,14 @@ def _run_task(task_id, image_bytes, engine=None, requested_mouth='auto', height_
                 formFeatures=recognition['features'],decorationFeatures=recognition['decorationFeatures'],craftFeatures=[],
                 shape=shape,params=params,parts=parts,sources=[],modelMethod=model_method,textureProjection=projection,
                 imageUrl=f'/files/{task_id}/image.jpg',modelUrl=model_url,fingerprint=_fingerprint_of(params),
+                quality=quality,
                 glaze={'color':'#ede5d3','roughness':.38,'metalness':.05,'clearcoat':.5,'decoration':'plain'})
             if engine in {'triposr', 'hunyuan'}:
                 porcelain['glaze']['bumpScale'] = .075 if engine == 'triposr' else .10
             update(task_id,status='success',stage='完成',progress=100,porcelain=porcelain,shape=shape,resolvedEngine=engine,
                    report={**report,'elapsedMs':int((time.time()-started)*1000)},textureProjection=projection,
                    modelUrl=model_url,previewUrl=preview_url,
-                   heatmapUrl=f'/files/{task_id}/heatmap.glb',note=model_method)
+                   heatmapUrl=f'/files/{task_id}/heatmap.glb',note=model_method,quality=quality)
             # 识别成功时顺带把五个部位的讲解生成好：讲解页打开即可直接切换部位，不用逐个等。
             if (os.environ.get('QJQN_WARM_EXPLAIN', 'true').lower() not in {'0', 'false', 'no', 'off'}
                     and recognition.get('model') != 'local-fallback'):
@@ -489,6 +519,6 @@ def frontend(page:str):
     target=(dist/page).resolve()
     if not target.is_relative_to(dist.resolve()):raise HTTPException(404,'页面不存在')
     if target.is_file():return FileResponse(target)
-    if page.split('/')[0] in ['','library','learning','auth','reconstruction','multiview','timeline','comparison','fingerprint','engine-compare','ai-explain'] and (dist/'index.html').is_file():
+    if page.split('/')[0] in ['','library','learning','auth','reconstruction','multiview','timeline','comparison','fingerprint','quality','engine-compare','ai-explain'] and (dist/'index.html').is_file():
         return FileResponse(dist/'index.html')
     raise HTTPException(404,'页面不存在')

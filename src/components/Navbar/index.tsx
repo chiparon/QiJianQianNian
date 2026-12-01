@@ -6,6 +6,7 @@ const links = [
   { to: "/library", label: "文物库", end: false },
   { to: "/reconstruction", label: "三维复原", end: false },
   { to: "/fingerprint", label: "形制检索", end: false },
+  { to: "/quality", label: "质量评分", end: false },
   { to: "/timeline", label: "历史演化", end: false },
   { to: "/comparison", label: "形态对比", end: false },
   { to: "/ai-explain", label: "AI讲解", end: false },
@@ -14,10 +15,13 @@ const links = [
   { to: "/engine-compare", label: "引擎对比", end: false, hidden: true },
 ];
 
-// 手机底部栏只放六个一级入口。
+// 手机底部栏只放六个一级入口，形制检索与质量评分从重建结果页进入。
 const mobileLinks = links.filter(
   (link) =>
-    !link.hidden && link.to !== "/ai-explain" && link.to !== "/fingerprint",
+    !link.hidden &&
+    link.to !== "/ai-explain" &&
+    link.to !== "/fingerprint" &&
+    link.to !== "/quality",
 );
 
 export function Navbar() {

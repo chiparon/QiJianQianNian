@@ -51,6 +51,38 @@ def normalize_mesh(mesh: trimesh.Trimesh, height: float = config.DISPLAY_HEIGHT)
     return mesh
 
 
+def reduce_faces(mesh: trimesh.Trimesh, ideal: int = 120_000) -> trimesh.Trimesh:
+    """把冗余面数压到实时浏览区间，且不破坏原有拓扑。
+
+    轮廓体原始输出动辄三四十万面，生成轨更是常到五六十万，移动端转起来吃力。
+    二次误差简化到 12 万面后轮廓 IoU 基本不变，文件和显存都省一大截。
+    但带系、耳、流等薄附件的器型一次降到底会撕开网格，所以按阶梯逐步放宽，
+    取第一个拓扑没变坏的结果：原本水密的仍要水密，原本有开口的不许新增破洞。
+    """
+    total = len(mesh.faces)
+    if total <= ideal:
+        return mesh
+    was_watertight = bool(mesh.is_watertight)
+
+    def boundary_edges(target_mesh):
+        return len(trimesh.grouping.group_rows(target_mesh.edges_sorted, require_count=1))
+
+    boundary_before = 0 if was_watertight else boundary_edges(mesh)
+    for target in (ideal, int(total * 0.6), int(total * 0.8)):
+        if target >= total or target < 1000:
+            continue
+        reduced = mesh.simplify_quadric_decimation(face_count=target)
+        if len(reduced.faces) <= 1000:
+            continue
+        if was_watertight:
+            if reduced.is_watertight:
+                return reduced
+        elif boundary_edges(reduced) <= boundary_before * 1.05 + 8:
+            # 开放网格用边界边数量衡量：简化不该把开口撕得更大。
+            return reduced
+    return mesh
+
+
 def drop_degenerate_components(mesh):
     """焊接同位置顶点后保留面积最大的连通器物表面。"""
     unique, inverse = trimesh.grouping.unique_rows(mesh.vertices)

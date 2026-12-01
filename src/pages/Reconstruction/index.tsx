@@ -365,6 +365,43 @@ export default function Reconstruction() {
               </p>
             </div>
           )}
+          {shown.porcelain.quality && (
+            <div className="panel p-4 text-sm">
+              <div className="flex items-baseline justify-between gap-3">
+                <span className="eyebrow">重建质量</span>
+                <Link to="/quality" className="text-xs text-gold underline">
+                  查看五项明细
+                </Link>
+              </div>
+              <div className="mt-2 flex items-baseline gap-2">
+                <span className="font-display text-3xl leading-none text-gold tabular-nums">
+                  {shown.porcelain.quality.score.toFixed(1)}
+                </span>
+                <span className="text-xs text-ink-soft">
+                  / 100 · {shown.porcelain.quality.grade}
+                </span>
+              </div>
+              <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-soft">
+                {Object.entries(shown.porcelain.quality.items).map(([key, item]) => (
+                  <span key={key}>
+                    {item.name}
+                    <span
+                      className={
+                        "ml-1 tabular-nums " +
+                        (item.score >= 85
+                          ? "text-emerald-700"
+                          : item.score >= 70
+                            ? "text-ink"
+                            : "text-amber-700")
+                      }
+                    >
+                      {item.score.toFixed(0)}
+                    </span>
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
           <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
             <button
               className="btn-gold"
@@ -394,6 +431,9 @@ export default function Reconstruction() {
             </Link>
             <Link to="/fingerprint?mine=1" className="btn-ghost">
               以形搜形
+            </Link>
+            <Link to="/quality" className="btn-ghost">
+              质量评分
             </Link>
             <Link to={`/multiview?from=${shown.porcelain.id}`} className="btn-ghost">
               补拍环绕照片

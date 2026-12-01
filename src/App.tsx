@@ -7,6 +7,7 @@ import Multiview from "./pages/Multiview";
 import TimelinePage from "./pages/Timeline";
 import Comparison from "./pages/Comparison";
 import Fingerprint from "./pages/Fingerprint";
+import Quality from "./pages/Quality";
 import EngineCompare from "./pages/EngineCompare";
 import AIExplain from "./pages/AIExplain";
 import Library from "./pages/Library";
@@ -47,6 +48,7 @@ export default function App() {
               <Route path="/timeline" element={<TimelinePage />} />
               <Route path="/comparison" element={<Comparison />} />
               <Route path="/fingerprint" element={<Fingerprint />} />
+              <Route path="/quality" element={<Quality />} />
               <Route path="/engine-compare" element={<EngineCompare />} />
               <Route path="/ai-explain" element={<AIExplain />} />
               <Route path="/library" element={<Library />} />
