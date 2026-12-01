@@ -188,9 +188,10 @@ export default function Reconstruction() {
     <div className="page-shell">
       <h1 className="font-display text-3xl">瓷器三维复原</h1>
       <p className="mt-2 text-sm text-ink-soft">
-        上传器物照片。快速模式结合原图校正正面轮廓与纹饰，精细模式适合查看更丰富的三维细节。
-        想同时比较多个引擎，去{" "}
-        <Link to="/engine-compare" className="text-gold underline">多引擎同图对比</Link>。
+        上传器物照片。快速模式按照片轮廓成网格、比例可测量，精细模式补全器口与双耳。
+        重建完可以{" "}
+        <Link to="/fingerprint" className="text-gold underline">以形搜形</Link>
+        ，在馆藏里找形制最接近的器物。
       </p>
       <p className="mt-1 text-xs text-ink-soft">
         能绕器物拍一圈的话，用{" "}
@@ -390,6 +391,9 @@ export default function Reconstruction() {
             </a>
             <Link to="/timeline" className="btn-ghost">
               寻找历史器型
+            </Link>
+            <Link to="/fingerprint?mine=1" className="btn-ghost">
+              以形搜形
             </Link>
             <Link to={`/multiview?from=${shown.porcelain.id}`} className="btn-ghost">
               补拍环绕照片

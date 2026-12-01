@@ -5,16 +5,19 @@ const links = [
   { to: "/", label: "首页", end: true },
   { to: "/library", label: "文物库", end: false },
   { to: "/reconstruction", label: "三维复原", end: false },
-  { to: "/engine-compare", label: "引擎对比", end: false },
+  { to: "/fingerprint", label: "形制检索", end: false },
   { to: "/timeline", label: "历史演化", end: false },
   { to: "/comparison", label: "形态对比", end: false },
   { to: "/ai-explain", label: "AI讲解", end: false },
   { to: "/learning", label: "学习中心", end: false },
+  // 内部实验记录：多引擎选型证据，答辩时按需进入，不占一级导航。
+  { to: "/engine-compare", label: "引擎对比", end: false, hidden: true },
 ];
 
-// 手机底部栏只放六个一级入口，"引擎对比"从三维复原页进入。
+// 手机底部栏只放六个一级入口。
 const mobileLinks = links.filter(
-  (link) => link.to !== "/ai-explain" && link.to !== "/engine-compare",
+  (link) =>
+    !link.hidden && link.to !== "/ai-explain" && link.to !== "/fingerprint",
 );
 
 export function Navbar() {
@@ -33,7 +36,7 @@ export function Navbar() {
           </NavLink>
 
           <nav className="hidden items-center gap-5 lg:flex lg:flex-wrap">
-            {links.map((l) => (
+            {links.filter((l) => !l.hidden).map((l) => (
               <NavLink
                 key={l.to}
                 to={l.to}

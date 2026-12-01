@@ -215,7 +215,11 @@ def enhance_colors(
 
 
 def compute_coarse_shape(mesh: trimesh.Trimesh, n: int = 32) -> list[list[float]]:
-    """从网格提取粗略侧面轮廓 [半径, 高度]，用于前端取景/程序化兜底。"""
+    """从网格提取侧面轮廓 [半径, 高度]，用于前端取景、形态测量与形制指纹。
+
+    层数与分带方式经消融实验确定（见 fingerprint_ablation.py）：
+    32 层等宽分带在 20 件馆藏上检索命中率最高，加密或改端点薄层都会掉点。
+    """
     verts = np.asarray(mesh.vertices, dtype=np.float32)
     ymin, ymax = verts[:, 1].min(), verts[:, 1].max()
     ys = np.linspace(ymin, ymax, n)

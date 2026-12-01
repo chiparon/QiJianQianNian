@@ -21,6 +21,7 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 
 from . import config, storage
 from .comparison_routes import router as comparison_router
+from .fingerprint_routes import router as fingerprint_router
 from .morphology_routes import router as morphology_router
 from .multiview_routes import router as multiview_router
 from .platform_routes import current_user, inspect_image, require_user, router as platform_router
@@ -32,6 +33,7 @@ from .uncertainty import (
 
 app = FastAPI(title='器见千年 · 文物学习平台')
 app.include_router(comparison_router)
+app.include_router(fingerprint_router)
 app.include_router(morphology_router)
 app.include_router(multiview_router)
 app.include_router(platform_router)
@@ -115,6 +117,15 @@ def _estimate_height_cm(recognition):
     return float(_DEFAULT_HEIGHT_CM)
 
 
+def _fingerprint_of(params):
+    """重建时顺手算好形制指纹，检索直接用，不必再加载几十兆网格。"""
+    from .fingerprint import fingerprint
+    try:
+        return fingerprint(params)
+    except (ValueError, KeyError, TypeError):
+        return None
+
+
 def _finish_silhouette_task(task_id, image_bytes, recognition, height_cm, started):
     """测量轨：照片轮廓直接成网格，纯 CPU，不加载任何生成模型。
 
@@ -171,6 +182,7 @@ def _finish_silhouette_task(task_id, image_bytes, recognition, height_cm, starte
         formFeatures=recognition['features'],decorationFeatures=recognition['decorationFeatures'],craftFeatures=[],
         shape=shape,params=params,parts=parts,sources=[],modelMethod='照片轮廓测量重建（纯 CPU）· 正面纹饰投影',
         textureProjection=projection,imageUrl=f'/files/{task_id}/image.jpg',modelUrl=model_url,measured=measured,
+        fingerprint=_fingerprint_of(params),
         glaze={'color':'#ede5d3','roughness':.38,'metalness':.05,'clearcoat':.5,'decoration':'plain','bumpScale':.06})
     update(task_id,status='success',stage='完成',progress=100,porcelain=porcelain,shape=shape,resolvedEngine='silhouette',
            report={**report,'elapsedMs':int((time.time()-started)*1000)},textureProjection=projection,
@@ -289,7 +301,7 @@ def _run_task(task_id, image_bytes, engine=None, requested_mouth='auto', height_
                 category=recognition['category'],summary=recognition['note'],description=recognition['note'],history='',
                 formFeatures=recognition['features'],decorationFeatures=recognition['decorationFeatures'],craftFeatures=[],
                 shape=shape,params=params,parts=parts,sources=[],modelMethod=model_method,textureProjection=projection,
-                imageUrl=f'/files/{task_id}/image.jpg',modelUrl=model_url,
+                imageUrl=f'/files/{task_id}/image.jpg',modelUrl=model_url,fingerprint=_fingerprint_of(params),
                 glaze={'color':'#ede5d3','roughness':.38,'metalness':.05,'clearcoat':.5,'decoration':'plain'})
             if engine in {'triposr', 'hunyuan'}:
                 porcelain['glaze']['bumpScale'] = .075 if engine == 'triposr' else .10
@@ -477,6 +489,6 @@ def frontend(page:str):
     target=(dist/page).resolve()
     if not target.is_relative_to(dist.resolve()):raise HTTPException(404,'页面不存在')
     if target.is_file():return FileResponse(target)
-    if page.split('/')[0] in ['','library','learning','auth','reconstruction','multiview','timeline','comparison','engine-compare','ai-explain'] and (dist/'index.html').is_file():
+    if page.split('/')[0] in ['','library','learning','auth','reconstruction','multiview','timeline','comparison','fingerprint','engine-compare','ai-explain'] and (dist/'index.html').is_file():
         return FileResponse(dist/'index.html')
     raise HTTPException(404,'页面不存在')

@@ -213,8 +213,8 @@ export default function EngineCompare() {
 
             <div className="space-y-2">
               <span className="eyebrow">选择引擎</span>
-              {CHOICES.map((choice) => {
-                const disabled = ready[choice.name] === false
+              {CHOICES.filter((choice) => ready[choice.name] !== false).map((choice) => {
+                const disabled = false
                 return (
                   <label
                     key={choice.name}
