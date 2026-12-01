@@ -35,14 +35,24 @@ class NoRedirect(request.HTTPRedirectHandler):
 def post_json(url, body, headers, secret, timeout=180):
     if not secret:
         raise ProviderNotConfigured('模型服务尚未配置密钥')
-    req = request.Request(url, data=json.dumps(body, ensure_ascii=False).encode('utf-8'),
-                          headers={'Content-Type': 'application/json', **headers}, method='POST')
+    req = request.Request(
+        url, data=json.dumps(body, ensure_ascii=False).encode('utf-8'), method='POST',
+        headers={'Content-Type': 'application/json', 'Accept': 'application/json',
+                 'User-Agent': 'QiJianQianNian/1.0', **headers},
+    )
     try:
         with request.build_opener(NoRedirect).open(req, timeout=timeout) as response:
             return json.load(response)
     except error.HTTPError as exc:
-        message = exc.read().decode('utf-8', errors='replace').replace(secret, '[redacted]')
-        raise ProviderError(f'模型服务返回 {exc.code}：{message[:240]}') from None
+        with exc:
+            if exc.code == 405:
+                raise ProviderError('模型服务返回 405。请核对模型服务的 API 地址。') from None
+            message = ''
+            content_type = exc.headers.get_content_type() if exc.headers else ''
+            if content_type == 'application/json' or content_type.endswith('+json'):
+                message = exc.read(4096).decode('utf-8', errors='replace').replace(secret, '[redacted]')
+        detail = f'：{message[:240]}' if message else ''
+        raise ProviderError(f'模型服务返回 {exc.code}{detail}') from None
     except (error.URLError, TimeoutError, OSError) as exc:
         raise ProviderError(f'模型服务连接失败：{str(exc).replace(secret, "[redacted]")[:200]}') from None
     except (ValueError, KeyError, IndexError):

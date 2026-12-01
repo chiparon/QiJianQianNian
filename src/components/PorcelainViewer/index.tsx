@@ -87,6 +87,19 @@ const DEFAULT_GLAZE: GlazeStyle = {
 const _v1 = new THREE.Vector3();
 const _v2 = new THREE.Vector3();
 
+// 按需渲染模式下，模型/贴图/高亮这些异步内容到位后主动补几帧，
+// 免得画面停在空白或旧状态。
+function SceneInvalidator({ token }: { token: string }) {
+  const invalidate = useThree((state) => state.invalidate);
+  useEffect(() => {
+    const timers = [0, 120, 400, 900].map((delay) =>
+      setTimeout(invalidate, delay),
+    );
+    return () => timers.forEach((timer) => clearTimeout(timer));
+  }, [token, invalidate]);
+  return null;
+}
+
 function computeBounds(shape: PorcelainShape): {
   minY: number;
   maxY: number;
@@ -474,7 +487,7 @@ function Rig({
   focusY?: number;
   zoomScale: number;
 }) {
-  const { camera } = useThree();
+  const { camera, invalidate } = useThree();
   const lastFocusY = useRef(focusY);
   useEffect(() => {
     if (
@@ -534,16 +547,17 @@ function Rig({
     const s = syncRef.current;
     if (s.from === viewId) return;
     if (syncingRef) syncingRef.current = true;
-    camera.position.lerp(
-      _v1.set(s.position[0], s.position[1], s.position[2]),
-      0.35,
-    );
+    const targetPos = _v1.set(s.position[0], s.position[1], s.position[2]);
+    const gap = camera.position.distanceTo(targetPos);
+    camera.position.lerp(targetPos, 0.35);
     controlsRef.current.target.lerp(
       _v2.set(s.target[0], s.target[1], s.target[2]),
       0.35,
     );
     controlsRef.current.update();
     if (syncingRef) syncingRef.current = false;
+    // 按需渲染模式下镜头插值要自己续帧，不然会停在半路。
+    if (gap > 0.0005) invalidate();
   });
 
   return null;
@@ -663,7 +677,9 @@ export function PorcelainViewer(props: PorcelainViewerProps) {
   return (
     <div className={"relative " + (className ?? "h-full w-full")}>
       <Canvas
-        dpr={[1, 1.5]}
+        dpr={[1, 1.25]}
+        // 静止时不重绘，滚动页面就不会被两个画布持续占着 GPU；自动旋转需要连续帧才切回 always。
+        frameloop={autoRotate ? "always" : "demand"}
         camera={{
           position: [0, targetY + (showcase ? cameraDistance * .095 : 0), cameraDistance],
           fov: fieldOfView,
@@ -691,6 +707,9 @@ export function PorcelainViewer(props: PorcelainViewerProps) {
           </>
         )}
 
+        <SceneInvalidator
+          token={`${modelUrl ?? ""}|${heatmapUrl ?? ""}|${showHeatmap}|${String(highlightRegion ?? "")}|${selectedPartId ?? ""}`}
+        />
         <Suspense fallback={<LoadingFallback />}>
           <group
             onDoubleClick={(e) => {
@@ -719,7 +738,7 @@ export function PorcelainViewer(props: PorcelainViewerProps) {
                   visible={!showHeatmap}
                   parts={parts}
                   onPartSelect={onPartSelect}
-                  region={photoTexture ? undefined : highlightRegion}
+                  region={highlightRegion}
                 />
               </ModelErrorBoundary>
             )}
@@ -762,7 +781,8 @@ export function PorcelainViewer(props: PorcelainViewerProps) {
               scale={bounds.maxR * 5}
               blur={2.6}
               far={3}
-              resolution={512}
+              resolution={256}
+              frames={1}
               color="#1e2a3a"
             />
           </>

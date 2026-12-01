@@ -28,12 +28,14 @@ export const PorcelainReconstructionService = {
     image: File | string,
     engine?: string,
     mouth: MouthChoice = 'auto',
+    heightCm?: string,
   ): Promise<ReconstructTask> {
     if (!(image instanceof File)) throw new Error('请选择本地图片')
     const body = new FormData()
     body.append('file', image)
     if (engine && engine !== 'auto') body.append('engine', engine)
     if (mouth !== 'auto') body.append('mouth', mouth)
+    if (heightCm) body.append('height', heightCm)
     return request('/reconstruct', { method: 'POST', body })
   },
   getTask(taskId: string): Promise<ReconstructTask> {

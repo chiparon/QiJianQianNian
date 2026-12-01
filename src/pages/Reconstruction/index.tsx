@@ -29,7 +29,7 @@ export default function Reconstruction() {
     [heatmap, setHeatmap] = useState(false),
     [saved, setSaved] = useState(false),
     [confirmDelete, setConfirmDelete] = useState(false),
-    [mode, setMode] = useState<ReconstructMode>("auto"),
+    [mode, setMode] = useState<ReconstructMode>("silhouette"),
     [hunyuanAvailable, setHunyuanAvailable] = useState(true),
     [preload, setPreload] = useState<ModelPreloadStatus | null>(null);
   const active = useRef(true);
@@ -116,12 +116,27 @@ export default function Reconstruction() {
       void watch(id);
     }
   }, [user?.id]);
-  async function upload(file: File, mouth: MouthChoice) {
+  // 从全局恢复的模型也要显示「已保存」，不然切回页面按钮又变回「保存模型」。
+  useEffect(() => {
+    const id = current?.porcelain?.id;
+    if (!id || result) return;
+    request<{ items: { taskId?: string; id?: string; saved?: boolean }[] }>(
+      "/models",
+    )
+      .then((data) => {
+        const hit = (data.items ?? []).find(
+          (item) => (item.taskId ?? item.id) === id,
+        );
+        if (hit?.saved) setSaved(true);
+      })
+      .catch(() => undefined);
+  }, [current?.porcelain?.id, result]);
+  async function upload(file: File, mouth: MouthChoice, heightCm?: string) {
     setError("");
     setResult(null);
     setSaved(false);
     try {
-      const created = await service.reconstruct(file, mode, mouth);
+      const created = await service.reconstruct(file, mode, mouth, heightCm);
       setTask(created);
       localStorage.setItem("qjqn-pending:" + user?.id, created.taskId);
       await watch(created.taskId);
@@ -131,9 +146,10 @@ export default function Reconstruction() {
     }
   }
   async function remove() {
-    if (!result) return;
+    const targetId = result?.porcelain.id ?? current?.porcelain?.id;
+    if (!targetId) return;
     try {
-      await service.deleteModel(result.porcelain.id);
+      await service.deleteModel(targetId);
       setResult(null);
       setTask(null);
       clearCurrent();
@@ -156,6 +172,8 @@ export default function Reconstruction() {
           note: "",
         }
       : null);
+  // 切到别的页面再回来时 result 会丢，但全局的 current 还在，介绍要从它这里补。
+  const recognition = result?.recognition ?? current?.recognition ?? null;
   const preferFullMesh = result?.mode === "multiview" || shown?.engine === "hunyuan";
   const viewerModelUrl = preferFullMesh
     ? shown?.modelUrl ?? shown?.previewUrl
@@ -289,25 +307,70 @@ export default function Reconstruction() {
           {mouthProjection?.mouthSource === "photo" && "（根据照片判断）"}
         </p>
       )}
-      {result && (
+      {shown && (
         <div className="panel mt-6 space-y-4 p-4 sm:p-6">
-          <h2 className="font-display text-xl">{result.porcelain.name}</h2>
-          <p>识别器型：{result.recognition?.category}</p>
-          {result.porcelain.textureProjection?.geometry && (
+          <h2 className="font-display text-xl">{shown.porcelain.name}</h2>
+          {result?.recognitionWarning ? (
+            <p role="status" className="text-sm text-ink-soft">
+              云端器型识别未完成。三维模型已生成，可以查看、保存或下载。
+            </p>
+          ) : (
+            <>
+              <p>识别器型：{recognition?.category || "未知"}</p>
+              {recognition?.period && recognition.period !== "待定" ? (
+                <p>
+                  推测年代：{recognition.period}
+                  {recognition.periodBasis && (
+                    <span className="ml-2 text-xs text-ink-soft">
+                      依据：{recognition.periodBasis}
+                    </span>
+                  )}
+                </p>
+              ) : (
+                <p className="text-sm text-ink-soft">
+                  推测年代：待定（照片里的器形与釉色不足以判断）
+                </p>
+              )}
+            </>
+          )}
+          {shown.porcelain.textureProjection?.geometry && (
             <p className="text-sm text-ink-soft">
               正面轮廓和纹饰以照片为依据。想补全侧面、背面和底足细节，可添加同一器物的环绕照片。
             </p>
           )}
-          <p className="text-sm text-ink-soft">
-            {result.recognition?.features.join(" · ")}
-          </p>
+          {recognition?.features?.length ? (
+            <p className="text-sm text-ink-soft">
+              {recognition.features.join(" · ")}
+            </p>
+          ) : null}
+          {shown.porcelain.measured && (
+            <div className="rounded border border-gold/30 bg-gold/5 p-3 text-sm">
+              <p className="text-gold">
+                尺寸测量（通高 {shown.porcelain.measured.heightCm} cm
+                {shown.porcelain.measured.heightSource === "estimated"
+                  ? "，按器型推测"
+                  : " 标定"}
+                ）
+              </p>
+              <p className="mt-1">
+                口径 {shown.porcelain.measured.mouthCm} cm · 最大腹径{" "}
+                {shown.porcelain.measured.bellyCm} cm · 足径{" "}
+                {shown.porcelain.measured.footCm} cm
+              </p>
+              <p className="mt-1 text-xs text-ink-soft">
+                {shown.porcelain.measured.heightSource === "estimated"
+                  ? "通高是按器型常见尺寸估的，口径和腹径会跟着等比变化；拿尺量一次通高重新生成，就是实测值。"
+                  : "由照片轮廓直接换算，比例未经过模型改写，可用于与馆藏实测尺寸比对。"}
+              </p>
+            </div>
+          )}
           <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
             <button
               className="btn-gold"
               disabled={saved}
               onClick={async () => {
                 try {
-                  await request("/models/" + result.porcelain.id + "/save", {
+                  await request("/models/" + shown.porcelain.id + "/save", {
                     method: "POST",
                   });
                   setSaved(true);
@@ -319,8 +382,8 @@ export default function Reconstruction() {
               {saved ? "已保存" : "保存模型"}
             </button>
             <a
-              href={result.modelUrl ?? ""}
-              download={result.porcelain.id + ".glb"}
+              href={shown.modelUrl ?? ""}
+              download={shown.porcelain.id + ".glb"}
               className="btn-ghost"
             >
               下载完整GLB
@@ -328,7 +391,7 @@ export default function Reconstruction() {
             <Link to="/timeline" className="btn-ghost">
               寻找历史器型
             </Link>
-            <Link to={`/multiview?from=${result.porcelain.id}`} className="btn-ghost">
+            <Link to={`/multiview?from=${shown.porcelain.id}`} className="btn-ghost">
               补拍环绕照片
             </Link>
             <Link to="/ai-explain" className="btn-ghost">
@@ -361,16 +424,16 @@ export default function Reconstruction() {
               </button>
             )}
           </div>
-          {result.report && (
+          {shown.report && (
             <div className="grid gap-4 border-t border-ink/10 pt-4 text-sm sm:grid-cols-4">
-              <p>顶点 {result.report.vertices.toLocaleString()}</p>
-              <p>面数 {result.report.faces.toLocaleString()}</p>
-              <p>水密：{result.report.watertight ? "是" : "否"}</p>
-              <p>耗时 {(result.report.elapsedMs / 1000).toFixed(1)} 秒</p>
+              <p>顶点 {shown.report.vertices.toLocaleString()}</p>
+              <p>面数 {shown.report.faces.toLocaleString()}</p>
+              <p>水密：{shown.report.watertight ? "是" : "否"}</p>
+              <p>耗时 {(shown.report.elapsedMs / 1000).toFixed(1)} 秒</p>
               <p className="sm:col-span-4 text-ink-soft">
                 表面可观测性估计：可见{" "}
-                {Math.round(result.report.observedRatio * 100)}% · 推断{" "}
-                {Math.round(result.report.inferredRatio * 100)}%
+                {Math.round(shown.report.observedRatio * 100)}% · 推断{" "}
+                {Math.round(shown.report.inferredRatio * 100)}%
               </p>
             </div>
           )}

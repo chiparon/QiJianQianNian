@@ -62,6 +62,17 @@ export interface Porcelain {
   sources?: Source[]
   measurementsText?: string
   modelMethod?: string
+  /** 测量轨：按用户输入的通高换算出的厘米级尺寸 */
+  measured?: {
+    heightCm: number
+    mouthCm: number
+    bellyCm: number
+    footCm: number
+    bellyPosition: number
+    heightSource?: "input" | "estimated"
+    unit: string
+    method: string
+  } | null
   institution?: string
   accessionNumber?: string
   originalName?: string
@@ -157,6 +168,10 @@ export interface RecognitionResult {
   features: string[]
   note: string
   decorationFeatures?: string[]
+  /** 按器形釉色推断的粗略年代范围，如“唐—五代”“待定” */
+  period?: string
+  /** 年代的推断依据 */
+  periodBasis?: string
 }
 
 /** 个性化演化中，某朝代的历史参考案例匹配结果 */
@@ -187,6 +202,7 @@ export interface ModelInfo {
   modelUrl: string | null
   previewUrl?: string
   recognition?: RecognitionResult
+  recognitionWarning?: string
   taskId?: string
   /** 不确定性热力图 GLB 地址（真实重建时返回） */
   heatmapUrl?: string | null

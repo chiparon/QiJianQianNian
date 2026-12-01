@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CompareViewer } from "../../components/CompareViewer";
 import { EvolutionModeSwitch } from "../../components/EvolutionModeSwitch";
 import {
@@ -160,16 +160,23 @@ export default function Comparison() {
   const [leftId, setLeftId] = useState(params.get("left") ?? "");
   const [rightId, setRightId] = useState(params.get("right") ?? "");
   useEffect(() => {
-    if (porcelains.length) {
-      if (!leftId) setLeftId(porcelains[0].id);
-      if (!rightId) setRightId((porcelains[1] ?? porcelains[0]).id);
-    }
+    if (!porcelains.length) return;
+    const has = (id: string) => porcelains.some((x) => x.id === id);
+    // 默认选一对已预置分析结果的器物，打开页面点「AI分析」即可秒回。
+    if (!leftId || !has(leftId))
+      setLeftId(has("cma-284746") ? "cma-284746" : porcelains[0].id);
+    if (!rightId || !has(rightId))
+      setRightId(
+        has("cma-311692") ? "cma-311692" : (porcelains[1] ?? porcelains[0]).id,
+      );
   }, [porcelains]);
   const [pair, setPair] = useState<ComparisonPair | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [retry, setRetry] = useState(0);
   const [explanation, setExplanation] = useState<AIQueryAnswer | null>(null),
+    [explanationError, setExplanationError] = useState<string | null>(null),
     [explaining, setExplaining] = useState(false);
+  const explanationRequest = useRef<AbortController | null>(null);
   const selectedLeft = uploaded
     ? "uploaded-glb"
     : personalized
@@ -182,10 +189,16 @@ export default function Comparison() {
     setPair(null);
     setError(null);
     setExplanation(null);
-    if (!selectedLeft || !rightId) return () => controller.abort();
+    setExplanationError(null);
+    setExplaining(false);
+    const cancelRequests = () => {
+      controller.abort();
+      explanationRequest.current?.abort();
+    };
+    if (!selectedLeft || !rightId) return cancelRequests;
     if (personalized && !modelUrl) {
       setError("当前瓷器没有重建模型，请先在三维复原页面生成模型。");
-      return () => controller.abort();
+      return cancelRequests;
     }
     const comparison = uploaded
       ? compareUploadedModel(uploaded.file, rightId, upAxis, controller.signal)
@@ -216,8 +229,38 @@ export default function Comparison() {
           );
         }
       });
-    return () => controller.abort();
+    return cancelRequests;
   }, [selectedLeft, rightId, modelUrl, personalized, retry, uploaded, upAxis]);
+
+  async function explainComparison() {
+    const controller = new AbortController();
+    explanationRequest.current?.abort();
+    explanationRequest.current = controller;
+    setExplanationError(null);
+    setExplanation(null);
+    setExplaining(true);
+    try {
+      const data = await request<AIQueryAnswer>("/compare/explain", {
+        method: "POST",
+        body: JSON.stringify({
+          leftId: selectedLeft,
+          rightId,
+          leftModelUrl: modelUrl ?? undefined,
+        }),
+        signal: controller.signal,
+      });
+      if (!controller.signal.aborted) setExplanation(data);
+    } catch (error) {
+      if (!controller.signal.aborted) {
+        setExplanationError(error instanceof Error ? error.message : "AI 讲解请求失败");
+      }
+    } finally {
+      if (explanationRequest.current === controller) {
+        explanationRequest.current = null;
+        if (!controller.signal.aborted) setExplaining(false);
+      }
+    }
+  }
 
   const activePair =
     pair?.leftId === selectedLeft && pair.rightId === rightId ? pair : null;
@@ -363,6 +406,33 @@ export default function Comparison() {
           </>
         )}
       </div>
+      <div className="panel mt-4 flex flex-wrap items-center gap-3 p-4 text-sm">
+        <span className="eyebrow">常用对比</span>
+        {[
+          { label: "宋 → 元 梅瓶", left: "cma-284746", right: "cma-311692" },
+          { label: "元 → 明 梅瓶", left: "cma-311692", right: "cma-140168" },
+          { label: "明 → 清 梅瓶", left: "cma-140168", right: "cma-154732" },
+          { label: "唐 → 元 大罐", left: "cma-94820", right: "cma-137198" },
+          { label: "明 → 清 瓶", left: "cma-94798", right: "cma-93946" },
+          { label: "宋 两窑梅瓶", left: "cma-284746", right: "cma-119681" },
+        ].map((preset) => (
+          <button
+            key={preset.label}
+            type="button"
+            className="btn-ghost !min-h-8 !px-3 !py-1 !text-xs"
+            disabled={!!uploaded || personalized}
+            onClick={() => {
+              setLeftId(preset.left);
+              setRightId(preset.right);
+            }}
+          >
+            {preset.label}
+          </button>
+        ))}
+        <span className="text-xs text-ink-soft">
+          这六组已预置分析，点「AI分析」即时返回
+        </span>
+      </div>
       {error || catalogError ? (
         <div role="alert" className="panel mt-8 p-6 text-sm text-ink-soft">
           <p>{error || catalogError}</p>
@@ -408,28 +478,20 @@ export default function Comparison() {
             <button
               className="btn-gold"
               disabled={explaining}
-              onClick={async () => {
-                setExplaining(true);
-                try {
-                  setExplanation(
-                    await request("/compare/explain", {
-                      method: "POST",
-                      body: JSON.stringify({
-                        leftId: selectedLeft,
-                        rightId,
-                        leftModelUrl: modelUrl ?? undefined,
-                      }),
-                    }),
-                  );
-                } catch (e) {
-                  setError((e as Error).message);
-                } finally {
-                  setExplaining(false);
-                }
-              }}
+              onClick={() => void explainComparison()}
             >
-              {explaining ? "正在检索资料…" : "AI分析形态、纹饰与工艺差异"}
+              {explaining
+                ? "正在生成差异分析（首页约 8 秒）…"
+                : "AI分析形态、纹饰与工艺差异"}
             </button>
+            <p className="mt-3 text-xs text-ink-soft">
+              预置组合即时返回；临时换的组合首次约 8 秒，之后在本进程内缓存。
+            </p>
+            {explanationError && (
+              <p role="alert" className="mt-4 text-sm text-red-700">
+                {explanationError}
+              </p>
+            )}
             {explanation && (
               <>
                 <p className="mt-4 whitespace-pre-line text-sm leading-7">

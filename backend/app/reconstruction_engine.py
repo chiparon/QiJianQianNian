@@ -11,11 +11,14 @@ from pathlib import Path
 from . import config
 
 # hunyuan 可显式调用，但不在 DEFAULT_AUTO_ORDER 中，auto 默认不会选它。
-SINGLE_IMAGE_ENGINES = ("triposr", "sf3d", "instantmesh", "hunyuan")
+SINGLE_IMAGE_ENGINES = ("silhouette", "triposr", "sf3d", "instantmesh", "hunyuan")
 DEFAULT_AUTO_ORDER = ("triposr", "instantmesh")
 
 
 def _available(name: str) -> bool:
+    if name == "silhouette":
+        # 纯 CPU 轮廓测量轨，只依赖 numpy/scipy/scikit-image，始终可用。
+        return True
     if name == "sf3d":
         # 适配器还缺 from_pretrained 必要参数、权重受 gated 限制，默认不算可用；
         # 真要启用时设 QJQN_ENABLE_SF3D=1，并自己确认能跑通。

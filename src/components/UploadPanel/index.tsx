@@ -10,10 +10,10 @@ import {
 import type { MediaResult } from "@capacitor/camera";
 import type { MouthChoice } from "../../types/porcelain";
 
-export type ReconstructMode = "auto" | "hunyuan";
+export type ReconstructMode = "silhouette" | "hunyuan";
 
 interface UploadPanelProps {
-  onReconstruct: (file: File, mouth: MouthChoice) => void;
+  onReconstruct: (file: File, mouth: MouthChoice, heightCm?: string) => void;
   loading?: boolean;
   mode?: ReconstructMode;
   onModeChange?: (mode: ReconstructMode) => void;
@@ -23,7 +23,7 @@ interface UploadPanelProps {
 export function UploadPanel({
   onReconstruct,
   loading,
-  mode = "auto",
+  mode = "silhouette",
   onModeChange,
   hunyuanAvailable = true,
 }: UploadPanelProps) {
@@ -31,6 +31,7 @@ export function UploadPanel({
   const cameraRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [mouth, setMouth] = useState<MouthChoice>("auto");
+  const [heightCm, setHeightCm] = useState("");
   const [preview, setPreview] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
   const [checking, setChecking] = useState(false);
@@ -338,20 +339,24 @@ export function UploadPanel({
         </p>
       </div>
 
-      <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="重建模式">
+      <div
+        className="grid grid-cols-1 gap-2 sm:grid-cols-2"
+        role="radiogroup"
+        aria-label="重建模式"
+      >
         {(
           [
             {
-              value: "auto" as const,
+              value: "silhouette" as const,
               title: "快速",
-              detail: "TripoSR · 照片轮廓校正",
-              hint: "适合快速查看器型与纹饰",
+              detail: "照片轮廓 · 约 1 秒",
+              hint: "比例可测量，纯 CPU，无需加载模型",
             },
             {
               value: "hunyuan" as const,
               title: "精细",
               detail: "约 1 分钟 · 约 50 万面",
-              hint: "结构更完整，适合看细节",
+              hint: "补全器口与双耳，适合带耳带流",
             },
           ]
         ).map((item) => {
@@ -390,6 +395,11 @@ export function UploadPanel({
       {mode === "hunyuan" && hunyuanAvailable && (
         <p className="-mt-1 text-[11px] leading-5 text-ink-soft">
           精细模式第一次使用要先加载模型，约 2–3 分钟；之后每次 1 分钟左右。
+        </p>
+      )}
+      {mode === "silhouette" && (
+        <p className="-mt-1 text-[11px] leading-5 text-ink-soft">
+          快速模式不加载生成模型，按秒出网格，比例原样保留；通高留给系统按器型推测，自己量过再填更准。
         </p>
       )}
 
@@ -535,11 +545,31 @@ export function UploadPanel({
           </select>
         </label>
       )}
+      {file && mode === "silhouette" && (
+        <label className="flex items-center gap-2 text-xs text-ink-soft">
+          通高（cm，可不填）
+          <input
+            className="min-w-0 flex-1 rounded border border-ink/20 bg-transparent px-2 py-2 text-ink"
+            inputMode="decimal"
+            placeholder="留空按器型推测，例如 32.1"
+            value={heightCm}
+            disabled={loading}
+            onChange={(event) => setHeightCm(event.target.value)}
+          />
+        </label>
+      )}
       <button
         type="button"
         className="btn-gold disabled:cursor-not-allowed disabled:opacity-50"
         disabled={!file || loading}
-        onClick={() => file && onReconstruct(file, mouth)}
+        onClick={() =>
+          file &&
+          onReconstruct(
+            file,
+            mouth,
+            mode === "silhouette" ? heightCm.trim() || undefined : undefined,
+          )
+        }
       >
         {loading ? "正在复原…" : "开始三维复原"}
       </button>

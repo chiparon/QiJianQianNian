@@ -5,15 +5,33 @@ import os
 import tempfile
 import time
 import unittest
+from email.message import Message
 from pathlib import Path
 from unittest.mock import patch
+from urllib.error import HTTPError
 os.environ['QJQN_PRELOAD_MODELS']='false'
 from PIL import Image
 from fastapi.testclient import TestClient
 from app.main import _recognize_for_reconstruction, app, startup
 from app import storage
 from app.platform_routes import learning_tasks
-from app.providers import parse_object,ProviderError
+from app.providers import parse_object, post_json, ProviderError
+
+
+class ProviderTests(unittest.TestCase):
+    def test_migrated_endpoint_html_error_stays_out_of_user_message(self):
+        url = 'https://provider.example/v1/chat/completions'
+        headers = Message()
+        headers['Content-Type'] = 'text/html; charset=utf-8'
+        with patch('app.providers.request.build_opener') as build_opener:
+            opener = build_opener.return_value
+            opener.open.side_effect = HTTPError(
+                url, 405, 'Not Allowed', headers, io.BytesIO(b'<html>Migration notice</html>'),
+            )
+            with self.assertRaisesRegex(ProviderError, r'^模型服务返回 405。请核对模型服务的 API 地址。$'):
+                post_json(url, {}, {}, 'test-key')
+            sent_request = opener.open.call_args.args[0]
+            self.assertEqual(sent_request.get_header('User-agent'), 'QiJianQianNian/1.0')
 
 
 class PlatformTests(unittest.TestCase):

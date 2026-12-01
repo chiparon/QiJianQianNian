@@ -89,7 +89,106 @@ def update(task_id, **values):
     storage.save_reconstruction(task_id,task,owner)
 
 
-def _run_task(task_id, image_bytes, engine=None, requested_mouth='auto'):
+def _warm_explanations(porcelain_id, name, category, context):
+    """重建完成后在后台把五个部位的讲解一次生成好，避免进讲解页后逐个部位等待。"""
+    try:
+        from .platform_routes import explain_parts_for_upload
+        explain_parts_for_upload(porcelain_id, name, category, context)
+    except Exception:
+        pass
+
+
+# 没量过通高时按器型给的常见尺寸（单位 cm，取馆藏 20 件的同类型中位数以后可继续补）。
+_TYPICAL_HEIGHT_CM = (
+    ('梅瓶', 32), ('罐', 28), ('瓶', 26), ('尊', 30), ('壶', 22),
+    ('碗', 8), ('盏', 5), ('盘', 4), ('洗', 6), ('炉', 12), ('枕', 12), ('盒', 8),
+)
+_DEFAULT_HEIGHT_CM = 26
+
+
+def _estimate_height_cm(recognition):
+    """按识别出的器型给一个常见通高，只用于换算，精度不如自己量。"""
+    text = '；'.join(str(recognition.get(key) or '') for key in ('category', 'type', 'note'))
+    for key, value in _TYPICAL_HEIGHT_CM:
+        if key in text:
+            return float(value)
+    return float(_DEFAULT_HEIGHT_CM)
+
+
+def _finish_silhouette_task(task_id, image_bytes, recognition, height_cm, started):
+    """测量轨：照片轮廓直接成网格，纯 CPU，不加载任何生成模型。
+
+    与生成轨的区别在证据来源：网格每一层的半径都取自照片轮廓像素，
+    比例不会被模型「美化」，因此可以拿去做尺寸测量和跨器物对比。
+    """
+    from .front_surface import FrontSurface
+    from .photo_surface import export_photo_model
+    from .morphology import measure_profile
+    with Image.open(io.BytesIO(image_bytes)) as image:
+        surface = FrontSurface(image)
+    update(task_id, stage='按照片轮廓生成网格', progress=60)
+    mesh = normalize_mesh(surface.build_mesh())
+    update(task_id, stage='生成可观测性热力图', progress=82)
+    uncertainty = vertex_uncertainty(mesh)
+    heatmap = make_heatmap_mesh(mesh, uncertainty)
+    report = build_report(mesh, uncertainty, (time.time() - started) * 1000)
+    update(task_id, stage='写入完整三维模型', progress=90)
+    export_photo_model(surface.texture(mesh.copy()), Path(config.OUTPUT_DIR) / f'{task_id}.glb')
+    heatmap.export(str(Path(config.OUTPUT_DIR) / f'{task_id}.heatmap.glb'))
+    update(task_id, stage='简化浏览网格', progress=93)
+    low = mesh.simplify_quadric_decimation(face_count=18000) if len(mesh.faces) > 18000 else mesh.copy()
+    update(task_id, stage='写入浏览模型', progress=96)
+    export_photo_model(surface.texture(low), Path(config.OUTPUT_DIR) / f'{task_id}.preview.glb')
+    update(task_id, stage='计算形态参数', progress=98)
+    shape = compute_coarse_shape(mesh)
+    params = measure_profile(shape)
+    measured = None
+    height_source = 'input'
+    if not height_cm:
+        height_cm = _estimate_height_cm(recognition)
+        height_source = 'estimated'
+    scale = float(height_cm) / 30.0
+    measured = {
+        'heightCm': round(float(height_cm), 1),
+        'mouthCm': round(params['mouthDiameter'] * scale, 1),
+        'bellyCm': round(params['maxBellyDiameter'] * scale, 1),
+        'footCm': round(params['footDiameter'] * scale, 1),
+        'bellyPosition': round(params['bellyPosition'], 3),
+        'heightSource': height_source,
+        'unit': '厘米（按输入的通高换算）' if height_source == 'input'
+                else '厘米（按器型常见尺寸推测换算）',
+        'method': '照片轮廓 + 通高标定' if height_source == 'input'
+                  else '照片轮廓 + 器型常见尺寸推测',
+    }
+    parts = [{'id':key,'name':name,'yMin':a*30,'yMax':b*30,'formDescription':'','history':'','knowledge':''}
+             for key,name,a,b in [('foot','器足',0,.12),('mouth','器口',.92,1),('neck','器颈',.75,.92),('decoration','纹饰区域',.45,.60),('body','器身',.12,.75)]]
+    projection = {**surface.projection, 'geometry': 'front-silhouette',
+                  'method': '照片轮廓测量重建，正面纹饰直接投影'}
+    model_url = f'/files/{task_id}/mesh.glb?v=measure-1'
+    preview_url = f'/files/{task_id}/preview.glb?v=measure-1'
+    porcelain = dict(id=task_id,name=recognition['type'],dynasty='unknown',dynastyName='年代未定',period='',
+        category=recognition['category'],summary=recognition['note'],description=recognition['note'],history='',
+        formFeatures=recognition['features'],decorationFeatures=recognition['decorationFeatures'],craftFeatures=[],
+        shape=shape,params=params,parts=parts,sources=[],modelMethod='照片轮廓测量重建（纯 CPU）· 正面纹饰投影',
+        textureProjection=projection,imageUrl=f'/files/{task_id}/image.jpg',modelUrl=model_url,measured=measured,
+        glaze={'color':'#ede5d3','roughness':.38,'metalness':.05,'clearcoat':.5,'decoration':'plain','bumpScale':.06})
+    update(task_id,status='success',stage='完成',progress=100,porcelain=porcelain,shape=shape,resolvedEngine='silhouette',
+           report={**report,'elapsedMs':int((time.time()-started)*1000)},textureProjection=projection,
+           modelUrl=model_url,previewUrl=preview_url,
+           heatmapUrl=f'/files/{task_id}/heatmap.glb',note=porcelain['modelMethod'],measured=measured)
+    if (os.environ.get('QJQN_WARM_EXPLAIN', 'true').lower() not in {'0', 'false', 'no', 'off'}
+            and recognition.get('model') != 'local-fallback'):
+        context = '；'.join(x for x in [
+            recognition.get('type'), recognition.get('category'),
+            *recognition.get('features', []), *recognition.get('decorationFeatures', []),
+            recognition.get('note') or '',
+        ] if x)
+        threading.Thread(target=_warm_explanations,
+                         args=(task_id, porcelain['name'], recognition.get('category'), context),
+                         daemon=True).start()
+
+
+def _run_task(task_id, image_bytes, engine=None, requested_mouth='auto', height_cm=None):
     global MODEL_LOADED
     started = time.time()
     try:
@@ -100,6 +199,9 @@ def _run_task(task_id, image_bytes, engine=None, requested_mouth='auto'):
             if recognition_warning:
                 recognition_update['recognitionWarning'] = recognition_warning
             update(task_id,**recognition_update)
+            if engine == 'silhouette':
+                _finish_silhouette_task(task_id, image_bytes, recognition, height_cm, started)
+                return
             from .photo_surface import photo_surface, apply_photo_texture, export_photo_model
             from .reconstruction_engine import reconstruct
             mesh, engine = reconstruct(image_bytes,lambda stage,value: update(task_id,stage=stage,progress=value),engine=engine)
@@ -195,6 +297,17 @@ def _run_task(task_id, image_bytes, engine=None, requested_mouth='auto'):
                    report={**report,'elapsedMs':int((time.time()-started)*1000)},textureProjection=projection,
                    modelUrl=model_url,previewUrl=preview_url,
                    heatmapUrl=f'/files/{task_id}/heatmap.glb',note=model_method)
+            # 识别成功时顺带把五个部位的讲解生成好：讲解页打开即可直接切换部位，不用逐个等。
+            if (os.environ.get('QJQN_WARM_EXPLAIN', 'true').lower() not in {'0', 'false', 'no', 'off'}
+                    and recognition.get('model') != 'local-fallback'):
+                context = '；'.join(x for x in [
+                    recognition.get('type'), recognition.get('category'),
+                    *recognition.get('features', []), *recognition.get('decorationFeatures', []),
+                    recognition.get('note') or '',
+                ] if x)
+                threading.Thread(target=_warm_explanations,
+                                 args=(task_id, porcelain['name'], recognition.get('category'), context),
+                                 daemon=True).start()
     except Exception as exc:
         task = storage.reconstruction(task_id)
         if task and task['status'] != 'cancelled': update(task_id,status='error',error=str(exc)[:600],stage='失败')
@@ -225,9 +338,17 @@ def health():
 
 
 @app.post('/api/reconstruct')
-async def reconstruct(file: UploadFile=File(...),engine: str=Form(None),mouth: str=Form('auto'),user=Depends(require_user)):
+async def reconstruct(file: UploadFile=File(...),engine: str=Form(None),mouth: str=Form('auto'),height: str=Form(None),user=Depends(require_user)):
     image_bytes = await file.read(12*1024*1024+1)
     if len(image_bytes)>12*1024*1024: raise HTTPException(413,'图片不能超过12MB')
+    height_cm = None
+    if height not in (None, ''):
+        try:
+            height_cm = float(height)
+        except (TypeError, ValueError):
+            raise HTTPException(422,'器物通高请填写数字（厘米）') from None
+        if not 1 <= height_cm <= 500:
+            raise HTTPException(422,'器物通高请在 1 到 500 厘米之间')
     try:
         image = Image.open(io.BytesIO(image_bytes))
         if image.width*image.height>25_000_000: raise HTTPException(413,'图片像素过大')
@@ -248,7 +369,7 @@ async def reconstruct(file: UploadFile=File(...),engine: str=Form(None),mouth: s
     output = io.BytesIO(); image.save(output,format='JPEG',quality=94,subsampling=0)
     Path(config.OUTPUT_DIR,f'{task_id}.jpg').write_bytes(output.getvalue())
     storage.save_reconstruction(task_id,dict(taskId=task_id,status='processing',stage='等待处理',progress=0,created=time.time(),engine=requested or 'auto'),user['id'])
-    threading.Thread(target=_run_task,args=(task_id,output.getvalue(),requested,mouth),daemon=True).start()
+    threading.Thread(target=_run_task,args=(task_id,output.getvalue(),requested,mouth,height_cm),daemon=True).start()
     return {'taskId':task_id,'status':'processing','engine':requested or 'auto'}
 
 

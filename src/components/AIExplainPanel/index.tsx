@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import {
   askQuestion,
-  fetchPartExplanation,
+  fetchAllPartExplanations,
   fetchSuggestions,
 } from '../../api/ai'
 import { track, useAuth } from '../../stores/Platform'
@@ -24,7 +24,9 @@ export function AIExplainPanel({
   onSelectPart,
 }: Props) {
   const { user } = useAuth(),
-    [answer, setAnswer] = useState<AIAnswer | null>(null),
+    // 五个部位的讲解一次取回，切换部位只切本地状态，不再发请求。
+    [parts, setParts] = useState<Record<string, AIAnswer> | null>(null),
+    [preparing, setPreparing] = useState(false),
     [qa, setQa] = useState<AIQueryAnswer[]>([]),
     [suggestions, setSuggestions] = useState<AIQuerySuggestion[]>([]),
     [question, setQuestion] = useState(''),
@@ -42,21 +44,21 @@ export function AIExplainPanel({
   }, [porcelain.id])
   useEffect(() => {
     const controller = new AbortController()
-    setBusy(true)
-    setAnswer(null)
+    setParts(null)
+    setPreparing(true)
     setError('')
-    fetchPartExplanation(porcelain, selectedPartId, controller.signal)
-      .then((a) => {
-        if (!controller.signal.aborted) setAnswer(a)
+    fetchAllPartExplanations(porcelain, controller.signal)
+      .then((result) => {
+        if (!controller.signal.aborted) setParts(result.parts)
       })
       .catch((e) => {
-        if (!controller.signal.aborted) setError(e.message)
+        if (!controller.signal.aborted) setError((e as Error).message)
       })
       .finally(() => {
-        if (!controller.signal.aborted) setBusy(false)
+        if (!controller.signal.aborted) setPreparing(false)
       })
     return () => controller.abort()
-  }, [porcelain.id, selectedPartId, retry])
+  }, [porcelain.id, retry])
   async function ask(q: string) {
     if (!q.trim() || busy) return
     setBusy(true)
@@ -72,6 +74,7 @@ export function AIExplainPanel({
       setBusy(false)
     }
   }
+  const answer = parts?.[selectedPartId]
   return (
     <div className="space-y-5">
       <div className="panel space-y-4 p-5">
@@ -99,17 +102,24 @@ export function AIExplainPanel({
         <h3 className="text-gold">
           {porcelain.parts.find((p) => p.id === selectedPartId)?.name}讲解
         </h3>
-        {busy && !answer ? (
+        {preparing && !parts ? (
           <p role="status" className="text-sm">
-            正在检索馆藏资料并生成讲解…
+            正在准备这件器物的各部位讲解…
+            {porcelain.dynasty === 'unknown'
+              ? '首次约需十秒，生成后切换部位即时显示。'
+              : '馆藏讲解已预置，通常一秒内完成。'}
           </p>
-        ) : (
+        ) : answer ? (
           <>
             <p className="whitespace-pre-line text-sm leading-7">
-              {answer?.formDescription}
+              {answer.formDescription}
             </p>
-            <Sources sources={answer?.sources} />
+            <Sources sources={answer.sources} />
           </>
+        ) : (
+          <p className="text-sm text-ink-soft">
+            这个部位暂时没有讲解，可切换其他部位看看。
+          </p>
         )}
         {error && (
           <div role="alert" className="text-sm">
@@ -117,9 +127,9 @@ export function AIExplainPanel({
             <button
               onClick={() => setRetry((x) => x + 1)}
               className="btn-ghost mt-3"
-              disabled={busy}
+              disabled={preparing}
             >
-              重试讲解
+              重新准备讲解
             </button>
           </div>
         )}

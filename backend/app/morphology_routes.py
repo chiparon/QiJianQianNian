@@ -133,8 +133,38 @@ async def compare_uploaded_model(
     return {"id": f"upload-vs-{rightId}", "leftId": "uploaded-glb", "rightId": rightId, **result}
 
 
+_COMPARE_EXPLAIN_CACHE = {}
+_COMPARE_PRESET = {'mtime': None, 'data': {}}
+
+
+def preset_comparisons():
+    """读取 data/compare_explanations.json 里预置的对比分析，按文件修改时间热更新。"""
+    path = Path(__file__).resolve().parents[1] / 'data' / 'compare_explanations.json'
+    if not path.exists():
+        return {}
+    mtime = path.stat().st_mtime
+    if _COMPARE_PRESET['mtime'] != mtime:
+        try:
+            _COMPARE_PRESET['data'] = json.loads(path.read_text(encoding='utf-8'))
+            _COMPARE_PRESET['mtime'] = mtime
+        except ValueError:
+            return {}
+    return _COMPARE_PRESET['data']
+
+
 @router.post('/compare/explain')
 def explain_comparison(payload: CompareRequest,request: Request):
+    # 常用对比组合已经预置好分析，命中时直接返回，不调用模型。
+    preset = preset_comparisons().get(f'{payload.leftId}|{payload.rightId}')
+    if preset:
+        return {**preset, 'cached': True, 'source': 'preset'}
+    # 同一组器物的差异分析只生成一次，第二次直接返回，避免重复等待与重复计费。
+    # 导入 GLB 时左侧固定叫 uploaded-glb，不同文件会撞车，这种模式不缓存。
+    cache_key = None if payload.leftId == 'uploaded-glb' else (
+        payload.leftId, payload.rightId, payload.leftModelUrl or '', payload.rightModelUrl or '')
+    cached = _COMPARE_EXPLAIN_CACHE.get(cache_key) if cache_key else None
+    if cached:
+        return {**cached, 'cached': True}
     comparison=api_compare(payload,request)
     from .knowledge import text_of
     from .providers import text_completion,ProviderError
@@ -147,4 +177,7 @@ def explain_comparison(payload: CompareRequest,request: Request):
             '不将馆藏记录当作上传器物的身份，不推测资料没有记载的变化原因。中文300字以内。'},
             {'role':'user','content':f'测量：{json.dumps(comparison["rows"],ensure_ascii=False)}\n左侧：{comparison.get("leftLabel")}；右侧：{comparison.get("rightLabel")}\n资料：{evidence}'}])
     except ProviderError as exc:raise HTTPException(502,str(exc)) from None
-    return {'answer':answer,'sources':sources}
+    result = {'answer':answer,'sources':sources}
+    if cache_key:
+        _COMPARE_EXPLAIN_CACHE[cache_key] = result
+    return {**result, 'cached': False}

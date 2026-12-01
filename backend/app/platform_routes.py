@@ -7,6 +7,7 @@ import re
 import secrets
 import time
 import uuid
+from pathlib import Path
 
 from fastapi import APIRouter, Depends, File, HTTPException, Request, Response, UploadFile
 from PIL import Image, UnidentifiedImageError
@@ -161,7 +162,11 @@ def inspect_image(image_bytes):
         '字段：category（从梅瓶、长颈瓶、瓶、罐、碗、盘、杯、执壶、其他、未知选一项），'
         'type（简短器物描述），features（最多五项可见器型特征的字符串数组），'
         'decorationFeatures（最多五项可见纹饰或颜色特征数组），'
-        'note（对可见内容的简短说明）。非器物图片返回category未知。不要推断精确年代、窑口、材料成分或真伪。')
+        'period（按器形、釉色、纹饰推断的大致年代范围，写法如“唐—五代”“北宋—金”“清中期”，'
+        '只给范围不给具体年份，无法判断填“待定”），'
+        'periodBasis（推断依据，30字内，写器形或釉色哪一点指向这个年代），'
+        'note（对可见内容的简短说明）。非器物图片返回category未知。'
+        '年代只能是基于视觉的推测，不能写成确定结论；不要推断窑口、材料成分或真伪。')
     result = vision_completion(output.getvalue(),'image/jpeg',prompt)
     categories = {'梅瓶','长颈瓶','瓶','罐','碗','盘','杯','执壶','其他','未知'}
     category = result.get('category','未知')
@@ -171,6 +176,8 @@ def inspect_image(image_bytes):
         return [str(x)[:160] for x in values[:5]] if isinstance(values,list) else []
     return {'category':category,'type':str(result.get('type','上传器物'))[:80],
             'features':features('features'),'decorationFeatures':features('decorationFeatures'),
+            'period':str(result.get('period','待定'))[:40],
+            'periodBasis':str(result.get('periodBasis',''))[:120],
             'note':str(result.get('note',''))[:400],'model':provider_status()['visionModel']}
 
 
@@ -200,19 +207,105 @@ def suggestions():
 def ask_parts(artifact_id: str): return get_artifact(artifact_id)['parts']
 
 
+_EXPLAIN_CACHE = {'mtime': None, 'data': {}}
+
+
+def cached_explanations():
+    """读取 prebuild_explanations.py 生成的讲解缓存，按文件修改时间热更新。"""
+    path = Path(__file__).resolve().parents[1] / 'data' / 'explanations.json'
+    if not path.exists():
+        return {}
+    mtime = path.stat().st_mtime
+    if _EXPLAIN_CACHE['mtime'] != mtime:
+        _EXPLAIN_CACHE['data'] = json.loads(path.read_text(encoding='utf-8'))
+        _EXPLAIN_CACHE['mtime'] = mtime
+    return _EXPLAIN_CACHE['data']
+
+
 @router.post('/ask')
 @router.post('/ask/part')
 def ask(payload: AskRequest):
     part_name = {'mouth':'器口','neck':'器颈','body':'器身','foot':'器足','decoration':'纹饰区域'}.get(payload.partId,'器身')
+    # 只点部位、没打字时优先读预生成结果，避免每次都等模型。
+    if payload.partId and not payload.question.strip() and payload.porcelainId:
+        hit = cached_explanations().get(payload.porcelainId, {}).get(payload.partId)
+        if isinstance(hit, dict) and hit.get('formDescription'):
+            return {**hit, 'partId': payload.partId, 'partName': part_name, 'cached': True}
     question = payload.question.strip() or f'结合馆藏资料说明{part_name}的形态、历史和相关知识。'
     if not payload.question.strip() and not payload.partId: raise HTTPException(422,'请输入问题')
+    # 馆藏提问也带上预生成时存下的视觉识别结果，避免只按文字资料回答。
+    context = payload.context
+    if payload.porcelainId and not context:
+        vision = cached_explanations().get(payload.porcelainId, {}).get('vision')
+        if vision:
+            context = json.dumps(vision, ensure_ascii=False)
     try:
-        answer = answer_question(question,payload.porcelainId,payload.category,payload.context)
+        answer = answer_question(question,payload.porcelainId,payload.category,context)
     except ProviderError as exc: raise HTTPException(502,str(exc)) from None
     if payload.partId:
         return {**answer,'partId':payload.partId,'partName':part_name,'formDescription':answer['answer'],
                 'history':'','knowledge':''}
     return answer
+
+
+_PART_ORDER = ['mouth', 'neck', 'body', 'foot', 'decoration']
+_PART_NAMES = {'mouth': '器口', 'neck': '器颈', 'body': '器身', 'foot': '器足', 'decoration': '纹饰区域'}
+_UPLOAD_EXPLAIN = {}
+
+
+class ExplainAllRequest(BaseModel):
+    porcelainId: str | None = None
+    name: str = Field(default='', max_length=120)
+    category: str | None = None
+    context: str = Field(default='', max_length=3000)
+
+
+def preset_parts(porcelain_id):
+    """馆藏器物的五个部位讲解，全部来自预置文件，不调用模型。"""
+    per = cached_explanations().get(porcelain_id) or {}
+    parts = {p: per[p] for p in _PART_ORDER
+             if isinstance(per.get(p), dict) and per[p].get('formDescription')}
+    return parts if len(parts) == len(_PART_ORDER) else None
+
+
+def explain_parts_for_upload(porcelain_id, name, category, context):
+    """上传器物：一次模型调用产出全部部位讲解，结果留在进程内，切换部位不再重复请求。"""
+    if not context.strip():
+        raise ProviderError('缺少图像观察内容，无法为这件器物生成讲解')
+    prompt = ('你在为一件陶瓷器物写分部位讲解。只看用户给出的图像观察，不要编造没看到的细节。'
+              '返回一个 JSON 对象，键固定为 mouth、neck、body、foot、decoration，值是对应部位的中文讲解段落。'
+              '每段 90 到 140 字，开头用“从图像看”，依次说形态、釉色或纹饰、能看出的工艺痕迹；'
+              '照片没拍到的部位（如器内、底足背面）直接写“照片未展示”，不要补猜。'
+              '不推断年代、窑口、真伪和价格。只返回 JSON，不要代码块和解释。')
+    content = f'器物：{name or "上传器物"}（{category or "未知"}）\n【图像观察】{context}'
+    data = parse_object(text_completion([{'role': 'system', 'content': prompt},
+                                          {'role': 'user', 'content': content}], max_tokens=1800))
+    parts = {}
+    for part in _PART_ORDER:
+        text = str(data.get(part, '')).strip()
+        if text:
+            parts[part] = {'formDescription': text, 'sources': [],
+                           'generatedAt': time.strftime('%Y-%m-%d')}
+    if len(parts) < 3:
+        raise ProviderError('讲解生成不完整，请重试')
+    if porcelain_id:
+        _UPLOAD_EXPLAIN[porcelain_id] = parts
+    return parts
+
+
+@router.post('/explain/all')
+def explain_all(payload: ExplainAllRequest):
+    """一次拿到一件器物的全部部位讲解：馆藏读预置，上传器物只调一次模型。"""
+    parts = preset_parts(payload.porcelainId) if payload.porcelainId else None
+    if parts:
+        return {'parts': parts, 'cached': True, 'source': 'preset'}
+    if payload.porcelainId and payload.porcelainId in _UPLOAD_EXPLAIN:
+        return {'parts': _UPLOAD_EXPLAIN[payload.porcelainId], 'cached': True, 'source': 'model'}
+    try:
+        parts = explain_parts_for_upload(payload.porcelainId, payload.name, payload.category, payload.context)
+    except ProviderError as exc:
+        raise HTTPException(422 if '缺少图像观察' in str(exc) else 502, str(exc)) from None
+    return {'parts': parts, 'cached': False, 'source': 'model'}
 
 
 @router.get('/providers/status')

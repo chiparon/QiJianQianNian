@@ -30,6 +30,32 @@ export function fetchPartExplanation(
     signal,
   })
 }
+export interface ExplainAllResult {
+  parts: Record<string, AIAnswer>
+  cached: boolean
+  source: 'preset' | 'model'
+}
+/** 一次取回这件器物的全部部位讲解：馆藏命中预置文件，上传器物只调用一次模型。 */
+export function fetchAllPartExplanations(
+  p: Porcelain,
+  signal?: AbortSignal,
+): Promise<ExplainAllResult> {
+  const features = [...(p.formFeatures ?? []), ...(p.decorationFeatures ?? [])]
+  const context =
+    p.dynasty === 'unknown'
+      ? [...features, p.summary, p.description].filter(Boolean).join('；')
+      : ''
+  return request('/explain/all', {
+    method: 'POST',
+    body: JSON.stringify({
+      porcelainId: p.id,
+      name: p.name,
+      category: p.category,
+      context,
+    }),
+    signal,
+  })
+}
 export function fetchSuggestions(): Promise<AIQuerySuggestion[]> {
   return request('/ask/suggestions')
 }

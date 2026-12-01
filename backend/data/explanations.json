@@ -1,0 +1,1613 @@
+{
+ "cma-94820": {
+  "vision": {
+   "category": "罐",
+   "type": "黑釉鼓腹罐",
+   "features": [
+    "小口圆唇，口沿微敞",
+    "颈部极短，几乎与肩相接",
+    "肩部圆鼓，最大径在肩下",
+    "腹部饱满向下收束",
+    "饼状假圈足，足部露胎"
+   ],
+   "decorationFeatures": [
+    "黑褐色底釉，釉面光泽强",
+    "肩部大片灰蓝色窑变斑，边缘呈流淌状",
+    "釉面可见垂釉与深浅不匀的窑变痕迹",
+    "足部露胎呈米黄色"
+   ],
+   "note": "图中为一件小口鼓腹的黑釉罐，肩部有大面积蓝灰色窑变，足部露胎。"
+  },
+  "mouth": {
+   "formDescription": "【图像观察】从图像看，器口小而圆，口沿微向外敞，唇缘较薄，口部内壁可见深褐色釉，口沿一周颜色偏褐。口径相对腹径明显偏小，属于典型的小口罐。\n\n【馆藏资料】这件罐记为唐代、约公元 700 年前后，河南黄道窑产品，施釉炻器[1]。馆藏记录没有单独描述口沿的形制与尺寸，口部细节属于图像观察。",
+   "sources": [
+    {
+     "title": "Jar:  Black Ware",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1915.381",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "neck": {
+   "formDescription": "【图像观察】从图像看，颈部极短，几乎可以看作肩部的直接延续，颈壁略向内收后即接圆鼓的肩。颈与肩的交界处釉色偏深，形成一圈自然的深浅过渡。\n\n【馆藏资料】馆藏资料只记唐代、河南黄道窑、施釉炻器[1]，未记载颈部高度与造型分类。短颈这一点属于图像可见特征，不作为定论。",
+   "sources": [
+    {
+     "title": "Jar:  Black Ware",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1915.381",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "body": {
+   "formDescription": "【图像观察】从图像看，器身肩部圆鼓，最大腹径在肩部稍下，腹部饱满，向下逐渐收束到底部，整体接近卵形。器表黑褐色底釉上，肩部有一大片灰蓝色窑变斑，边缘呈向下流淌的痕迹，釉面反光强，能看到垂釉和深浅变化。\n\n【馆藏资料】馆藏记为大件黑釉罐，唐代，河南黄道窑，施釉炻器，最大径约 26 厘米、通高约 29.3 厘米[1]。窑变斑的具体成因，馆藏资料未记载。",
+   "sources": [
+    {
+     "title": "Jar:  Black Ware",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1915.381",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "foot": {
+   "formDescription": "【图像观察】从图像看，器足为较矮的饼状假圈足，足端平齐，足部及近足一圈无釉露胎，胎色米黄，表面可见细小裂纹与磕碰痕迹。足径明显小于腹径。\n\n【馆藏资料】馆藏资料未记载足部形制、施釉方式或修足工艺[1]，足部描述来自图像。是否为支烧还是垫烧，仅凭照片不能判断。",
+   "sources": [
+    {
+     "title": "Jar:  Black Ware",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1915.381",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "decoration": {
+   "formDescription": "【图像观察】从图像看，这件罐的装饰基本依靠釉本身：通体黑褐色底釉，肩部一大片灰蓝色窑变斑，斑块内部深浅交错，边缘呈流淌状向下延伸，局部还能看到釉层堆叠造成的凸起。没有发现刻花、划花或彩绘纹样。\n\n【馆藏资料】馆藏记录把它归为施釉炻器，唐代，河南黄道窑[1]。这类蓝灰色斑通常与窑内气氛和釉中金属氧化物在高温下的变化有关；具体配方与烧成条件，馆藏资料未记载。",
+   "sources": [
+    {
+     "title": "Jar:  Black Ware",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1915.381",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  }
+ },
+ "cma-111799": {
+  "vision": {
+   "category": "罐",
+   "type": "浅青灰釉四系罐",
+   "features": [
+    "直口微敞，方唇",
+    "短筒状颈",
+    "肩部附环形系耳",
+    "肩圆鼓、腹部饱满下收",
+    "饼足，足部露胎"
+   ],
+   "decorationFeatures": [
+    "通体浅青灰白釉",
+    "釉面满布细密开片",
+    "器表散见深色小斑点",
+    "腹部有斜向细线痕",
+    "口沿与足部露胎呈灰褐色"
+   ],
+   "note": "图中为一件带环形系耳的浅青灰釉罐，通体开片，足部露胎。"
+  },
+  "mouth": {
+   "formDescription": "【图像观察】从图像看，器口为直口，略微向外敞，唇缘呈方唇，口部一周无釉露胎，颜色灰褐，与器身浅青灰釉形成明显对比。口内可见较深的阴影，看不出内壁施釉情况。\n\n【馆藏资料】这件罐记为唐代、约公元 7 世纪中叶，中国，施釉炻器，口径约 12.1 厘米、通高约 27.6 厘米[1]。口沿的具体做法（是否为刮釉叠烧）馆藏资料未记载。",
+   "sources": [
+    {
+     "title": "Jar",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1930.323",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "neck": {
+   "formDescription": "【图像观察】从图像看，颈部短而呈筒状，上下口径接近，颈壁直，肩部紧接颈根向外圆鼓。颈部釉面开片比腹部更密，颜色略偏灰。\n\n【馆藏资料】馆藏资料未记载颈部高度与造型分类[1]，短直颈的判断来自图像。",
+   "sources": [
+    {
+     "title": "Jar",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1930.323",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "body": {
+   "formDescription": "【图像观察】从图像看，肩部圆鼓，肩上对称附有环形系耳，腹部饱满，最大腹径在中部偏上，向下逐渐收束。通体施浅青灰白釉，釉面满布细碎开片，像一层细网；腹部可见几道浅淡的斜向细线，器表散见深色小斑点。\n\n【馆藏资料】馆藏记为唐代施釉炻器，通高约 27.6 厘米[1]。这类四系罐通常用于盛酒或储水，但此罐的具体用途馆藏资料未记载。",
+   "sources": [
+    {
+     "title": "Jar",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1930.323",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "foot": {
+   "formDescription": "【图像观察】从图像看，器足为较矮的饼足，足端平切，足部及近足一圈无釉露胎，胎色土黄偏灰，表面粗糙，有使用和磕碰留下的痕迹。足径小于腹径，底部平稳。\n\n【馆藏资料】馆藏资料未记载足部形制与修足方式[1]，足部描述来自图像。",
+   "sources": [
+    {
+     "title": "Jar",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1930.323",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "decoration": {
+   "formDescription": "【图像观察】从图像看，这件罐几乎没有彩绘或刻划装饰，主要看点在釉：浅青灰白釉通体开片，裂纹细密均匀，形成网状效果；肩部系耳本身也是一种造型装饰。腹部另见几道浅淡斜线，是刻划还是釉面磨损，仅凭图像不能确定。\n\n【馆藏资料】馆藏只记为施釉炻器、唐代[1]，未记载开片成因或装饰工艺。开片通常与胎釉收缩差和冷却过程有关，属于一般机理，不是这件器物的专门记载。",
+   "sources": [
+    {
+     "title": "Jar",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1930.323",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  }
+ },
+ "cma-119577": {
+  "vision": {
+   "category": "罐",
+   "type": "绿釉贴塑带流罐",
+   "features": [
+    "盘形敞口，圆唇",
+    "短颈收束",
+    "肩部贴塑叶形与鳞纹装饰",
+    "一侧附短流",
+    "圆鼓腹向下收",
+    "平底，底部露胎"
+   ],
+   "decorationFeatures": [
+    "深绿釉，釉面光泽强",
+    "肩部贴饰黄褐与绿点相间的叶形、兽面状装饰",
+    "贴饰下方有流淌状釉痕",
+    "下腹与底部釉层剥落，露出白色胎体"
+   ],
+   "note": "图中为一件深绿釉罐，肩部有贴塑装饰，一侧带短流，下腹剥釉露胎。"
+  },
+  "mouth": {
+   "formDescription": "【图像观察】从图像看，器口呈盘状，口沿宽平并略微外卷，圆唇，口内壁施绿釉，釉色比外壁更深。口部整体偏小，与饱满的肩腹形成对比。\n\n【馆藏资料】这件器物馆藏记为唐代、约公元 7 世纪晚期至 8 世纪，中国，陶器，通高约 13.1 厘米[1]。馆藏没有单列口沿形制，盘口这一点来自图像观察。",
+   "sources": [
+    {
+     "title": "Jar",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1940.44",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "neck": {
+   "formDescription": "【图像观察】从图像看，颈部很短，从口沿下方向内收，然后迅速接上圆鼓的肩部，颈壁几乎被肩部吞没。颈部一圈釉色偏深，能看到釉层在此处堆积。\n\n【馆藏资料】馆藏资料未记载颈部尺寸与造型分类[1]，短颈判断来自图像。",
+   "sources": [
+    {
+     "title": "Jar",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1940.44",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "body": {
+   "formDescription": "【图像观察】从图像看，肩部宽而圆，肩上贴饰三组对称的叶形装饰，装饰中心有颗粒状绿点，外围是黄褐色轮廓，下方拖着流淌的釉痕。一侧肩部伸出一段短流，说明它可能兼有注子的功能。腹部圆鼓，向下明显收束。\n\n【馆藏资料】馆藏把它归为罐、陶器，唐代[1]。带流这一点在馆藏分类里没有体现，属于图像可见特征，不作为器名定论。",
+   "sources": [
+    {
+     "title": "Jar",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1940.44",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "foot": {
+   "formDescription": "【图像观察】从图像看，底部为平底，略向内收，足部无釉露胎，胎色白中偏粉。下腹近足处釉层大面积剥落，露出粗糙的胎面，能看到胎体上的裂纹与磨损。\n\n【馆藏资料】馆藏资料未记载底部形制与施釉方式[1]，足部描述来自图像。",
+   "sources": [
+    {
+     "title": "Jar",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1940.44",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "decoration": {
+   "formDescription": "【图像观察】从图像看，主要装饰是肩部的贴塑：三组叶形或兽面状堆贴，中心布满颗粒状凸点，施绿釉，外缘用黄褐色釉勾边，贴饰下方留有流淌状釉痕，像是釉在烧成时向下流动形成。通体深绿釉，釉面反光强，局部有细碎的釉面瑕疵。\n\n【馆藏资料】馆藏只记陶器、唐代[1]，未记载贴塑工艺的具体做法。这类贴塑加多色釉的装饰常见于唐代低温铅釉器物，属于一般背景，不是这件器物的专门记载。",
+   "sources": [
+    {
+     "title": "Jar",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1940.44",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  }
+ },
+ "cma-125996": {
+  "vision": {
+   "category": "罐",
+   "type": "绿釉点彩罐",
+   "features": [
+    "敞口，圆唇外卷",
+    "极短颈",
+    "肩圆鼓、腹部饱满",
+    "下腹斜收",
+    "饼状平底"
+   ],
+   "decorationFeatures": [
+    "深绿釉为地",
+    "器身点绘白、黄褐色花朵状斑块",
+    "斑块边缘有流淌状绿釉",
+    "下半部无釉露胎，胎色白"
+   ],
+   "note": "图中为一件深绿釉罐，器身点绘花朵状彩斑，下半部大面积露胎。"
+  },
+  "mouth": {
+   "formDescription": "【图像观察】从图像看，器口敞开，口沿外卷形成一圈圆唇，口内壁施绿釉，釉面有光泽。口沿边缘局部能看到釉层较薄、颜色偏浅。\n\n【馆藏资料】这件罐馆藏记为唐代、约公元 7 世纪晚期至 8 世纪，施釉粉黄色陶器，通高约 19.4 厘米[1]。口沿具体做法馆藏资料未记载。",
+   "sources": [
+    {
+     "title": "Jar",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1948.221",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "neck": {
+   "formDescription": "【图像观察】从图像看，颈部极短，口沿下方几乎直接过渡到肩部，颈壁略向内凹，形成一道浅浅的分界。颈部的深绿釉比肩部略薄，能看到几处釉色偏浅的位置，还有一道细小的釉痕。\n\n【馆藏资料】馆藏资料未记载颈部形制，短颈判断来自图像观察；这件罐通高约 19.4 厘米，在唐代同类器中体量不大，颈部因此显得更短[1]。",
+   "sources": [
+    {
+     "title": "Jar",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1948.221",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "body": {
+   "formDescription": "【图像观察】从图像看，肩部圆鼓，腹部饱满，最大腹径在中部偏上，下腹斜收。器身深绿釉上散布白、黄褐色的花朵状斑块，每块由一个中心点和几片花瓣组成，边缘被绿釉冲刷，呈流淌状。\n\n【馆藏资料】馆藏记为施釉粉黄色陶器、唐代[1]。这种点彩或泼釉装饰的具体工艺，馆藏资料未记载。",
+   "sources": [
+    {
+     "title": "Jar",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1948.221",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "foot": {
+   "formDescription": "【图像观察】从图像看，底部为饼状平底，器身下半部约三分之一无釉，露出白色胎体，胎面粗糙，能看到修坯留下的刮痕和剥釉痕迹。足端平齐，放置平稳。\n\n【馆藏资料】馆藏资料未记载底部做法[1]，露胎范围与胎色来自图像。",
+   "sources": [
+    {
+     "title": "Jar",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1948.221",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "decoration": {
+   "formDescription": "【图像观察】从图像看，装饰以釉色对比为主：深绿底釉上点绘白、黄褐色花朵状斑，斑块大小不一，边缘被绿釉向下冲刷，形成自然的流淌效果。上半身布满这类斑块，下半身留白露胎，形成上下分段。没有刻划或贴塑。\n\n【馆藏资料】馆藏记为施釉粉黄色陶器、唐代[1]，未记载点彩所用的呈色元素或烧成温度。这类绿釉点彩通常属低温铅釉体系，是一般背景，不是此件的专门记载。",
+   "sources": [
+    {
+     "title": "Jar",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1948.221",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  }
+ },
+ "cma-284746": {
+  "vision": {
+   "category": "梅瓶",
+   "type": "青白釉刻花卉纹梅瓶",
+   "features": [
+    "小口，凸唇",
+    "短颈，颈上有凸弦纹",
+    "丰肩",
+    "深长腹向下收",
+    "小圈足"
+   ],
+   "decorationFeatures": [
+    "淡青白釉",
+    "通体刻缠枝花卉纹",
+    "刻线流畅，花瓣与叶片层次清楚",
+    "积釉处呈淡青色"
+   ],
+   "note": "图中为一件青白釉梅瓶，通体刻花，肩丰腹长，小口小足。"
+  },
+  "mouth": {
+   "formDescription": "【图像观察】从图像看，器口很小，口沿做成一圈凸起的唇，略向外翻，口内可见施釉痕迹。小口与丰肩形成梅瓶典型的收放对比。\n\n【馆藏资料】这件梅瓶馆藏记为宋代（960–1279），青白瓷、淡青白釉，通高约 37.7 厘米、最大径约 23.5 厘米[1]。口部尺寸馆藏未单列，小口凸唇来自图像。",
+   "sources": [
+    {
+     "title": "Meiping Vase with Carved Floral Sprays",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/2017.20",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "neck": {
+   "formDescription": "【图像观察】从图像看，颈部短而直，颈上有一至两道凸起的弦纹，把颈部分成窄窄的几段，随后平滑地展开成丰肩。\n\n【馆藏资料】馆藏资料未记载颈部弦纹的做法[1]，弦纹属于图像可见特征。",
+   "sources": [
+    {
+     "title": "Meiping Vase with Carved Floral Sprays",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/2017.20",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "body": {
+   "formDescription": "【图像观察】从图像看，肩部丰满圆润，肩线平缓地过渡到深长的腹部，腹部最大径偏上，向下逐渐收束，整体呈修长的梅瓶造型。器身通刻缠枝花卉，刻线随器形起伏，腹部因曲面反光形成一条竖直的高光带。\n\n【馆藏资料】馆藏记为宋代青白瓷、淡青白釉，通高约 37.7 厘米[1]。梅瓶在宋代多作盛酒器，但这件的具体用途馆藏资料未记载。",
+   "sources": [
+    {
+     "title": "Meiping Vase with Carved Floral Sprays",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/2017.20",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "foot": {
+   "formDescription": "【图像观察】从图像看，底部为小圈足，足径明显小于腹径，足端平切，足部无釉露胎，胎色白净。足墙较矮，外壁釉线在近足处收住。\n\n【馆藏资料】馆藏资料未记载圈足尺寸与修足方式[1]，足部描述来自图像。",
+   "sources": [
+    {
+     "title": "Meiping Vase with Carved Floral Sprays",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/2017.20",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "decoration": {
+   "formDescription": "【图像观察】从图像看，通体刻缠枝花卉：主枝蜿蜒，花朵饱满，花瓣分层，叶片翻卷，刻线深浅不一，釉在凹处积聚呈淡青色，凸起处釉薄泛白，形成浮雕般的明暗。纹样从肩部一直铺到底部，没有留白带。\n\n【馆藏资料】馆藏记为青白瓷、淡青白釉[1]，未记载具体纹样名称与刻花工具。青白瓷刻花是宋代南方窑口的常见工艺，属一般背景。",
+   "sources": [
+    {
+     "title": "Meiping Vase with Carved Floral Sprays",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/2017.20",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  }
+ },
+ "cma-119681": {
+  "vision": {
+   "category": "梅瓶",
+   "type": "磁州窑白地褐花梅瓶",
+   "features": [
+    "小口，唇口外卷",
+    "短直颈",
+    "丰肩向下斜收",
+    "长腹，近底略外撇",
+    "底足露胎"
+   ],
+   "decorationFeatures": [
+    "白地褐彩",
+    "肩部菊瓣状放射纹",
+    "腹部缠枝牡丹与卷草纹",
+    "近底部一圈竖向条纹",
+    "褐彩有深浅浓淡变化"
+   ],
+   "note": "图中为一件白地褐花梅瓶，纹饰满身，近底有一圈竖条纹。"
+  },
+  "mouth": {
+   "formDescription": "【图像观察】从图像看，器口很小，口沿做成外卷的唇口，口部一周无釉，呈灰褐色，能看到胎体本色。口内较深，看不清内壁施釉情况。\n\n【馆藏资料】这件梅瓶馆藏记为北宋（960–1127），浅黄褐色炻器、刻花化妆土釉下装饰、磁州窑，最大径约 20.7 厘米、通高约 34.3 厘米[1]。口部做法馆藏未单列。",
+   "sources": [
+    {
+     "title": "Meiping Vase:  Cizhou Ware",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1940.52",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "neck": {
+   "formDescription": "【图像观察】从图像看，颈部短而直，颈壁自上而下略微外张，与肩部衔接处有一圈浅浅的台阶。颈部以白釉为主，能看到细小的开片。\n\n【馆藏资料】馆藏资料未记载颈部形制[1]，短直颈来自图像。",
+   "sources": [
+    {
+     "title": "Meiping Vase:  Cizhou Ware",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1940.52",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "body": {
+   "formDescription": "【图像观察】从图像看，肩部丰满，肩线向下斜收进入长腹，腹部在中段最宽，随后收向底部，近底处又略微外撇。器身满布褐彩纹样，腹部中央是一组大朵的缠枝牡丹，花瓣层层叠叠，周围环绕卷草与叶片。\n\n【馆藏资料】馆藏记为磁州窑、浅黄褐色炻器、刻花化妆土釉下装饰，北宋[1]。梅瓶的具体用途馆藏资料未记载。",
+   "sources": [
+    {
+     "title": "Meiping Vase:  Cizhou Ware",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1940.52",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "foot": {
+   "formDescription": "【图像观察】从图像看，器足为矮圈足，足端平切，足部及近足一圈无釉露胎，胎色灰黄。近底部有一圈竖向条纹装饰，随器壁略微外撇。\n\n【馆藏资料】馆藏资料未记载足部形制与施釉方式[1]，足部描述来自图像。",
+   "sources": [
+    {
+     "title": "Meiping Vase:  Cizhou Ware",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1940.52",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "decoration": {
+   "formDescription": "【图像观察】从图像看，纹饰分三层：肩部是放射状菊瓣纹，像一把撑开的伞；腹部是缠枝牡丹与卷草，褐彩浓处近黑，淡处泛黄褐；近底部是一圈竖向条纹。褐彩画在白色化妆土上，线条边缘有晕散，能看出笔触的粗细变化。\n\n【馆藏资料】馆藏记为磁州窑刻花化妆土釉下装饰[1]。这种白地黑褐彩是磁州窑的典型面貌，属于一般背景，具体画工与纹样名称馆藏资料未记载。",
+   "sources": [
+    {
+     "title": "Meiping Vase:  Cizhou Ware",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1940.52",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  }
+ },
+ "cma-134979": {
+  "vision": {
+   "category": "梅瓶",
+   "type": "龙泉窑青釉弦纹梅瓶",
+   "features": [
+    "小口，唇口外卷，口沿露胎",
+    "短颈带凸弦纹",
+    "丰肩",
+    "长腹通体横向凸弦纹",
+    "小圈足"
+   ],
+   "decorationFeatures": [
+    "青釉，釉层厚润",
+    "通体瓦楞状横向弦纹",
+    "积釉处呈深青，凸棱处釉薄泛白",
+    "近足处釉线收住"
+   ],
+   "note": "图中为一件青釉梅瓶，通体横向弦纹，肩丰腹长，小口小足。"
+  },
+  "mouth": {
+   "formDescription": "【图像观察】从图像看，器口很小，口沿做成一圈外卷的唇，唇缘一周露胎，呈灰白色，与器身青釉形成细窄的对比带。口内可见釉面反光。\n\n【馆藏资料】这件梅瓶馆藏记为南宋（1127–1279），青釉炻器、龙泉窑，中国浙江省龙泉地区，通高约 23.5 厘米[1]。口部尺寸馆藏未单列，小口卷唇来自图像。",
+   "sources": [
+    {
+     "title": "Vase (Meiping)",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1957.52",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "neck": {
+   "formDescription": "【图像观察】从图像看，颈部短，颈上有一道凸起的弦纹，把颈部与肩部分开，弦纹凸起处釉薄，颜色比周围浅。\n\n【馆藏资料】馆藏资料未记载颈部弦纹的做法[1]，弦纹属于图像可见特征。",
+   "sources": [
+    {
+     "title": "Vase (Meiping)",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1957.52",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "body": {
+   "formDescription": "【图像观察】从图像看，肩部丰满，肩线圆润地下落进入长腹，腹部最大径偏上，向下收束。通体饰一道道横向凸弦纹，像瓦楞一样层层排列，从肩一直排到近足，弦纹间距均匀。釉层厚，凹处积釉显深青，凸棱处釉薄泛白，形成柔和的横向明暗。\n\n【馆藏资料】馆藏记为龙泉窑青釉炻器，南宋，通高约 23.5 厘米[1]。梅瓶用途馆藏资料未记载。",
+   "sources": [
+    {
+     "title": "Vase (Meiping)",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1957.52",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "foot": {
+   "formDescription": "【图像观察】从图像看，底部为小圈足，足径明显小于腹径，足端平切，足部无釉露胎，胎色灰白。足墙矮，釉线在近足处整齐收住。\n\n【馆藏资料】馆藏资料未记载足部尺寸与修足方式[1]，足部描述来自图像。",
+   "sources": [
+    {
+     "title": "Vase (Meiping)",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1957.52",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "decoration": {
+   "formDescription": "【图像观察】从图像看，这件梅瓶几乎不靠画工，装饰全部由横向凸弦纹构成：弦纹宽窄一致、间距均匀，随着器身起伏略有疏密变化，整体像一层层堆叠的瓦楞。釉色在凸棱与凹槽之间自然深浅交替，没有刻花或彩绘。\n\n【馆藏资料】馆藏只记青釉、龙泉窑、南宋[1]，未记载弦纹的成型手法。这类弦纹通常是在坯体上旋削或模印而成，属一般工艺背景。",
+   "sources": [
+    {
+     "title": "Vase (Meiping)",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1957.52",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  }
+ },
+ "cma-153286": {
+  "vision": {
+   "category": "梅瓶",
+   "type": "磁州窑白地褐花梅瓶",
+   "features": [
+    "小口，覆斗状口部",
+    "短颈",
+    "丰肩",
+    "长腹向下收",
+    "近底略外撇",
+    "底足露胎"
+   ],
+   "decorationFeatures": [
+    "黄白色化妆土地",
+    "褐彩绘折枝花草",
+    "横向弦纹把器身分成数段",
+    "下腹纹样简化，近底留白"
+   ],
+   "note": "图中为一件白地褐花梅瓶，口部呈覆斗状，器身以弦纹分段。"
+  },
+  "mouth": {
+   "formDescription": "【图像观察】从图像看，器口做成一圈覆斗状的小台，上小下大，台面平齐，边缘无釉，颜色比器身略浅。口部整体很小，与丰肩形成明显对比。\n\n【馆藏资料】这件梅瓶馆藏记为北宋至金（960–1234），黄褐胎石器、施化妆土、釉下彩绘、磁州窑，通高约 35.9 厘米[1]。覆斗状口部在馆藏记录里没有单独描述。",
+   "sources": [
+    {
+     "title": "Meiping (Plum Blossom) Vase",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1986.245",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "neck": {
+   "formDescription": "【图像观察】从图像看，颈部极短，覆斗状口部下方直接接肩，颈壁几乎看不见，只留下一道浅浅的转折。颈部为黄白色化妆土地，没有褐彩纹样，与肩部开始出现花纹的位置形成分界。\n\n【馆藏资料】馆藏资料未记载颈部形制，短颈来自图像观察；这件梅瓶通高约 35.9 厘米，器形修长，颈部相对整体显得很短[1]。",
+   "sources": [
+    {
+     "title": "Meiping (Plum Blossom) Vase",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1986.245",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "body": {
+   "formDescription": "【图像观察】从图像看，肩部丰满，肩线平缓地下落进入长腹，腹部修长，向下收束，近底处略微外撇。器身以几道横向弦纹分成数段：肩部留白，上腹绘折枝花叶，中腹以弦纹隔开，下腹再绘一组简化的花草。\n\n【馆藏资料】馆藏记为磁州窑、黄褐胎石器、施化妆土、釉下彩绘，北宋至金[1]。梅瓶用途馆藏资料未记载。",
+   "sources": [
+    {
+     "title": "Meiping (Plum Blossom) Vase",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1986.245",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "foot": {
+   "formDescription": "【图像观察】从图像看，底部为矮圈足，足端平切，足部及近足一圈无釉露胎，胎色黄白，表面有磨损和磕碰。足径较小，器身近底略外撇后收进足部。\n\n【馆藏资料】馆藏资料未记载足部做法[1]，足部描述来自图像。",
+   "sources": [
+    {
+     "title": "Meiping (Plum Blossom) Vase",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1986.245",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "decoration": {
+   "formDescription": "【图像观察】从图像看，纹饰用褐彩画在黄白色化妆土上：上腹是一组折枝花叶，枝干斜出，叶片用一笔褐彩扫成，花瓣留白；中腹和下腹各有弦纹分隔，下腹的花草更简略，笔触更快。整体褐彩浓淡不一，能看到毛笔起落。\n\n【馆藏资料】馆藏记为釉下彩绘、磁州窑[1]。白地黑褐彩是磁州窑典型面貌，属一般背景，具体纹样名称馆藏未记载。",
+   "sources": [
+    {
+     "title": "Meiping (Plum Blossom) Vase",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1986.245",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  }
+ },
+ "cma-311692": {
+  "vision": {
+   "category": "梅瓶",
+   "type": "青白釉刻龙纹梅瓶",
+   "features": [
+    "小口，唇口微卷",
+    "短颈带凸弦纹",
+    "丰肩",
+    "长腹向下收",
+    "圈足"
+   ],
+   "decorationFeatures": [
+    "青白釉",
+    "肩部刻缠枝花卉带",
+    "腹部刻云龙纹",
+    "下腹弦纹分隔",
+    "近底刻莲瓣纹"
+   ],
+   "note": "图中为一件青白釉梅瓶，腹部刻一条穿行云中的龙，近底有莲瓣。"
+  },
+  "mouth": {
+   "formDescription": "【图像观察】从图像看，器口很小，口沿有一圈微微外卷的唇，唇缘釉层较薄、颜色偏白，口内可见釉面。\n\n【馆藏资料】这件梅瓶馆藏记为元代（1279–1368），青白釉刻花瓷，中国南方，通高约 27.6 厘米、最大径约 16.5 厘米[1]。口部尺寸馆藏未单列。",
+   "sources": [
+    {
+     "title": "Meiping Vase with carved Dragon Motif",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/2020.189",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "neck": {
+   "formDescription": "【图像观察】从图像看，颈部短，颈上有一道凸起的弦纹，把颈部与肩部分开。弦纹凸起处釉薄，颜色比周围泛白，颈部的青白釉比腹部略深，表面能看到细小的釉面起伏。\n\n【馆藏资料】馆藏资料未记载颈部做法，短颈与弦纹来自图像观察；这件梅瓶通高约 27.6 厘米，肩部刻缠枝花卉，颈部保持光素[1]。",
+   "sources": [
+    {
+     "title": "Meiping Vase with carved Dragon Motif",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/2020.189",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "body": {
+   "formDescription": "【图像观察】从图像看，肩部丰满，肩部刻一圈缠枝花卉，花头与卷叶首尾相接；腹部为主题纹样——一条龙穿行于云气之间，龙身弯曲，鳞片用细密的刻点表现，四肢张开；下腹以弦纹分隔，近底刻一圈莲瓣。整体刻线浅而流畅，积釉处呈淡青色。\n\n【馆藏资料】馆藏记为青白釉刻花瓷、元代、中国南方[1]。龙纹的具体寓意与使用者身份，馆藏资料未记载。",
+   "sources": [
+    {
+     "title": "Meiping Vase with carved Dragon Motif",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/2020.189",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "foot": {
+   "formDescription": "【图像观察】从图像看，底部为圈足，足端平切，足部无釉露胎，胎色白。足墙略高，足径小于腹径，近底莲瓣纹一直延伸到足上方。\n\n【馆藏资料】馆藏资料未记载足部尺寸与修足方式[1]，足部描述来自图像。",
+   "sources": [
+    {
+     "title": "Meiping Vase with carved Dragon Motif",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/2020.189",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "decoration": {
+   "formDescription": "【图像观察】从图像看，装饰三层：肩部缠枝花卉带，腹部云龙纹，近底莲瓣纹，层与层之间用弦纹隔开。龙纹是重点，龙首回望，身躯呈 S 形，周围云气翻卷，鳞、爪、鬃毛都用不同深浅的刻线区分。\n\n【馆藏资料】馆藏记为青白釉刻花瓷、元代[1]，未记载纹样定名与刻花工具。云龙纹在元代青白瓷上较常见，属一般背景。",
+   "sources": [
+    {
+     "title": "Meiping Vase with carved Dragon Motif",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/2020.189",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  }
+ },
+ "cma-149955": {
+  "vision": {
+   "category": "梅瓶",
+   "type": "吉州窑白地黑花水波纹梅瓶",
+   "features": [
+    "小口，唇口外卷",
+    "短颈",
+    "丰肩",
+    "长腹向下收",
+    "圈足"
+   ],
+   "decorationFeatures": [
+    "白地黑褐彩",
+    "通体细密水波纹",
+    "口沿与颈部施深色釉",
+    "波浪层层叠压，线条细如发丝"
+   ],
+   "note": "图中为一件白地黑花梅瓶，通体水波纹，口颈为深色釉。"
+  },
+  "mouth": {
+   "formDescription": "【图像观察】从图像看，器口很小，口沿外卷成唇，口部与颈部施深褐近黑的釉，与器身白地形成强烈对比。口内颜色深，看不清内壁。\n\n【馆藏资料】这件梅瓶馆藏记为元代（1271–1368），施釉炻器、带化妆土彩绘装饰、吉州窑，中国江西省永和镇，最大径约 16.7 厘米、通高约 26.3 厘米[1]。口部深色釉的做法馆藏未单列。",
+   "sources": [
+    {
+     "title": "Vase (Meiping) with Waves",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1980.186",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "neck": {
+   "formDescription": "【图像观察】从图像看，颈部短，整段施深褐近黑的釉，釉面有光泽，与器身白地黑花形成上下分界，交界处比较整齐。\n\n【馆藏资料】馆藏资料未记载颈部施釉范围[1]，深色颈来自图像观察。",
+   "sources": [
+    {
+     "title": "Vase (Meiping) with Waves",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1980.186",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "body": {
+   "formDescription": "【图像观察】从图像看，肩部丰满，肩线圆润地进入长腹，腹部最大径偏上，向下收束。通体画满水波纹：一道道细密的弧线层层叠压，像风吹过水面形成的浪，线条从粗到细，浪头处留白，形成波峰与波谷的节奏。\n\n【馆藏资料】馆藏记为吉州窑、施釉炻器、化妆土彩绘，元代[1]。水波纹的寓意馆藏资料未记载。",
+   "sources": [
+    {
+     "title": "Vase (Meiping) with Waves",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1980.186",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "foot": {
+   "formDescription": "【图像观察】从图像看，底部为圈足，足端平切，足部施深色釉，与口颈呼应。足墙矮，近足处水波纹收住，留出一圈深色边带。\n\n【馆藏资料】馆藏资料未记载足部做法[1]，足部描述来自图像。",
+   "sources": [
+    {
+     "title": "Vase (Meiping) with Waves",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1980.186",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "decoration": {
+   "formDescription": "【图像观察】从图像看，装饰是一整片水波纹：浪线用黑褐彩一笔笔画成，起笔重、收笔轻，浪头处留出白地，浪与浪之间相互叠压，越往上越密。口、颈、足三处施深色釉，形成上下两条深色边框，把中间的白地黑花衬托出来。\n\n【馆藏资料】馆藏记为吉州窑化妆土彩绘[1]。吉州窑善用剪纸贴花与釉下彩绘，水波纹是常见题材，属一般背景。",
+   "sources": [
+    {
+     "title": "Vase (Meiping) with Waves",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1980.186",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  }
+ },
+ "cma-137198": {
+  "vision": {
+   "category": "罐",
+   "type": "青花双狮头耳罐",
+   "features": [
+    "直口外撇，口沿饰回纹",
+    "直筒颈",
+    "丰肩，肩两侧贴塑狮首耳",
+    "鼓腹向下收",
+    "圈足"
+   ],
+   "decorationFeatures": [
+    "白地青花",
+    "颈部海水波涛纹",
+    "肩部缠枝莲纹",
+    "腹部云肩状开光内绘凤鸟花卉",
+    "下腹缠枝牡丹",
+    "近底变形莲瓣纹"
+   ],
+   "note": "图中为一件青花大罐，肩部两侧有狮首耳，器身多层纹样。"
+  },
+  "mouth": {
+   "formDescription": "【图像观察】从图像看，器口为直口，口沿略微外撇，口部外壁绘一圈回纹（雷纹），线条规整；口内施白釉，能看到青花痕迹。口沿边缘釉层较薄。\n\n【馆藏资料】这件罐馆藏记为元代（1271–1368），釉下彩绘瓷，江西景德镇，口径约 15.6 厘米、通高约 39.4 厘米[1]。口部纹样名称馆藏未单列。",
+   "sources": [
+    {
+     "title": "Jar with Lion-Head Handles",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1962.154",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "neck": {
+   "formDescription": "【图像观察】从图像看，颈部为直筒状，高度中等，器壁竖直，颈上绘一圈海水波涛纹，浪线密集，青料浓处发黑。颈根与肩部之间有一道凸起的接痕。\n\n【馆藏资料】馆藏资料未记载颈部高度与纹样定名[1]，颈部描述来自图像。",
+   "sources": [
+    {
+     "title": "Jar with Lion-Head Handles",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1962.154",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "body": {
+   "formDescription": "【图像观察】从图像看，肩部丰满，肩两侧对称贴塑狮首耳，狮首张口露齿，鬃毛卷曲。肩部绘缠枝莲；腹部主体是几个云肩状大开光，开光内绘凤鸟与花卉；下腹绘缠枝牡丹，花朵饱满，枝叶穿插。器形上宽下收，腹部最大径在肩下。\n\n【馆藏资料】馆藏记为景德镇窑釉下彩绘瓷，元代，通高约 39.4 厘米[1]。双狮首耳与开光纹样的寓意，馆藏资料未记载。",
+   "sources": [
+    {
+     "title": "Jar with Lion-Head Handles",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1962.154",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "foot": {
+   "formDescription": "【图像观察】从图像看，底部为圈足，足端平切，足部无釉露胎，胎色白中泛灰。足墙较高，近底一圈变形莲瓣纹，莲瓣内还画出宝珠状小纹。\n\n【馆藏资料】馆藏资料未记载足部尺寸与修足方式[1]，足部描述来自图像。",
+   "sources": [
+    {
+     "title": "Jar with Lion-Head Handles",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1962.154",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "decoration": {
+   "formDescription": "【图像观察】从图像看，纹样分五层：口沿回纹、颈部海水纹、肩部缠枝莲、腹部云肩开光内的凤鸟花卉、下腹缠枝牡丹和近底莲瓣。青料发色浓艳，浓处有铁锈般的黑斑，淡处泛灰蓝，线条有粗细变化。\n\n【馆藏资料】馆藏记为釉下彩绘瓷、景德镇、元代[1]，未记载青料来源与纹样定名。元代青花多层装饰是常见做法，属一般背景。",
+   "sources": [
+    {
+     "title": "Jar with Lion-Head Handles",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1962.154",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  }
+ },
+ "cma-140187": {
+  "vision": {
+   "category": "瓶",
+   "type": "龙泉窑青釉铁斑环耳瓶",
+   "features": [
+    "喇叭形盘口",
+    "长直颈",
+    "颈部两侧附 S 形环耳",
+    "梨形鼓腹",
+    "圈足"
+   ],
+   "decorationFeatures": [
+    "青绿釉",
+    "口沿、耳部、腹部点施褐色铁斑",
+    "腹部竖向瓜棱线",
+    "足部露胎呈红褐"
+   ],
+   "note": "图中为一件青釉小瓶，长颈双环耳，器身点有褐色铁斑。"
+  },
+  "mouth": {
+   "formDescription": "【图像观察】从图像看，器口呈喇叭状向外张开，口沿平，边缘点有几处褐色铁斑，斑块边缘晕散。口内施青釉，颜色比外壁略深。\n\n【馆藏资料】这件瓶馆藏记为元代（1271–1368），施釉瓷、带模印装饰与铁斑，浙江省，通高约 16.2 厘米、口径约 7.6 厘米[1]。口部铁斑的做法馆藏未单列。",
+   "sources": [
+    {
+     "title": "Bottle Vase with Ornamental Ring Handles:  Longquan Ware",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1964.184",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "neck": {
+   "formDescription": "【图像观察】从图像看，颈部细长而直，颈壁向上略微外张，颈中部偏下两侧各附一个 S 形环耳，耳上点施褐斑。颈部釉面光润，能看到细微的竖向纹理。\n\n【馆藏资料】馆藏记为带模印装饰与铁斑的施釉瓷[1]，颈部环耳的具体成型方式馆藏资料未记载。",
+   "sources": [
+    {
+     "title": "Bottle Vase with Ornamental Ring Handles:  Longquan Ware",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1964.184",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "body": {
+   "formDescription": "【图像观察】从图像看，腹部呈梨形，肩部窄，向下逐渐鼓出，最大径在下腹，然后收向足部。器身有竖向瓜棱线，把腹部划分成几瓣，线条很浅。腹部中央点有一块较大的褐色铁斑。\n\n【馆藏资料】馆藏记元代、浙江省、施釉瓷，通高约 16.2 厘米[1]。这类小瓶的用途馆藏资料未记载。",
+   "sources": [
+    {
+     "title": "Bottle Vase with Ornamental Ring Handles:  Longquan Ware",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1964.184",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "foot": {
+   "formDescription": "【图像观察】从图像看，底部为圈足，足端平切，足部无釉露胎，胎色红褐，与青绿釉形成明显对比。足径小，足墙矮，器身近底收进足部。\n\n【馆藏资料】馆藏资料未记载足部做法[1]，足部描述来自图像。",
+   "sources": [
+    {
+     "title": "Bottle Vase with Ornamental Ring Handles:  Longquan Ware",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1964.184",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "decoration": {
+   "formDescription": "【图像观察】从图像看，装饰靠三样东西：青绿釉本身、竖向瓜棱线、随意点施的褐斑。褐斑分布在口沿、双耳和腹部，每块大小不一，边缘有晕散，像釉中铁质局部富集后烧出的效果。整体没有刻花或彩绘图案。\n\n【馆藏资料】馆藏记为带模印装饰与铁斑的施釉瓷、元代[1]。褐斑的形成与釉料含铁量和烧成气氛有关，属一般机理，不是此件的专门记载。",
+   "sources": [
+    {
+     "title": "Bottle Vase with Ornamental Ring Handles:  Longquan Ware",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1964.184",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  }
+ },
+ "cma-122443": {
+  "vision": {
+   "category": "梅瓶",
+   "type": "珐华莲花纹梅瓶",
+   "features": [
+    "小口，唇口外卷",
+    "短颈",
+    "丰肩",
+    "长腹向下收",
+    "近底外撇，圈足"
+   ],
+   "decorationFeatures": [
+    "深蓝釉地",
+    "肩部如意云头纹",
+    "腹部白、孔雀绿莲花与荷叶",
+    "近底变形莲瓣纹",
+    "纹样用沥粉勾勒凸起"
+   ],
+   "note": "图中为一件深蓝地珐华梅瓶，莲花纹用凸起的沥粉勾边。"
+  },
+  "mouth": {
+   "formDescription": "【图像观察】从图像看，器口很小，口沿外卷成唇，口部施深蓝釉，唇缘釉薄处露出灰白胎色。口内颜色深，难以看清细节。\n\n【馆藏资料】这件梅瓶馆藏记为明代（1368–1644），约 15 世纪晚期，多色釉瓷、珐华器，江西景德镇窑，最大径约 19 厘米、通高约 37.5 厘米[1]。口部做法馆藏未单列。",
+   "sources": [
+    {
+     "title": "Prunus Vase (Meiping) with Blossoming Lotus",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1942.716",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "neck": {
+   "formDescription": "【图像观察】从图像看，颈部短，施深蓝釉，颈与肩交界处有一圈浅色凸棱，像是沥粉勾出的界线，把颈部和肩部纹样分开。\n\n【馆藏资料】馆藏资料未记载颈部的装饰做法[1]，短颈与凸棱来自图像。",
+   "sources": [
+    {
+     "title": "Prunus Vase (Meiping) with Blossoming Lotus",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1942.716",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "body": {
+   "formDescription": "【图像观察】从图像看，肩部丰满，肩部一圈如意云头纹，云头用浅色沥粉勾边，内填深蓝；腹部主题是莲花与荷叶，白莲、孔雀绿荷叶与蓝色水波相互穿插，花瓣和叶脉都用凸起的线条勾出轮廓；下腹接一圈变形莲瓣。器身向下收，近底略微外撇。\n\n【馆藏资料】馆藏记为珐华器、多色釉瓷、明代景德镇窑[1]。珐华的具体烧制工艺，馆藏资料未记载。",
+   "sources": [
+    {
+     "title": "Prunus Vase (Meiping) with Blossoming Lotus",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1942.716",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "foot": {
+   "formDescription": "【图像观察】从图像看，底部为圈足，近底处器壁向外撇出，形成一个小小的外张。足端平切，足部釉色深，边缘可见一圈浅色胎线。\n\n【馆藏资料】馆藏资料未记载足部形制[1]，足部描述来自图像。",
+   "sources": [
+    {
+     "title": "Prunus Vase (Meiping) with Blossoming Lotus",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1942.716",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "decoration": {
+   "formDescription": "【图像观察】从图像看，珐华的特点是纹样凸起：先用泥料沥粉勾出花纹轮廓，再在轮廓内填白、孔雀绿、深蓝等釉色，烧成后纹样像浅浮雕一样高出地子。肩部如意云头、腹部莲花荷叶、近底莲瓣都按这个做法处理，深蓝地作为衬托。\n\n【馆藏资料】馆藏记为珐华器、多色釉瓷[1]，未记载沥粉所用泥料与釉料配方。珐华是明代景德镇的一种低温釉上彩装饰，属一般背景。",
+   "sources": [
+    {
+     "title": "Prunus Vase (Meiping) with Blossoming Lotus",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1942.716",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  }
+ },
+ "cma-140168": {
+  "vision": {
+   "category": "梅瓶",
+   "type": "白釉刻花云肩折枝牡丹纹梅瓶",
+   "features": [
+    "小口，唇口外卷",
+    "短颈",
+    "丰肩",
+    "长腹向下收",
+    "近底外撇，圈足"
+   ],
+   "decorationFeatures": [
+    "白釉（甜白）",
+    "肩部云肩纹",
+    "腹部折枝牡丹",
+    "刻花极浅，靠釉面反光显形",
+    "近底暗花卷草"
+   ],
+   "note": "图中为一件白釉梅瓶，刻花很浅，需要在光下才能看清云肩与牡丹。"
+  },
+  "mouth": {
+   "formDescription": "【图像观察】从图像看，器口很小，口沿外卷成圆唇，唇缘釉层薄，透出一点胎色。口内施白釉，釉面温润。\n\n【馆藏资料】这件梅瓶馆藏记为明代永乐年间（1403–1424），白釉刻花瓷，江西景德镇窑，最大径约 20.3 厘米、通高约 32.1 厘米[1]。口部尺寸馆藏未单列。",
+   "sources": [
+    {
+     "title": "Meiping  Vase with Cloud Collars and Peony Sprays",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1964.167",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "neck": {
+   "formDescription": "【图像观察】从图像看，颈部短，颈壁略微内收，表面光素无纹。白釉在颈部转折处积得更厚，颜色比腹部更白，与肩部开始的云肩刻花形成一段安静的过渡。\n\n【馆藏资料】馆藏资料未记载颈部做法，短颈来自图像观察；这件梅瓶通高约 32.1 厘米，属永乐白釉刻花器[1]。",
+   "sources": [
+    {
+     "title": "Meiping  Vase with Cloud Collars and Peony Sprays",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1964.167",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "body": {
+   "formDescription": "【图像观察】从图像看，肩部极丰，肩线圆润，腹部向下收，整体轮廓饱满。器身刻花极浅，只有在光线下才能看出：肩部一圈云肩纹，腹部是折枝牡丹，花头与枝叶用细线刻出，釉在刻痕处略微积聚，形成若隐若现的暗花。\n\n【馆藏资料】馆藏记为永乐白釉刻花瓷、景德镇窑，通高约 32.1 厘米[1]。梅瓶用途馆藏资料未记载。",
+   "sources": [
+    {
+     "title": "Meiping  Vase with Cloud Collars and Peony Sprays",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1964.167",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "foot": {
+   "formDescription": "【图像观察】从图像看，底部为圈足，近底处器壁略外撇，足端平切，足部无釉露胎，胎色白。足墙较矮，釉线在足上方收住。\n\n【馆藏资料】馆藏资料未记载足部尺寸与修足方式[1]，足部描述来自图像。",
+   "sources": [
+    {
+     "title": "Meiping  Vase with Cloud Collars and Peony Sprays",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1964.167",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "decoration": {
+   "formDescription": "【图像观察】从图像看，装饰全靠极浅的刻花和釉面反光：肩部云肩纹勾勒出如意云头的轮廓，腹部折枝牡丹的花瓣、叶片、枝干都用细线刻出，线条流畅，不仔细看几乎与素面无异。光线斜照时，刻痕处的釉层厚薄差异会让纹样浮现出来。\n\n【馆藏资料】馆藏记为白釉刻花瓷、永乐、景德镇窑[1]，未记载刻花深度与所用工具。这类暗花刻白瓷是永乐官窑的常见品种，属一般背景。",
+   "sources": [
+    {
+     "title": "Meiping  Vase with Cloud Collars and Peony Sprays",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1964.167",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  }
+ },
+ "cma-76524": {
+  "vision": {
+   "category": "罐",
+   "type": "甜白釉暗花罐",
+   "features": [
+    "直口，圆唇",
+    "极短颈",
+    "圆鼓腹，最大径在中部",
+    "下腹收",
+    "圈足"
+   ],
+   "decorationFeatures": [
+    "甜白釉",
+    "肩部暗花缠枝花卉纹",
+    "近底图案化花瓣纹",
+    "釉面莹润，白中泛青"
+   ],
+   "note": "图中为一件白釉罐，腹部鼓起，暗花很浅，需要在光下才能看出。"
+  },
+  "mouth": {
+   "formDescription": "【图像观察】从图像看，器口为直口，口沿圆润，口内壁施白釉，能看出釉层在口内堆积成浅色。口沿边缘有一圈极细的釉线。器口相对器腹显得很小。\n\n【馆藏资料】这件罐馆藏记为明代（1368–1644），约 16 世纪，甜白釉瓷，江西景德镇窑，通高约 13.9 厘米、最大径约 16.4 厘米[1]。口部做法馆藏未单列。",
+   "sources": [
+    {
+     "title": "White-Glazed Jar with Hidden Design",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/2020.185",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "neck": {
+   "formDescription": "【图像观察】从图像看，颈部极短，几乎只是口沿与肩之间的一道内凹，颈壁被肩部迅速吞没，肩线从颈根直接向外展开。\n\n【馆藏资料】馆藏资料未记载颈部形制[1]，极短颈来自图像观察。",
+   "sources": [
+    {
+     "title": "White-Glazed Jar with Hidden Design",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/2020.185",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "body": {
+   "formDescription": "【图像观察】从图像看，腹部圆鼓饱满，最大径在中部，上肩略窄，下腹收向足部，整体像个压扁的圆球。通体白釉，釉色莹润，白中泛一点青。器身暗花极浅：肩部隐约可见缠枝花卉的轮廓，线条在反光时才显出来。\n\n【馆藏资料】馆藏记为甜白釉瓷、明代景德镇窑[1]。这类小罐的用途馆藏资料未记载。",
+   "sources": [
+    {
+     "title": "White-Glazed Jar with Hidden Design",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/2020.185",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "foot": {
+   "formDescription": "【图像观察】从图像看，底部为圈足，足端平切，足部无釉露胎，胎色白。足径小于腹径，足墙矮，近底一圈有图案化的花瓣纹，线条浅到几乎看不见。\n\n【馆藏资料】馆藏资料未记载足部尺寸与修足方式[1]，足部描述来自图像。",
+   "sources": [
+    {
+     "title": "White-Glazed Jar with Hidden Design",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/2020.185",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "decoration": {
+   "formDescription": "【图像观察】从图像看，装饰全靠暗花：肩部刻缠枝花卉，花朵与卷叶用细线勾出，线条极浅；近底是一圈图案化的花瓣纹，花瓣大小一致、排列规整。这些纹样不靠颜色，全靠釉层在刻痕处的厚薄差异，在斜光下才浮现。\n\n【馆藏资料】馆藏记为甜白釉瓷、景德镇窑、明代[1]，未记载刻花手法与纹样定名。甜白釉配暗花是明代景德镇的常见做法，属一般背景。",
+   "sources": [
+    {
+     "title": "White-Glazed Jar with Hidden Design",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/2020.185",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  }
+ },
+ "cma-94798": {
+  "vision": {
+   "category": "瓶",
+   "type": "白釉葫芦形瓶",
+   "features": [
+    "敞口，口沿微撇",
+    "长颈向下渐鼓",
+    "葫芦形双球腹，上小下大",
+    "束腰明显",
+    "圈足"
+   ],
+   "decorationFeatures": [
+    "白釉，牙白色",
+    "釉面开片",
+    "零星铁锈色斑点",
+    "通体光素无纹"
+   ],
+   "note": "图中为一件白釉葫芦瓶，上下两球，中间束腰，通体无纹饰。"
+  },
+  "mouth": {
+   "formDescription": "【图像观察】从图像看，器口敞开，口沿略微外撇，口内施白釉，釉面光滑。口部直径不大，与细长的颈部衔接自然。\n\n【馆藏资料】这件瓶馆藏记为明代（1368–1644），瓷，中国，最大径约 22.3 厘米、通高约 43.2 厘米[1]。馆藏只记瓷，没有更细的窑口分类。",
+   "sources": [
+    {
+     "title": "Double Gourd-shaped Bottle: Ding ware",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1915.361",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "neck": {
+   "formDescription": "【图像观察】从图像看，颈部细长，上段较直，越往下越鼓，逐渐过渡到上球腹，颈与上腹之间没有明显分界。颈部釉面能看到几条细小的裂纹。\n\n【馆藏资料】馆藏资料未记载颈部造型分类[1]，长颈渐鼓来自图像观察。",
+   "sources": [
+    {
+     "title": "Double Gourd-shaped Bottle: Ding ware",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1915.361",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "body": {
+   "formDescription": "【图像观察】从图像看，器身呈葫芦形：上球较小，下球硕大，中间束腰明显，束腰处釉层堆积，颜色比上下略深。下球圆鼓，最大径在下球中部，然后收向足部。通体光素，只有釉面的开片和零星铁锈色斑点。\n\n【馆藏资料】馆藏记为明代瓷瓶，通高约 43.2 厘米[1]。葫芦形的寓意馆藏资料未记载。",
+   "sources": [
+    {
+     "title": "Double Gourd-shaped Bottle: Ding ware",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1915.361",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "foot": {
+   "formDescription": "【图像观察】从图像看，底部为圈足，足端平切，足部无釉露胎，胎色灰白。足径小于下球腹径，足墙矮，下球近足处收得比较急。\n\n【馆藏资料】馆藏资料未记载足部形制[1]，足部描述来自图像。",
+   "sources": [
+    {
+     "title": "Double Gourd-shaped Bottle: Ding ware",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1915.361",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "decoration": {
+   "formDescription": "【图像观察】从图像看，这件瓶没有彩绘或刻花，装饰就是器形本身和白釉：葫芦形上下两球的曲线、束腰的收放，加上釉面细碎的开片和几处铁锈色斑点。釉色偏牙白，失透，反光柔和。\n\n【馆藏资料】馆藏只记明代、瓷，未记载窑口与釉种[1]。以器形为主的装饰思路在宋元明瓷器中很常见，属一般背景，不是此件的专门记载。",
+   "sources": [
+    {
+     "title": "Double Gourd-shaped Bottle: Ding ware",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1915.361",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  }
+ },
+ "cma-154732": {
+  "vision": {
+   "category": "梅瓶",
+   "type": "釉里红地留白刻花龙纹梅瓶",
+   "features": [
+    "小口，唇口外卷",
+    "短颈",
+    "丰肩",
+    "长腹向下收",
+    "近底外撇，圈足"
+   ],
+   "decorationFeatures": [
+    "暗红釉地",
+    "留白刻花龙纹",
+    "龙身与鳞片用刻花留白表现",
+    "下腹与足部满布留白波涛纹",
+    "颈部红地留白卷草"
+   ],
+   "note": "图中为一件红地白龙梅瓶，龙与波涛都靠留白刻花，红釉作地。"
+  },
+  "mouth": {
+   "formDescription": "【图像观察】从图像看，器口很小，口沿外卷成唇，唇缘施白釉，与颈部的暗红地形成一圈浅色边。口内为白色。\n\n【馆藏资料】这件梅瓶馆藏记为清代雍正年间（1723–1735），瓷器、刻花与釉里红装饰，江西景德镇窑、雍正款，最大径约 17.3 厘米、通高约 28.5 厘米[1]。口部做法馆藏未单列。",
+   "sources": [
+    {
+     "title": "Meiping (Prunus) Vase with Dragons in Waves",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1989.314",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "neck": {
+   "formDescription": "【图像观察】从图像看，颈部短，颈部一圈暗红地，上面留白刻出卷草状纹样，红白对比强烈。颈部与肩交界处有一道弦纹。\n\n【馆藏资料】馆藏资料未记载颈部纹样定名[1]，颈部描述来自图像。",
+   "sources": [
+    {
+     "title": "Meiping (Prunus) Vase with Dragons in Waves",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1989.314",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "body": {
+   "formDescription": "【图像观察】从图像看，肩部丰满，肩线向下斜收进入长腹，腹部最大径偏上，然后收向底部，近底略微外撇。器身以暗红釉为地，龙纹与波涛全部留白：一条龙横贯肩腹，龙首在肩部，身躯弯曲向下，鳞片、鬃毛、爪都用细密的刻线留出白边。下腹与足部满布翻卷的波涛。\n\n【馆藏资料】馆藏记为雍正款、刻花与釉里红装饰、景德镇窑[1]。龙纹的具体含义馆藏资料未记载。",
+   "sources": [
+    {
+     "title": "Meiping (Prunus) Vase with Dragons in Waves",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1989.314",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "foot": {
+   "formDescription": "【图像观察】从图像看，底部为圈足，近底器壁向外撇出，形成明显的喇叭状。足端平切，足部施白釉，边缘有一圈浅色胎线。\n\n【馆藏资料】馆藏资料未记载足部形制与款识位置[1]，足部描述来自图像。",
+   "sources": [
+    {
+     "title": "Meiping (Prunus) Vase with Dragons in Waves",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1989.314",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "decoration": {
+   "formDescription": "【图像观察】从图像看，装饰是「红地留白」：先刻出龙与波涛的轮廓和细部，再把纹样以外的地方填上釉里红，烧成后红地泛暗紫红，留白处显出龙身与浪花。龙的鳞片排列细密，鬃毛一根根分开，波涛翻卷有层次，刻工很细。\n\n【馆藏资料】馆藏记为刻花与釉里红装饰、雍正款[1]，未记载釉里红的呈色配方与烧成难度。釉里红烧制对气氛敏感，属一般工艺背景。",
+   "sources": [
+    {
+     "title": "Meiping (Prunus) Vase with Dragons in Waves",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1989.314",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  }
+ },
+ "cma-84460": {
+  "vision": {
+   "category": "瓶",
+   "type": "青花瓜棱瓶",
+   "features": [
+    "撇口，口沿一圈酱色",
+    "长颈，颈中段有凸棱",
+    "球形鼓腹带瓜棱",
+    "圈足"
+   ],
+   "decorationFeatures": [
+    "白地青花",
+    "口沿下回纹带",
+    "颈部折枝花卉",
+    "腹部缠枝花卉与如意云头纹",
+    "足部青花点纹"
+   ],
+   "note": "图中为一件青花瓜棱瓶，长颈球腹，颈腹之间有一道凸棱。"
+  },
+  "mouth": {
+   "formDescription": "【图像观察】从图像看，器口向外撇，口沿边缘有一圈酱褐色，是釉薄处露出的胎色，口内施白釉。口沿下方绘一圈细窄的回纹带。\n\n【馆藏资料】这件瓶馆藏记为清代康熙年间（1661–1722），瓷、釉下钴蓝装饰，江西景德镇窑，通高约 20.4 厘米、最大径约 12.2 厘米[1]。口沿酱色边的做法馆藏未单列。",
+   "sources": [
+    {
+     "title": "Lobed vase with underglaze cobalt blue decoration",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/2020.174",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "neck": {
+   "formDescription": "【图像观察】从图像看，颈部细长，上段直，下段略微收，颈中部绘折枝花卉，一枝花从下往上伸，花朵居中，叶片向两侧张开。颈根处有一道凸起的弦纹，把颈与腹分开。\n\n【馆藏资料】馆藏资料未记载颈部纹样定名[1]，长颈与凸棱来自图像。",
+   "sources": [
+    {
+     "title": "Lobed vase with underglaze cobalt blue decoration",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/2020.174",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "body": {
+   "formDescription": "【图像观察】从图像看，腹部呈球形，器身有竖向瓜棱，把球腹分成几瓣，瓣与瓣之间有浅浅的凹线。腹部绘缠枝花卉：主枝蜿蜒，花朵饱满，叶片翻卷，肩部另有一圈如意云头纹。青花发色浓艳，浓处略泛黑。\n\n【馆藏资料】馆藏记为釉下钴蓝装饰、康熙、景德镇窑，通高约 20.4 厘米[1]。这件瓶的用途馆藏资料未记载。",
+   "sources": [
+    {
+     "title": "Lobed vase with underglaze cobalt blue decoration",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/2020.174",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "foot": {
+   "formDescription": "【图像观察】从图像看，底部为圈足，足端平切，足部施白釉，足外墙绘一圈青花点纹，足内可见釉下蓝彩的羽毛状印记，馆藏记录里也提到这一处印记。\n\n【馆藏资料】馆藏特别记到底足有釉下蓝彩羽毛印记[1]，这是此件的一个标识特征，具体含义馆藏资料未解释。",
+   "sources": [
+    {
+     "title": "Lobed vase with underglaze cobalt blue decoration",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/2020.174",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "decoration": {
+   "formDescription": "【图像观察】从图像看，纹样分四段：口沿回纹、颈部折枝花卉、腹部缠枝花卉加肩部如意云头、足部点纹。青花用细笔勾勒再填色，花瓣内留白，叶片用浓淡两色分出正反面。瓜棱的竖向凹线穿过纹样，让图案随器形起伏。\n\n【馆藏资料】馆藏记为釉下钴蓝装饰、康熙[1]，未记载青料来源。康熙青花以发色浓艳、层次多著称，属一般背景。",
+   "sources": [
+    {
+     "title": "Lobed vase with underglaze cobalt blue decoration",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/2020.174",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  }
+ },
+ "cma-93946": {
+  "vision": {
+   "category": "瓶",
+   "type": "松石绿釉双螭耳瓶",
+   "features": [
+    "撇口，口沿描金",
+    "长颈",
+    "颈部两侧贴塑螭龙耳",
+    "溜肩",
+    "长圆腹向下收",
+    "圈足"
+   ],
+   "decorationFeatures": [
+    "松石绿釉，通体一色",
+    "口沿一圈金彩",
+    "双螭耳与器身同釉",
+    "通体光素无纹"
+   ],
+   "note": "图中为一件松石绿釉大瓶，颈部两侧有螭龙耳，口沿描金。"
+  },
+  "mouth": {
+   "formDescription": "【图像观察】从图像看，器口向外撇开，口沿边缘描一圈金彩，金色偏暗，与松石绿釉相接。口内施同样的绿釉，颜色略深。口部宽大，与细长的颈部形成收放。\n\n【馆藏资料】这件瓶馆藏记为清代乾隆年间（1736–1795），瓷器，清，通高约 75 厘米[1]。馆藏只记瓷器和尺寸，没有更细的釉种与装饰分类。",
+   "sources": [
+    {
+     "title": "Vase",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1914.535",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "neck": {
+   "formDescription": "【图像观察】从图像看，颈部细长，上段略外张，下段收束接肩。颈两侧各贴一个螭龙形耳，螭身弯曲，头部朝上，与器身同施松石绿釉，耳的边缘能看到釉层厚薄差。\n\n【馆藏资料】馆藏资料未记载双耳形制与名称[1]，螭龙耳来自图像观察。",
+   "sources": [
+    {
+     "title": "Vase",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1914.535",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "body": {
+   "formDescription": "【图像观察】从图像看，肩部溜肩，肩线平缓地下落，腹部呈长圆形，最大径在中上部，然后缓慢收向足部，整体轮廓修长。通体光素，只有釉色本身，釉面均匀，局部有极细的黑点与釉面瑕疵。\n\n【馆藏资料】馆藏记为清乾隆瓷器，通高约 75 厘米[1]。这类大瓶的用途与陈设位置，馆藏资料未记载。",
+   "sources": [
+    {
+     "title": "Vase",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1914.535",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "foot": {
+   "formDescription": "【图像观察】从图像看，底部为圈足，足端平切，足部施松石绿釉，足外墙与器身釉色一致，足缘可见一圈细窄的深色线。足径不大，器身近底收得较缓。\n\n【馆藏资料】馆藏资料未记载足部尺寸与款识[1]，足部描述来自图像。",
+   "sources": [
+    {
+     "title": "Vase",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1914.535",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "decoration": {
+   "formDescription": "【图像观察】从图像看，装饰只有两处：一是通体的松石绿釉，颜色像绿松石，釉面失透、柔和；二是口沿一圈金彩和颈部双螭耳。器身没有任何彩绘、刻花或开光，靠釉色和器形本身撑住。\n\n【馆藏资料】馆藏只记清乾隆、瓷器、通高约 75 厘米[1]，未记载釉料配方与金彩工艺。单色釉大器在乾隆朝较为常见，属一般背景。",
+   "sources": [
+    {
+     "title": "Vase",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1914.535",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  }
+ },
+ "cma-94847": {
+  "vision": {
+   "category": "罐",
+   "type": "青灰釉刻花梅瓶式罐",
+   "features": [
+    "小口，唇口外卷",
+    "短颈",
+    "丰肩",
+    "长腹向下收",
+    "近底外撇，圈足"
+   ],
+   "decorationFeatures": [
+    "青灰釉，釉面开片",
+    "肩部刻缠枝花卉（牡丹、荷叶）",
+    "下腹光素，近底刻竖条纹",
+    "局部釉面有铁锈色斑点"
+   ],
+   "note": "图中为一件青灰釉大罐，肩部刻花，通体开片，近底有竖条纹。"
+  },
+  "mouth": {
+   "formDescription": "【图像观察】从图像看，器口很小，口沿外卷成一圈圆唇，唇缘釉薄处露出灰白胎色。口内施釉，颜色比外壁深。口部与丰肩对比明显。\n\n【馆藏资料】这件器馆藏记为清代（1644–1911），瓷，中国广东，最大径约 29.6 厘米、通高约 53.7 厘米[1]。馆藏只记瓷与产地，没有更细的窑口与釉种分类。",
+   "sources": [
+    {
+     "title": "Jar:  Kuang Tung",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1915.409",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "neck": {
+   "formDescription": "【图像观察】从图像看，颈部很短，颈壁略微内收，然后向外展开成肩。颈部釉面有细碎的开片，能看到一条条短裂纹。\n\n【馆藏资料】馆藏资料未记载颈部形制[1]，短颈来自图像观察。",
+   "sources": [
+    {
+     "title": "Jar:  Kuang Tung",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1915.409",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "body": {
+   "formDescription": "【图像观察】从图像看，肩部丰满，肩线圆润地向下收，腹部修长，最大径在肩下，近底处器壁向外撇出，形成一个明显的底座式外张。肩部刻缠枝花卉：一朵大花居中，花瓣外翻，周围绕荷叶与卷枝，刻线较粗，釉在刻痕处积得深。下腹光素。\n\n【馆藏资料】馆藏记为清代瓷、中国广东，通高约 53.7 厘米[1]。这件器的用途馆藏资料未记载。",
+   "sources": [
+    {
+     "title": "Jar:  Kuang Tung",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1915.409",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "foot": {
+   "formDescription": "【图像观察】从图像看，底部为圈足，近底外撇之后收进足部，足端平切。足部及近足一圈无釉露胎，胎色灰黄，胎质较粗。近底处还有一圈浅浅的竖条纹刻痕。\n\n【馆藏资料】馆藏资料未记载足部形制与修足方式[1]，足部描述来自图像。",
+   "sources": [
+    {
+     "title": "Jar:  Kuang Tung",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1915.409",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  },
+  "decoration": {
+   "formDescription": "【图像观察】从图像看，装饰集中在肩部：刻缠枝花卉，花头大，花瓣分层，荷叶翻卷，枝干从两侧穿过。刻线粗放，不如景德镇刻花精细。通体青灰釉，釉面开片密布，局部有铁锈色斑点，下腹基本留白，近底加一圈竖条纹。\n\n【馆藏资料】馆藏只记清代、瓷、广东[1]，未记载刻花工艺与釉料。广东地区清代民窑多产这类大件器物，属一般背景。",
+   "sources": [
+    {
+     "title": "Jar:  Kuang Tung",
+     "institution": "克利夫兰艺术博物馆",
+     "url": "https://clevelandart.org/art/1915.409",
+     "license": "CC0"
+    }
+   ],
+   "generatedAt": "2026-11-30"
+  }
+ }
+}
