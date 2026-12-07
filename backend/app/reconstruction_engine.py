@@ -6,16 +6,22 @@ sf3d（本地，需显式选择）、hunyuan（本地多模态形状，需显式
 """
 import os
 import threading
+from importlib import import_module
+from importlib.util import find_spec
 from pathlib import Path
 
 from . import config
 
 # hunyuan 可显式调用，但不在 DEFAULT_AUTO_ORDER 中，auto 默认不会选它。
 SINGLE_IMAGE_ENGINES = ("silhouette", "triposr", "sf3d", "instantmesh", "hunyuan")
+CLOUD_ENGINES = ("hunyuan_cloud", "tripo_cloud")
+AGENT_ENGINES = (*CLOUD_ENGINES, "hunyuan", "triposr", "silhouette")
 DEFAULT_AUTO_ORDER = ("triposr", "instantmesh")
 
 
 def _available(name: str) -> bool:
+    if name in CLOUD_ENGINES:
+        return import_module(f".{name}_engine", package=__package__).is_available()
     if name == "silhouette":
         # 纯 CPU 轮廓测量轨，只依赖 numpy/scipy/scikit-image，始终可用。
         return True
@@ -26,7 +32,7 @@ def _available(name: str) -> bool:
             return False
         return (Path(config.SF3D_DIR) / "sf3d").is_dir()
     if name == "triposr":
-        return (Path(config.TRIPOSR_DIR) / "tsr").is_dir()
+        return find_spec("torch") is not None and (Path(config.TRIPOSR_DIR) / "tsr").is_dir()
     if name == "instantmesh":
         try:
             import gradio_client  # noqa: F401
@@ -41,7 +47,12 @@ def _available(name: str) -> bool:
 
         return is_available()
     if name == "hunyuan":
-        from .hunyuan_engine import is_available
+        if find_spec("torch") is None or not (Path(config.HUNYUAN_DIR) / "hy3dgen").is_dir():
+            return False
+        try:
+            from .hunyuan_engine import is_available
+        except (ImportError, OSError):
+            return False
 
         return is_available()
     return False
@@ -119,6 +130,41 @@ def reconstruct_multi(image_paths, progress, workdir=None, export_glb=None):
     )
 
 
+def agent_engine(engine, *, allow_cloud=True):
+    """Resolve an explicit engine or choose the best configured candidate."""
+    order = AGENT_ENGINES if engine == 'auto' else (engine,)
+    for name in order:
+        if name in CLOUD_ENGINES and not allow_cloud:
+            continue
+        if name in AGENT_ENGINES and _available(name):
+            if name == 'triposr' and engine == 'auto':
+                from .triposr_engine import _local_model_dir
+
+                if _local_model_dir() is None:
+                    continue
+            return name
+    raise RuntimeError(f'重建引擎 {engine} 未就绪，请选择已配置的引擎或本地轮廓')
+
+
+def reconstruct_cloud(image_bytes, progress, engine, views=None):
+    if engine not in CLOUD_ENGINES or not _available(engine):
+        raise RuntimeError('云端 3D 引擎未配置')
+    module = import_module(f'.{engine}_engine', package=__package__)
+    return module.reconstruct(image_bytes, progress, views=views)
+
+
+def multiview_transport(engine):
+    if engine == 'tripo_cloud':
+        return 'inline'
+    if engine == 'hunyuan_cloud':
+        from . import hunyuan_cloud_engine, tokenhub_image_engine
+
+        if hunyuan_cloud_engine.uses_hosted_views():
+            return 'hosted' if tokenhub_image_engine.is_available() else None
+        return 'inline'
+    return None
+
+
 def status():
     result = {
         "reconstructionEngine": os.environ.get("QJQN_RECONSTRUCTION_ENGINE", "auto"),
@@ -130,7 +176,11 @@ def status():
     }
     # 供前端判断"快速 / 精细"两个模式哪些可点。
     result["singleImageEngines"] = [
-        {"name": name, "available": _available(name)} for name in SINGLE_IMAGE_ENGINES
+        {"name": name, "available": _available(name)} for name in (*SINGLE_IMAGE_ENGINES, *CLOUD_ENGINES)
+    ]
+    result["agentMultiviewEngines"] = [
+        item["name"] for item in result["singleImageEngines"]
+        if item["available"] and multiview_transport(item["name"])
     ]
     if result["instantmeshInstalled"]:
         from .instantmesh_engine import model_status as instant_status
@@ -141,9 +191,18 @@ def status():
 
         result["meshroomModel"] = meshroom_status()
     if result["triposrInstalled"]:
-        from .triposr_engine import model_status
+        try:
+            from .triposr_engine import model_status
 
-        result["triposrModel"] = model_status()
+            result["triposrModel"] = model_status()
+        except (ImportError, OSError):
+            result["triposrInstalled"] = False
+            next(item for item in result["singleImageEngines"] if item["name"] == "triposr")["available"] = False
+    if not result["triposrInstalled"] and (Path(config.TRIPOSR_DIR) / "tsr").is_dir():
+        result["triposrModel"] = {
+            "status": "error", "device": "cpu", "progress": 0,
+            "stage": "TripoSR 运行环境未就绪", "error": "未能加载本地 PyTorch 运行环境",
+        }
     if result["hunyuanInstalled"]:
         from .hunyuan_engine import model_status as hunyuan_status
 

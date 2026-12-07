@@ -8,7 +8,9 @@ from scipy.ndimage import distance_transform_edt, gaussian_filter1d
 from skimage.measure import marching_cubes
 
 from .config import DISPLAY_HEIGHT
-from .photo_surface import attach_photo_texture, segment_photo
+from .mouth_cavity import inspect_mouth
+from .photo_surface import attach_wrapped_photo_texture, balance_glaze, glaze_cavity, inspect_glaze, photo_surface, segment_photo
+from .quality import section_width_profile
 
 
 class FrontSurface:
@@ -31,10 +33,26 @@ class FrontSurface:
             "sourceBounds": [left, top, right, bottom],
         }
         crop = np.asarray(image)[top:bottom + 1, left:right + 1]
-        # Extend interior color into boundary texels to avoid sampling the background.
-        safe = distance_transform_edt(np.pad(self.mask, 1))[1:-1, 1:-1] >= 2
+        distance = distance_transform_edt(np.pad(self.mask, 1))[1:-1, 1:-1]
+        inset = max(2, round(self.mask.shape[1] * .015))
+        safe = np.zeros_like(self.mask)
+        self._open_rows = np.zeros(self.mask.shape[0])
+        for row, (foreground, clearance) in enumerate(zip(self.mask, distance)):
+            boundaries = np.flatnonzero(np.diff(np.r_[False, foreground, False]))
+            self._open_rows[row] = len(boundaries) > 2
+            for left, right in boundaries.reshape(-1, 2):
+                stroke = clearance[left:right]
+                # A thin ear or rim still contributes clean center pixels.
+                safe[row, left:right] = stroke >= min(inset, max(1, .75 * stroke.max()))
+        self._open_rows = gaussian_filter1d(self._open_rows, 2)
+        glaze = inspect_glaze(crop, self.mask)
+        self.glaze = {'lowTexture': glaze['lowTexture'], 'sideShadow': glaze['sideShadow'],
+                      'overheadOpening': bool(glaze['opening'].any())}
+        self.neutral_glaze = self.glaze['sideShadow'] or self.glaze['overheadOpening']
+        if self.neutral_glaze and safe.any():
+            crop, safe = balance_glaze(crop, self.mask, safe, glaze)
         indices = distance_transform_edt(~safe, return_distances=False, return_indices=True)
-        colors = crop[tuple(indices)] if safe.any() else crop
+        colors = (crop[tuple(indices)] if safe.any() else crop).round().astype(np.uint8)
         buffer = io.BytesIO()
         Image.fromarray(colors).save(buffer, format="JPEG", quality=95, subsampling=0)
         self.atlas = Image.open(io.BytesIO(buffer.getvalue()))
@@ -74,9 +92,34 @@ class FrontSurface:
         return mesh
 
     def texture(self, mesh):
-        x, y, _ = mesh.vertices.T
-        uv = np.clip(np.column_stack([x / self.width + .5, y / DISPLAY_HEIGHT]), 0, 1)
-        return attach_photo_texture(mesh, self.atlas, uv)
+        _, atlas, _ = photo_surface(self.atlas, self.mask, size=1024, neutral_glaze=self.neutral_glaze)
+        x, y, z = mesh.vertices.T
+        height = np.clip((y - y.min()) / np.ptp(y), 0, 1)
+        count, columns = self.mask.shape
+        rows = (1 - height) * (count - 1)
+        left = self.mask.argmax(axis=1)
+        right = columns - 1 - self.mask[:, ::-1].argmax(axis=1)
+        center = np.interp(rows, np.arange(count), (left + right) / 2)
+        width = np.interp(rows, np.arange(count), (right - left) / 2)
+        lateral = (x * (columns - 1) / self.width + (columns - 1) / 2 - center) / np.maximum(width, 1)
+        depth_profile = section_width_profile(mesh.vertices, 2)
+        depth = np.ptp(z) if depth_profile is None else np.interp(height, *depth_profile)
+        away = (z - (z.max() + z.min()) / 2) / np.maximum(depth / 2, .05)
+        angular = np.arctan2(lateral, away)
+        angular = np.where((away < 0) & (angular < 0), angular + 2 * np.pi, angular)
+        planar = np.arcsin(np.clip(lateral, -1, 1))
+        planar = np.where(away < 0, np.pi - planar, planar)
+        ears = np.interp(rows, np.arange(count), self._open_rows) * np.clip((np.abs(lateral) - .25) / .45, 0, 1)
+        u = np.mod((angular + (planar - angular) * ears) / (2 * np.pi), 1)
+        return attach_wrapped_photo_texture(mesh, atlas, u)
+
+    def texture_scene(self, mesh, diagnosis):
+        """Keep the photo projection on the exterior when the source has a confirmed cavity."""
+        mouth = inspect_mouth(mesh, diagnosis)
+        exterior_and_cavity = trimesh.Scene(self.texture(mesh))
+        if mouth is not None and mouth.state == 'open':
+            return glaze_cavity(exterior_and_cavity, mouth)
+        return exterior_and_cavity
 
     def align_mesh(self, mesh):
         """Fit horizontal cross-sections to the photo while retaining the mesh's depth."""

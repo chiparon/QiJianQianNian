@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { PorcelainViewer } from "../../components/PorcelainViewer";
 import { UploadPanel } from "../../components/UploadPanel";
@@ -10,7 +10,26 @@ import {
 import { usePorcelainModel } from "../../stores/PorcelainModelManager";
 import { useAuth } from "../../stores/Platform";
 import { backendEndpoint, request } from "../../api/client";
-import type { ModelInfo, MouthChoice, ReconstructTask } from "../../types/porcelain";
+import type { AgentEngine, CaptureEvidence, ModelInfo, MouthChoice, ReconstructTask, RefineMode } from "../../types/porcelain";
+import { AgentTrace, AgentVersions } from "./AgentWorkbench";
+
+const ENGINE_OPTIONS: { name: AgentEngine; label: string }[] = [
+  { name: "auto", label: "自动选择可用引擎" },
+  { name: "hunyuan_cloud", label: "腾讯云混元 3D Pro" },
+  { name: "tripo_cloud", label: "Tripo3D 云端" },
+  { name: "hunyuan", label: "本地混元 2mini" },
+  { name: "triposr", label: "本地 TripoSR" },
+  { name: "silhouette", label: "离线轮廓" },
+];
+
+interface SavedReconstruction {
+  taskId: string;
+  created: number;
+  status: string;
+  name: string;
+  currentVersion: string;
+  saved: boolean;
+}
 
 interface ModelPreloadStatus {
   status: "idle" | "loading" | "ready" | "error";
@@ -29,14 +48,25 @@ export default function Reconstruction() {
     [heatmap, setHeatmap] = useState(false),
     [saved, setSaved] = useState(false),
     [confirmDelete, setConfirmDelete] = useState(false),
-    [mode, setMode] = useState<ReconstructMode>("silhouette"),
+    [mode, setMode] = useState<ReconstructMode>("agentic"),
+    [agentEngine, setAgentEngine] = useState<AgentEngine>("auto"),
+    [availableEngines, setAvailableEngines] = useState<string[]>(["silhouette"]),
+    [multiviewEngines, setMultiviewEngines] = useState<string[]>([]),
+    [imageEditing, setImageEditing] = useState(false),
+    [enableMultiview, setEnableMultiview] = useState(true),
+    [flatPrior, setFlatPrior] = useState(false),
+    [reflectionCut, setReflectionCut] = useState(""),
+    [submitting, setSubmitting] = useState(false),
+    [history, setHistory] = useState<SavedReconstruction[]>([]),
     [hunyuanAvailable, setHunyuanAvailable] = useState(true),
     [preload, setPreload] = useState<ModelPreloadStatus | null>(null);
   const active = useRef(true);
+  const watchRevision = useRef(0);
   useEffect(() => {
     active.current = true;
     return () => {
       active.current = false;
+      watchRevision.current += 1;
     };
   }, []);
   useEffect(() => {
@@ -52,6 +82,11 @@ export default function Reconstruction() {
           | undefined;
         const hunyuan = engines?.find((item) => item.name === "hunyuan");
         if (!stopped && hunyuan) setHunyuanAvailable(hunyuan.available);
+        if (!stopped && engines) {
+          setAvailableEngines(engines.filter((item) => item.available).map((item) => item.name));
+          setMultiviewEngines(health.agentMultiviewEngines ?? []);
+          setImageEditing(health.agentImageEditing === true);
+        }
         if (!stopped && state) {
           setPreload(state);
           // idle 表示引擎还没加载或已被释放，上传后会按需加载，不必再轮询。
@@ -73,6 +108,10 @@ export default function Reconstruction() {
     };
   }, []);
   const loading = task?.status === "processing";
+  const refining = task?.refinement?.status === "processing" || result?.refinement?.status === "processing"
+    && task?.refinement == null;
+  const currentId = current?.source === "uploaded" ? current.id : undefined;
+  const pendingKey = "qjqn-pending:" + user?.id;
   // 只在"纯加载"阶段用不定进度条；图像分割、结构推理这些阶段照实给百分比。
   const preparingModel =
     !!loading &&
@@ -80,29 +119,30 @@ export default function Reconstruction() {
       task?.stage ?? "",
     );
   async function watch(id: string) {
-    const pending = "qjqn-pending:" + user?.id;
+    const revision = ++watchRevision.current;
+    const watching = () => active.current && revision === watchRevision.current;
     try {
-      while (active.current) {
+      while (watching()) {
         const status = await service.getTask(id);
-        if (!active.current) return;
+        if (!watching()) return;
         setTask(status);
-        if (status.status === "success") {
+        if (status.status === "success" && status.refinement?.status !== "processing") {
           const model = await service.getModel(id);
-          if (!active.current) return;
+          if (!watching()) return;
           setResult(model);
           setCurrent(asCurrent(model));
-          localStorage.removeItem(pending);
+          localStorage.removeItem(pendingKey);
           break;
         }
-        if (status.status !== "processing") {
+        if (status.status !== "processing" && status.status !== "success") {
           setError(status.error ?? "任务已取消");
-          localStorage.removeItem(pending);
+          localStorage.removeItem(pendingKey);
           break;
         }
         await new Promise((resolve) => setTimeout(resolve, 1500));
       }
     } catch (e) {
-      if (active.current) {
+      if (watching()) {
         setError((e as Error).message);
         setTask(null);
       }
@@ -110,39 +150,123 @@ export default function Reconstruction() {
   }
   useEffect(() => {
     if (!user) return;
-    const id = localStorage.getItem("qjqn-pending:" + user.id);
+    const id = localStorage.getItem(pendingKey);
     if (id) {
       setTask({ taskId: id, status: "processing" });
       void watch(id);
     }
   }, [user?.id]);
+  useEffect(() => {
+    if (!user || !currentId || result || localStorage.getItem(pendingKey)) return;
+    let ignore = false;
+    void service.getModel(currentId, current?.version).then((model) => {
+      if (ignore) return;
+      setResult(model);
+      if (model.refinement?.status === "processing") void watch(currentId);
+    }).catch(() => undefined);
+    return () => { ignore = true; };
+  }, [user?.id, currentId, current?.version, result, pendingKey]);
+  useEffect(() => {
+    if (!user || loading || refining) return;
+    let ignore = false;
+    void request<{ items: SavedReconstruction[] }>("/models?mode=agentic&summary=true")
+      .then(({ items }) => {
+        if (!ignore) setHistory(items.filter((item) => item.status === "success"));
+      }).catch(() => undefined);
+    return () => { ignore = true; };
+  }, [user?.id, loading, refining, result?.currentVersion]);
   // 从全局恢复的模型也要显示「已保存」，不然切回页面按钮又变回「保存模型」。
   useEffect(() => {
     const id = current?.porcelain?.id;
-    if (!id || result) return;
+    if (!id) return;
+    let ignore = false;
     request<{ items: { taskId?: string; id?: string; saved?: boolean }[] }>(
-      "/models",
+      "/models?summary=true",
     )
       .then((data) => {
         const hit = (data.items ?? []).find(
           (item) => (item.taskId ?? item.id) === id,
         );
-        if (hit?.saved) setSaved(true);
+        if (!ignore) setSaved(Boolean(hit?.saved));
       })
       .catch(() => undefined);
-  }, [current?.porcelain?.id, result]);
-  async function upload(file: File, mouth: MouthChoice, heightCm?: string) {
+    return () => { ignore = true; };
+  }, [current?.porcelain?.id]);
+  async function upload(file: File, mouth: MouthChoice, heightCm?: string, capture?: CaptureEvidence) {
+    setError("");
+    const cut = reflectionCut ? Number(reflectionCut) / 100 : undefined;
+    if (mode === "agentic" && cut !== undefined && !(cut >= .62 && cut <= .97)) {
+      setError("器足线请填写 62%–97%，留空则自动检测。");
+      return;
+    }
+    await startTask(() => mode === "agentic" || (mode === "hunyuan" && capture?.sideImage)
+      ? service.reconstructAgentic(file, mode === "hunyuan" ? "hunyuan" : agentEngine, mode === "agentic" && enableMultiview, flatPrior ? "flat" : "auto", cut, capture, mouth)
+      : service.reconstruct(file, mode, mouth, heightCm));
+  }
+  async function startTask(create: () => Promise<ReconstructTask>) {
     setError("");
     setResult(null);
     setSaved(false);
+    setSubmitting(true);
     try {
-      const created = await service.reconstruct(file, mode, mouth, heightCm);
+      const created = await create();
       setTask(created);
-      localStorage.setItem("qjqn-pending:" + user?.id, created.taskId);
+      localStorage.setItem(pendingKey, created.taskId);
       await watch(created.taskId);
     } catch (e) {
       setError((e as Error).message);
       setTask(null);
+    } finally {
+      setSubmitting(false);
+    }
+  }
+  async function refine(instruction: string, refineMode: RefineMode, base: string, visualReview: boolean) {
+    if (!result || loading || refining || submitting) return;
+    setError("");
+    setSubmitting(true);
+    try {
+      const id = result.porcelain.id;
+      const accepted = await service.refine(id, instruction, refineMode, base, visualReview);
+      setTask((previous) => ({ ...previous, ...accepted }));
+      localStorage.setItem(pendingKey, id);
+      await watch(id);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setSubmitting(false);
+    }
+  }
+  async function openHistory(item: SavedReconstruction) {
+    setError("");
+    setSubmitting(true);
+    try {
+      const model = await service.getModel(item.taskId);
+      setTask(null);
+      setResult(model);
+      setSaved(item.saved);
+      setHeatmap(false);
+      setCurrent(asCurrent(model));
+      if (model.refinement?.status === "processing") await watch(item.taskId);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setSubmitting(false);
+    }
+  }
+  async function selectVersion(version: string) {
+    if (!result || submitting || loading || refining) return;
+    if (version === (result.selectedVersion ?? result.currentVersion)) return;
+    setSubmitting(true);
+    setError("");
+    try {
+      const model = await service.getModel(result.porcelain.id, version);
+      setTask(null);
+      setResult(model);
+      setCurrent(asCurrent(model));
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setSubmitting(false);
     }
   }
   async function remove() {
@@ -154,6 +278,7 @@ export default function Reconstruction() {
       setTask(null);
       clearCurrent();
       setSaved(false);
+      setHistory((items) => items.filter((item) => item.taskId !== targetId));
       setConfirmDelete(false);
     } catch (e) {
       setError((e as Error).message);
@@ -174,6 +299,14 @@ export default function Reconstruction() {
       : null);
   // 切到别的页面再回来时 result 会丢，但全局的 current 还在，介绍要从它这里补。
   const recognition = result?.recognition ?? current?.recognition ?? null;
+  const agentData = task?.mode === "agentic"
+    ? { ...(result?.porcelain.id === task.taskId ? result : undefined), ...task }
+    : !loading && result?.mode === "agentic" ? result : null;
+  const agentId = task?.mode === "agentic" ? task.taskId : result?.porcelain.id;
+  const cloudSelection = agentEngine === "auto"
+    ? availableEngines.find((engine) => engine.endsWith("_cloud"))
+    : agentEngine.endsWith("_cloud") ? agentEngine : undefined;
+  const offerMultiview = imageEditing && !!cloudSelection && multiviewEngines.includes(cloudSelection);
   const preferFullMesh = result?.mode === "multiview" || shown?.engine === "hunyuan";
   const viewerModelUrl = preferFullMesh
     ? shown?.modelUrl ?? shown?.previewUrl
@@ -188,7 +321,7 @@ export default function Reconstruction() {
     <div className="page-shell">
       <h1 className="font-display text-3xl">瓷器三维复原</h1>
       <p className="mt-2 text-sm text-ink-soft">
-        上传器物照片。快速模式按照片轮廓成网格、比例可测量，精细模式补全器口与双耳。
+        上传器物照片，查看从前景净化到模型质检的过程，并在初版上继续精修。
         重建完可以{" "}
         <Link to="/fingerprint" className="text-gold underline">以形搜形</Link>
         ，在馆藏里找形制最接近的器物。
@@ -198,7 +331,7 @@ export default function Reconstruction() {
         <Link to="/multiview" className="text-gold underline">环绕建档</Link>{" "}
         拿真实几何（多点摄影测量，慢一些）。
       </p>
-      {preload && (
+      {preload && mode !== "agentic" && (
         <div
           className={
             "mt-5 flex flex-wrap items-center justify-between gap-2 border px-4 py-3 text-sm " +
@@ -229,13 +362,73 @@ export default function Reconstruction() {
         </div>
       ) : (
         <div className="mt-6 grid gap-5 sm:mt-8 sm:gap-8 lg:grid-cols-[340px_1fr]">
+          <div className="space-y-4">
           <UploadPanel
-            loading={!!loading}
+            loading={!!loading || refining || submitting}
             onReconstruct={upload}
             mode={mode}
             onModeChange={setMode}
             hunyuanAvailable={hunyuanAvailable}
+            agentOptions={
+              <div className="space-y-2 rounded-lg border border-gold/25 bg-gold/5 p-3 text-xs text-ink-soft">
+                <label className="flex items-center justify-between gap-2">
+                  生成引擎
+                  <select value={agentEngine} disabled={loading || refining || submitting}
+                    onChange={(event) => setAgentEngine(event.target.value as AgentEngine)}
+                    className="min-w-0 rounded border border-ink/20 bg-paper px-2 py-1.5 text-ink">
+                    {ENGINE_OPTIONS.map(({ name, label }) => <option key={name} value={name}
+                      disabled={name !== "auto" && !availableEngines.includes(name)}>{label}</option>)}
+                  </select>
+                </label>
+                {offerMultiview && (
+                  <label className="flex items-center gap-2">
+                    <input type="checkbox" checked={enableMultiview} disabled={loading || refining || submitting}
+                      onChange={(event) => setEnableMultiview(event.target.checked)} className="accent-gold" />合成侧面与背面参考
+                  </label>
+                )}
+                <label className="flex items-center gap-2">
+                  <input type="checkbox" className="accent-gold" checked={flatPrior}
+                    disabled={loading || refining || submitting} onChange={(event) => setFlatPrior(event.target.checked)} />
+                  扁平器型（如抱月瓶）
+                </label>
+                <label className="flex flex-wrap items-center justify-between gap-2">
+                  器足线（距原图顶部 %）
+                  <input type="number" min={62} max={97} step={0.1} placeholder="自动" value={reflectionCut}
+                    disabled={loading || refining || submitting} onChange={(event) => setReflectionCut(event.target.value)}
+                    className="w-20 rounded border border-ink/20 bg-paper px-2 py-1 text-ink" />
+                </label>
+                <p>{cloudSelection
+                  ? (offerMultiview ? "云端引擎会处理上传照片，合成侧背视图属于推断。" : "云端引擎使用正面参考图。")
+                  : "当前可用本地引擎，支持几何质检与本地快修。"}</p>
+              </div>
+            }
           />
+          <details className="panel p-4">
+            <summary className="cursor-pointer font-medium">导入外部 3D 模型优化</summary>
+            <form className="mt-3 space-y-3 text-sm" onSubmit={(event) => {
+              event.preventDefault();
+              if (loading || refining || submitting) return;
+              const body = new FormData(event.currentTarget);
+              const model = body.get("model");
+              if (model instanceof File && model.size > 160 * 1024 ** 2) {
+                setError("GLB 文件不能超过 160 MiB。");
+                return;
+              }
+              void startTask(() => service.importModel(body));
+            }}>
+              <label className="block">GLB 模型
+                <input className="mt-1 block w-full text-xs" type="file" name="model" accept=".glb,model/gltf-binary" required disabled={loading || refining || submitting} />
+              </label>
+              <label className="block">配对原图（可选）
+                <input className="mt-1 block w-full text-xs" type="file" name="photo" accept="image/*" disabled={loading || refining || submitting} />
+              </label>
+              <label className="flex items-center gap-2">
+                <input type="checkbox" className="accent-gold" name="shapePrior" value="flat" disabled={loading || refining || submitting} />扁平器型（如抱月瓶）
+              </label>
+              <button type="submit" className="btn-gold w-full disabled:opacity-45" disabled={loading || refining || submitting}>导入并质检</button>
+            </form>
+          </details>
+          </div>
           <div className="panel relative h-[360px] overflow-hidden sm:h-[480px]">
             {loading ? (
               <div className="flex h-full flex-col items-center justify-center gap-4 p-4 sm:gap-5 sm:p-8">
@@ -295,6 +488,35 @@ export default function Reconstruction() {
             )}
           </div>
         </div>
+      )}
+      {user && history.length > 0 && (
+        <details className="panel mt-5 p-4 text-sm">
+          <summary className="cursor-pointer">智能体重建记录</summary>
+          <ul className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {history.map((item) => (
+              <li key={item.taskId}>
+                <button type="button" disabled={!!loading || refining || submitting} aria-pressed={item.taskId === currentId}
+                  onClick={() => void openHistory(item)}
+                  className="flex w-full cursor-pointer justify-between gap-2 rounded border border-ink/10 px-3 py-2 text-left hover:border-gold/50 focus-visible:outline-2 focus-visible:outline-gold disabled:cursor-default disabled:opacity-45 aria-pressed:border-gold aria-pressed:bg-gold/10">
+                  <span>{item.name} · {item.currentVersion}</span>
+                  <time className="text-xs text-ink-soft">{new Date(item.created * 1000).toLocaleDateString("zh-CN")}</time>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+      {agentData && agentId && (
+        <Fragment key={agentId}>
+          <AgentTrace data={agentData} ready={!loading && !!result} />
+          <AgentVersions data={agentData} ready={!loading && !!result}
+            selectedVersion={result?.selectedVersion ?? result?.currentVersion}
+            switching={submitting || !!refining} onSelectVersion={(version) => void selectVersion(version)}
+            deepAvailable={imageEditing && !!agentData.resolvedEngine && agentData.resolvedEngine.endsWith("_cloud")
+              && availableEngines.includes(agentData.resolvedEngine)}
+            onRefine={(instruction, refineMode, base, visualReview) => void refine(instruction, refineMode, base, visualReview)}
+            onCancel={() => { void request("/task/" + agentId, { method: "DELETE" }).catch((e) => setError(e.message)); }} />
+        </Fragment>
       )}
       {error && (
         <p role="alert" className="panel mt-5 p-5 text-red-700">
@@ -395,7 +617,9 @@ export default function Reconstruction() {
                             : "text-amber-700")
                       }
                     >
-                      {item.score.toFixed(0)}
+                      {key === "silhouette" && result?.resolvedEngine === "external-glb" && !result.purifiedImageUrl
+                        ? "未配对照片"
+                        : item.score.toFixed(0)}
                     </span>
                   </span>
                 ))}
@@ -426,6 +650,9 @@ export default function Reconstruction() {
             >
               下载完整GLB
             </a>
+            <Link to="/comparison" className="btn-ghost">
+              形态对比
+            </Link>
             <Link to="/timeline" className="btn-ghost">
               寻找历史器型
             </Link>

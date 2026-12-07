@@ -70,11 +70,40 @@ def save_reconstruction(task_id, data, owner=None):
                    (task_id, owner, json.dumps(data, ensure_ascii=False), time.time()))
 
 
+def reserve_reconstruction(task_id, data, owner):
+    with connect() as db:
+        db.execute('BEGIN IMMEDIATE')
+        active = db.execute(
+            "SELECT 1 FROM reconstructions WHERE owner_id=? AND "
+            "(json_extract(data, '$.status')='processing' OR json_extract(data, '$.refinement.status')='processing')",
+            (owner,),
+        ).fetchone()
+        if active:
+            return False
+        db.execute('INSERT INTO reconstructions VALUES(?,?,?,?)',
+                   (task_id, owner, json.dumps(data, ensure_ascii=False), data['created']))
+        return True
+
+
 def reconstruction(task_id):
     initialize()
     with connect() as db:
         row = db.execute('SELECT * FROM reconstructions WHERE id=?', (task_id,)).fetchone()
     return {'owner_id': row['owner_id'], **json.loads(row['data'])} if row else None
+
+
+def mutate_reconstruction(task_id, mutate):
+    """Update the latest task atomically, without recreating deleted tasks."""
+    with connect() as db:
+        db.execute('BEGIN IMMEDIATE')
+        row = db.execute('SELECT data FROM reconstructions WHERE id=?', (task_id,)).fetchone()
+        if row is None:
+            return None
+        data = json.loads(row['data'])
+        if mutate(data) is False:
+            return None
+        db.execute('UPDATE reconstructions SET data=? WHERE id=?', (json.dumps(data, ensure_ascii=False), task_id))
+        return data
 
 
 def delete_reconstruction(task_id):

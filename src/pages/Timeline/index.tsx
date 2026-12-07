@@ -35,7 +35,7 @@ export default function TimelinePage() {
     setMatches([]);
     request<{ matches: PersonalizedMatch[] }>("/evolution/match", {
       method: "POST",
-      body: JSON.stringify(current.recognition),
+      body: JSON.stringify({ ...current.recognition, modelUrl: current.modelUrl ?? undefined }),
       signal: controller.signal,
     })
       .then((r) => setMatches(r.matches))
@@ -43,7 +43,7 @@ export default function TimelinePage() {
         if (!controller.signal.aborted) setError(e.message);
       });
     return () => controller.abort();
-  }, [current?.id]);
+  }, [current?.id, current?.modelUrl, current?.recognition, uploaded]);
   const choices = items.filter(
     (x) => x.dynasty === activeId && (!category || x.category === category),
   );
@@ -201,9 +201,17 @@ export default function TimelinePage() {
           )}
         </>
       ) : (
-        <p className="panel mt-8 p-12 text-center">
-          {match?.emptyReason ?? "该时期暂无符合条件的器物。"}
-        </p>
+        <>
+          {uploaded && current.porcelain && (
+            <div className="panel mt-8 h-[340px] overflow-hidden sm:h-[440px]">
+              <PorcelainViewer shape={current.porcelain.shape} glaze={current.porcelain.glaze}
+                modelUrl={current.modelUrl ?? undefined} photoTexture={!!current.porcelain.textureProjection} showControls />
+            </div>
+          )}
+          <p className="panel mt-8 p-12 text-center">
+            {match?.emptyReason ?? "该时期暂无符合条件的器物。"}
+          </p>
+        </>
       )}
     </div>
   );

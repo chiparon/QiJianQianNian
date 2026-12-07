@@ -23,7 +23,7 @@ HUNYUAN_STEPS = int(os.environ.get("HUNYUAN_STEPS", "30"))
 HUNYUAN_OCTREE = int(os.environ.get("HUNYUAN_OCTREE", "256"))
 
 # 生成产物目录
-OUTPUT_DIR = os.path.join(BASE_DIR, "outputs")
+OUTPUT_DIR = os.environ.get("QJQN_OUTPUT_DIR", os.path.join(BASE_DIR, "outputs"))
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 os.environ.setdefault('HF_HOME',os.path.join(BASE_DIR,'cache','huggingface'))
 os.environ.setdefault('U2NET_HOME',os.path.join(BASE_DIR,'cache','rembg'))

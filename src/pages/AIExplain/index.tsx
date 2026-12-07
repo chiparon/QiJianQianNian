@@ -54,7 +54,7 @@ export default function AIExplain() {
             </select>
           )}
           <ArtifactExplanation
-            key={porcelain.id}
+            key={uploaded ? `${porcelain.id}/${current?.version ?? ''}` : porcelain.id}
             porcelain={porcelain}
             modelUrl={
               uploaded

@@ -1,11 +1,13 @@
-# -*- coding: utf-8 -*-
-import sys
+"""Manual smoke check for the optional Hunyuan3D shape dependency."""
 
-ROOT = r"D:\软创赛\QiJianQianNian\backend\cache\Hunyuan3D-2-main"
-sys.path.insert(0, ROOT)
 
-from hy3dgen.shapegen import Hunyuan3DDiTFlowMatchingPipeline  # noqa
-from hy3dgen.rembg import BackgroundRemover  # noqa
+def main():
+    from app import hunyuan_engine
+    from hy3dgen.shapegen import Hunyuan3DDiTFlowMatchingPipeline
 
-print("形状管线导入 OK")
-print("Pipeline:", Hunyuan3DDiTFlowMatchingPipeline.__name__)
+    print('形状管线导入 OK', Hunyuan3DDiTFlowMatchingPipeline.__name__)
+    print('本地权重就绪', hunyuan_engine.is_available())
+
+
+if __name__ == '__main__':
+    main()

@@ -5,7 +5,6 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from app.triposr_engine import reconstruct  # noqa: E402
 from app.uncertainty import (  # noqa: E402
     build_report,
     compute_coarse_shape,
@@ -16,26 +15,34 @@ from app.uncertainty import (  # noqa: E402
     vertex_uncertainty,
 )
 
-with open("test_input.png", "rb") as f:
-    image_bytes = f.read()
+def main():
+    from app.triposr_engine import reconstruct
 
-t0 = time.time()
-print("[1/4] TripoSR 推理中（CPU，可能需要 1-3 分钟）…")
-mesh = reconstruct(image_bytes)
-print(f"[2/4] 重建完成：vertices={len(mesh.vertices)} faces={len(mesh.faces)}")
+    sample = os.path.join(os.path.dirname(__file__), "data", "images", "cma-111799.jpg")
+    with open(sample, "rb") as f:
+        image_bytes = f.read()
 
-mesh = orient_upright(mesh)
-mesh = normalize_mesh(mesh, 30.0)
-unc = vertex_uncertainty(mesh)
-mesh = enhance_colors(mesh, unc)
-hm = make_heatmap_mesh(mesh, unc)
-report = build_report(mesh, unc, (time.time() - t0) * 1000)
-shape = compute_coarse_shape(mesh)
+    t0 = time.time()
+    print("[1/4] TripoSR 推理中（CPU，可能需要 1-3 分钟）…")
+    mesh = reconstruct(image_bytes)
+    print(f"[2/4] 重建完成：vertices={len(mesh.vertices)} faces={len(mesh.faces)}")
 
-os.makedirs("outputs", exist_ok=True)
-mesh.export("outputs/test.glb")
-hm.export("outputs/test.heatmap.glb")
+    mesh = orient_upright(mesh)
+    mesh = normalize_mesh(mesh, 30.0)
+    unc = vertex_uncertainty(mesh)
+    mesh = enhance_colors(mesh, unc)
+    hm = make_heatmap_mesh(mesh, unc)
+    report = build_report(mesh, unc, (time.time() - t0) * 1000)
+    shape = compute_coarse_shape(mesh)
 
-print("[3/4] 已导出 outputs/test.glb 与 outputs/test.heatmap.glb")
-print("[4/4] report:", report)
-print("shape 前 5 点:", shape[:5])
+    os.makedirs("outputs", exist_ok=True)
+    mesh.export("outputs/test.glb")
+    hm.export("outputs/test.heatmap.glb")
+
+    print("[3/4] 已导出 outputs/test.glb 与 outputs/test.heatmap.glb")
+    print("[4/4] report:", report)
+    print("shape 前 5 点:", shape[:5])
+
+
+if __name__ == "__main__":
+    main()

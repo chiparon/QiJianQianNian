@@ -44,15 +44,20 @@ def model_status():
         return {**_state, "device": _device or selected_device()}
 
 
-def _local_weights_ready() -> bool:
-    """Avoid Hugging Face network probes once the complete official snapshot exists."""
+def _local_model_dir() -> Path | None:
+    """Locate usable weights even if the Hub client was imported before HF_HOME was set."""
     hub = Path(os.environ.get("HF_HOME", Path(config.BASE_DIR) / "cache" / "huggingface")) / "hub"
-    snapshots = hub / "models--stabilityai--TripoSR" / "snapshots"
-    return any(
-        (snapshot / config.CONFIG_NAME).is_file()
-        and (snapshot / config.WEIGHT_NAME).stat().st_size > 1_000_000_000
-        for snapshot in snapshots.glob("*")
-    ) if snapshots.is_dir() else False
+    roots = (Path(os.environ.get("HF_HUB_CACHE", hub)), hub)
+    for root in dict.fromkeys(roots):
+        repository = root / "models--stabilityai--TripoSR"
+        snapshots = repository / "snapshots"
+        reference = repository / "refs" / "main"
+        preferred = reference.read_text(encoding="utf-8").strip() if reference.is_file() else None
+        for snapshot in sorted(snapshots.glob("*"), key=lambda path: path.name != preferred):
+            weight = snapshot / config.WEIGHT_NAME
+            if (snapshot / config.CONFIG_NAME).is_file() and weight.is_file() and weight.stat().st_size > 1_000_000_000:
+                return snapshot
+    return None
 
 
 @contextmanager
@@ -94,15 +99,15 @@ def get_model():
         _ready.clear()
         _set_state("loading", "导入 TripoSR 运行库", 8)
         try:
-            if _local_weights_ready():
-                os.environ["HF_HUB_OFFLINE"] = "1"
+            snapshot = _local_model_dir()
+            if snapshot is not None:
                 _set_state("loading", "使用本地 TripoSR 权重缓存", 9)
             from tsr.system import TSR  # noqa: WPS433
             _set_state("loading", "下载/读取权重并构建网络", 10)
             device = selected_device()
             with _skip_parameter_initialization():
                 model = TSR.from_pretrained(
-                    config.MODEL_ID,
+                    str(snapshot) if snapshot is not None else config.MODEL_ID,
                     config_name=config.CONFIG_NAME,
                     weight_name=config.WEIGHT_NAME,
                 )

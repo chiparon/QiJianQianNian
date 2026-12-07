@@ -15,6 +15,8 @@ function context(p: Porcelain) {
             visibleFeatures: p.formFeatures,
             decoration: p.decorationFeatures,
             category: p.category,
+            modelUrl: p.modelUrl,
+            modelMeasurements: p.params,
           })
         : '',
   }
@@ -33,7 +35,7 @@ export function fetchPartExplanation(
 export interface ExplainAllResult {
   parts: Record<string, AIAnswer>
   cached: boolean
-  source: 'preset' | 'model'
+  source: 'preset' | 'model' | 'geometry'
 }
 /** 一次取回这件器物的全部部位讲解：馆藏命中预置文件，上传器物只调用一次模型。 */
 export function fetchAllPartExplanations(
@@ -43,7 +45,8 @@ export function fetchAllPartExplanations(
   const features = [...(p.formFeatures ?? []), ...(p.decorationFeatures ?? [])]
   const context =
     p.dynasty === 'unknown'
-      ? [...features, p.summary, p.description].filter(Boolean).join('；')
+      ? [...features, p.summary, p.description,
+          `归一化网格测量（通高30）：口径 ${p.params.mouthDiameter.toFixed(1)}、腹径 ${p.params.maxBellyDiameter.toFixed(1)}、足径 ${p.params.footDiameter.toFixed(1)}`].filter(Boolean).join('；').slice(0, 3000)
       : ''
   return request('/explain/all', {
     method: 'POST',
@@ -51,6 +54,7 @@ export function fetchAllPartExplanations(
       porcelainId: p.id,
       name: p.name,
       category: p.category,
+      modelUrl: p.dynasty === 'unknown' && p.modelUrl?.startsWith('/files/') ? p.modelUrl : undefined,
       context,
     }),
     signal,

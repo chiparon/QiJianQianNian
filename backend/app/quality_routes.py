@@ -14,7 +14,7 @@ from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
 
 from . import storage
-from .morphology_routes import authorize_model, local_model_path
+from .morphology_routes import authorize_model, uploaded_model_ref
 from .quality import FACE_HARD_MAX, FACE_IDEAL, ITEM_LABELS, WEIGHTS
 
 router = APIRouter(prefix="/api/quality", tags=["重建质量"])
@@ -108,7 +108,7 @@ def compute(payload: QualityRequest, request: Request):
     if bool(payload.modelUrl) == bool(payload.taskId):
         raise HTTPException(422, "请提供 modelUrl 或 taskId 中的一项")
     authorize_model(payload.modelUrl, request)
-    task_id = payload.taskId or local_model_path(payload.modelUrl).stem
+    task_id, variant = (payload.taskId, None) if payload.taskId else uploaded_model_ref(payload.modelUrl)
     task = storage.reconstruction(task_id)
     if not task:
         raise HTTPException(404, "找不到这次重建记录")
@@ -122,6 +122,8 @@ def compute(payload: QualityRequest, request: Request):
     if task.get("status") != "success":
         raise HTTPException(422, "这次重建尚未成功完成，无法评分")
     stored = task.get("quality") or task.get("porcelain", {}).get("quality")
+    if variant and variant != 'mesh':
+        stored = next((v['quality'] for v in task.get('versions', []) if v['id'] == variant), None)
     if stored:
         return {**stored, "source": "cached", "taskId": task_id}
     raise HTTPException(422, "这次重建早于质量评分上线，请重新重建后再查看")

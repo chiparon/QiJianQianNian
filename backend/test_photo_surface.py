@@ -3,6 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 import numpy as np
+import trimesh
 from PIL import Image
 from pygltflib import GLTF2
 from app.photo_surface import photo_surface,profile_mesh,apply_photo_texture,export_photo_model
@@ -96,6 +97,20 @@ class PhotoSurfaceTests(unittest.TestCase):
         self.assertGreater(np.count_nonzero(flank < 40), 10)
         self.assertGreater(np.count_nonzero(flank > 195), 10)
         np.testing.assert_allclose(atlas[360, 0], atlas[360, 360], atol=4)
+
+    def test_local_wrapped_atlas_avoids_wide_golden_fringe(self):
+        mask = np.zeros((170, 480), dtype=bool)
+        mask[12:158, 20:460] = True
+        pixels = np.full((170, 480, 3), [208, 159, 18], np.uint8)
+        pixels[18:152, 26:454] = [55, 78, 140]
+        surface = FrontSurface(Image.fromarray(pixels), mask)
+        mesh = profile_mesh([[surface.width / 2, y] for y in (0, 15, 30)], segments=96)
+        wrapped = surface.texture(mesh)
+        atlas = np.asarray(wrapped.visual.material.baseColorTexture)
+        flank = atlas[256:768, 200:315].astype(int)
+        self.assertGreater(np.mean(flank[..., 2] > flank[..., 0]), .99)
+        uv = wrapped.visual.uv[wrapped.faces]
+        self.assertLess(np.ptp(uv[..., 0], axis=1).max(), .5)
 
     def test_catalog_open_mouth_has_distinct_lip_and_deep_floor(self):
         image, mask = self.fixture()
@@ -241,6 +256,7 @@ class PhotoSurfaceTests(unittest.TestCase):
         mask[24:38, 6:28] = True
         pixels = np.zeros((*mask.shape, 3), dtype=np.uint8)
         pixels[mask] = [20, 150, 40]
+        pixels[24:38, 6:28] = [52, 62, 190]
         surface = FrontSurface(Image.fromarray(pixels), mask)
         mesh = surface.build_mesh()
 
@@ -251,9 +267,15 @@ class PhotoSurfaceTests(unittest.TestCase):
         spout = x[(y > 20) & (y < 23)]
         self.assertAlmostEqual(cap.min() - spout.min(), 8.1, delta=.25)
         self.assertAlmostEqual(cap.max(), spout.max(), delta=.05)
-        u, v = surface.texture(mesh).visual.uv.T
-        np.testing.assert_allclose(u, np.clip(x / surface.width + .5, 0, 1))
-        np.testing.assert_allclose(v, y / 30, atol=1e-6)
+        textured = surface.texture(mesh)
+        np.testing.assert_allclose(textured.vertices[:len(mesh.vertices)], mesh.vertices)
+        np.testing.assert_allclose(textured.visual.uv[:, 1], textured.vertices[:, 1] / 30, atol=1e-6)
+        flank = np.abs(textured.face_normals[:, 1]) < .7
+        self.assertLess(np.ptp(textured.visual.uv[textured.faces[flank], 0], axis=1).max(), .5)
+        vertices = textured.vertices
+        protrusion = (vertices[:, 0] < cap.min() - 4) & (vertices[:, 1] > 19) & (vertices[:, 1] < 24)
+        colors = trimesh.visual.color.uv_to_color(textured.visual.uv[protrusion], textured.visual.material.baseColorTexture)
+        self.assertGreater(np.mean(colors[:, 2] > colors[:, 1]), .8)
 
     def test_quick_mesh_photo_alignment_keeps_original_depth_and_topology(self):
         mask = np.zeros((96, 104), dtype=bool)

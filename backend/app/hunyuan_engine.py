@@ -127,8 +127,11 @@ def reconstruct(image_bytes: bytes, progress=lambda stage, value: None):
     pipeline = get_pipeline()
 
     progress("图像分割", 35)
-    image = Image.open(BytesIO(image_bytes)).convert("RGB")
-    cut = _remove_background(image)
+    with Image.open(BytesIO(image_bytes)) as image:
+        if 'A' in image.getbands() and image.getchannel('A').getextrema()[0] < 255:
+            cut = image.convert('RGBA')
+        else:
+            cut = _remove_background(image.convert('RGB'))
 
     progress("三维结构推理", 55)
     t0 = __import__("time").time()

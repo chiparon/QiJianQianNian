@@ -106,11 +106,19 @@ def _target_fingerprint(payload: FingerprintRequest, request: Request):
     authorize_model(payload.modelUrl, request)
     if payload.modelUrl:
         # 重建时已经算好指纹，直接取用：口径与评估脚本一致，也省去再加载大网格。
-        from .morphology_routes import local_model_path
+        from .morphology_routes import uploaded_model_ref
 
-        task = storage.reconstruction(local_model_path(payload.modelUrl).stem)
-        stored = (task or {}).get("porcelain", {}).get("fingerprint")
-        params = (task or {}).get("porcelain", {}).get("params")
+        task_id, variant = uploaded_model_ref(payload.modelUrl)
+        task = storage.reconstruction(task_id) or {}
+        porcelain = task.get("porcelain", {}) if variant in ('mesh', task.get('currentVersion')) else {}
+        if not porcelain and (record := next((item for item in task.get('versions', []) if item['id'] == variant), None)):
+            from .agent_pipeline import version_geometry
+            try:
+                porcelain = version_geometry(task, record)
+            except FileNotFoundError:
+                raise HTTPException(404, '模型版本文件不存在') from None
+        stored = porcelain.get("fingerprint")
+        params = porcelain.get("params")
         if stored and params:
             return stored, params
     measurement = measure(payload.artifactId, payload.modelUrl)

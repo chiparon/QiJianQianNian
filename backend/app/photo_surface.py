@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 import trimesh
 from PIL import Image
-from scipy.ndimage import binary_closing, binary_fill_holes, label, map_coordinates
+from scipy.ndimage import binary_closing, binary_fill_holes, gaussian_filter, label, map_coordinates
 
 from . import config
 from .foreground import remove_background
@@ -25,7 +25,74 @@ def segment_photo(image, *, keep_openings=False):
     return regions == np.argmax(sizes)
 
 
-def photo_surface(image, mask=None, size=1536):
+def inspect_glaze(crop, mask):
+    """Measure a low-chroma glaze, directional lighting, and a visible dark opening."""
+    height, width = mask.shape
+    y, x = np.indices(mask.shape)
+    light = crop @ np.array([.2126, .7152, .0722])
+    chroma = np.ptp(crop, axis=2)
+    body = mask & (y > .22 * height) & (y < .79 * height)
+    if body.sum() < 60:
+        return {'lowTexture': False, 'sideShadow': False, 'opening': np.zeros_like(mask), 'light': light}
+    low, median, high = np.quantile(light[body], [.15, .5, .78])
+    mono = np.quantile(chroma[body], .92) < 25 and high >= 115
+    left = body & (x > .12 * width) & (x < .42 * width)
+    right = body & (x > .58 * width) & (x < .88 * width)
+    side = left.any() and right.any() and abs(np.median(light[left]) - np.median(light[right])) > 18
+    shade = mono and (side or high - low > 39)
+    opening = np.zeros_like(mask)
+    if mono:
+        dark = mask & (y < .215 * height) & (x > .13 * width) & (x < .87 * width)
+        regions, count = label(binary_closing(dark & (light < min(115, high * .60)), iterations=2))
+        for index in range(1, count + 1):
+            ry, rx = np.where(regions == index)
+            if len(rx) < height * width * .003:
+                continue
+            span_x, span_y = np.ptp(rx), np.ptp(ry)
+            if (.18 * width < span_x < .70 * width and .022 * height < span_y < .16 * height
+                    and span_x > 2.2 * span_y and abs(rx.mean() / width - .5) < .12
+                    and ry.mean() < .137 * height and np.median(light[ry, rx]) < .66 * median):
+                opening = regions == index
+                break
+    return {'lowTexture': bool(mono), 'sideShadow': bool(shade), 'opening': opening, 'light': light,
+            'target': float(high), 'rightShadow': bool(left.any() and right.any() and np.median(light[right]) < np.median(light[left]))}
+
+
+def balance_glaze(crop, mask, safe, info):
+    """Replace contaminated side pixels and compensate diffuse shade without blurring relief."""
+    light, opening = info['light'], info['opening']
+    height, width = mask.shape
+    safe = safe & ~opening
+    clean = safe.copy()
+    for y, row in enumerate(mask):
+        edges = np.flatnonzero(np.diff(np.r_[False, row, False]))
+        for left, right in edges.reshape(-1, 2):
+            span = right - left
+            if span < 18:
+                continue
+            core = np.median(light[y, left + span // 3:right - span // 3])
+            window = max(2, round(span * .13))
+            for edge in (slice(left, left + window), slice(right - window, right)):
+                clean[y, edge] &= light[y, edge] >= core - max(19, core * .18)
+    # Estimate the illumination only from glaze pixels. Do not borrow the dark cavity or background.
+    sigma = (max(3, height * .056), max(3, width * .069))
+    weights = gaussian_filter(clean.astype(float), sigma)
+    field = gaussian_filter(np.where(clean, light, 0), sigma) / np.maximum(weights, 1e-5)
+    offset = np.clip(info['target'] - field, 0, 145) * (.84 if info['sideShadow'] else .26)
+    corrected = np.clip(crop.astype(float) + offset[:, :, None], 0, 255)
+    if opening.any():
+        # The dark opening is exterior UV's excluded source, regardless of the inferred mesh depth.
+        y_open, x_open = np.where(opening)
+        rim_rows = slice(min(height - 1, y_open.max() + 3), min(height, y_open.max() + max(9, height // 12)))
+        rim_columns = slice(x_open.min(), x_open.max() + 1)
+        band = corrected[rim_rows, rim_columns][clean[rim_rows, rim_columns]]
+        fallback = np.median(band, axis=0) if len(band) else np.median(corrected[clean], axis=0)
+        corrected[opening] = fallback
+        clean |= opening
+    return corrected, clean
+
+
+def photo_surface(image, mask=None, size=1536, *, neutral_glaze=False):
     """纹理u=0/1对应正面中心，v=1对应器口；背面关于z=0平面镜像。"""
     image = image.convert('RGB')
     image.thumbnail((1024,1536))
@@ -64,14 +131,20 @@ def photo_surface(image, mask=None, size=1536):
             for channel in np.moveaxis(pixels, -1, 0)
         ], axis=-1)
 
-    sampled = sample_photo(np.sin(angle))
+    angles = np.sin(angle)
+    if neutral_glaze:
+        # The unseen flanks use the same height band with sampling kept inside the observed glaze.
+        safe = np.clip((np.abs(angles) - .50) / .50, 0, 1)
+        sampled = sample_photo(angles * (1 - .49 * safe**2))
+    else:
+        sampled = sample_photo(angles)
     for direction, middle in [(1, np.pi / 2), (-1, 3 * np.pi / 2)]:
         offset = (angle - middle) / np.radians(32)
         band = np.abs(offset) < 1
         local = offset[band]
         # Carry one continuous strip of the nearby motif across each seam.
         # Feather its edges into the original projection on both sides.
-        neighbor = sample_photo(direction * (.79 + .105 * local))
+        neighbor = sample_photo(direction * (.50 + .05 * local if neutral_glaze else .79 + .105 * local))
         taper = np.clip((1 - np.abs(local)) / .8, 0, 1)
         weight = (taper * taper * (3 - 2 * taper))[None, :, None]
         sampled[:, band] += (neighbor - sampled[:, band]) * weight
@@ -130,6 +203,85 @@ def attach_photo_texture(mesh, atlas, uv):
         baseColorFactor=[1.,1.,1.,1.],metallicFactor=0.,roughnessFactor=.9,doubleSided=True)
     mesh.visual=trimesh.visual.texture.TextureVisuals(uv=uv,material=material)
     return mesh
+
+
+def sample_mesh_colors(mesh, points, faces):
+    """Read base color at mesh samples, including interpolated cavity vertex colors."""
+    visual = mesh.visual
+    material = getattr(visual, 'material', None)
+    triangles = mesh.faces[faces]
+    if visual.kind == 'vertex':
+        weights = trimesh.triangles.points_to_barycentric(mesh.vertices[triangles], points)
+        return np.einsum('nv,nvi->ni', weights, visual.vertex_colors[triangles, :3])
+    if material is None:
+        if visual.kind == 'face':
+            return visual.face_colors[faces, :3]
+        return np.broadcast_to([210, 201, 181], (len(points), 3))
+    uv = getattr(visual, 'uv', None)
+    texture = getattr(material, 'baseColorTexture', None)
+    if texture is None:
+        texture = getattr(material, 'image', None)
+    if texture is not None and uv is not None and len(uv) == len(mesh.vertices):
+        weights = trimesh.triangles.points_to_barycentric(mesh.vertices[triangles], points)
+        sample_uv = np.einsum('nvi,nv->ni', uv[triangles], weights)
+        colors = trimesh.visual.color.uv_to_color(sample_uv, texture)[:, :3]
+        factor = getattr(material, 'baseColorFactor', None)
+        if getattr(material, 'baseColorTexture', None) is not None and factor is not None:
+            multiplier = trimesh.visual.color.to_float(factor[:3])
+            if not np.all(multiplier == 1):
+                linear = trimesh.visual.color.srgb_to_linear(colors)
+                colors = trimesh.visual.color.linear_to_srgb(linear * multiplier) * 255
+        return colors
+    return np.broadcast_to(material.main_color[:3], (len(points), 3))
+
+
+def glaze_cavity(scene, mouth):
+    """Split off inner faces so the existing outer UVs and image maps remain intact."""
+    from .mouth_cavity import cavity_faces, geometry_parts
+
+    parts = geometry_parts(scene)
+    selections = [(part, cavity_faces(part, mouth)) for part in parts]
+    samples = []
+    for part, inner in selections:
+        centers = part.triangles_center
+        radius = np.linalg.norm((centers[:, [0, 2]] - mouth.center) / mouth.outer, axis=1)
+        lip = np.flatnonzero(~inner & (centers[:, 1] >= mouth.rim - .045 * mouth.height) & (radius > .74) & (radius < 1.14))
+        if len(lip):
+            lip = lip[::max(1, len(lip) // 2500)]
+            samples.append(sample_mesh_colors(part, centers[lip], lip))
+    color = np.array([236., 232., 222.])
+    if samples:
+        rgb = np.vstack(samples)
+        light = rgb.mean(axis=1)
+        porcelain = (np.ptp(rgb, axis=1) < 55) & (light > np.quantile(light, .55))
+        if porcelain.any():
+            sample = np.median(rgb[porcelain], axis=0)
+            color = np.maximum(.35 * color + .65 * (.36 * sample + .64 * sample.mean()), 214.)
+
+    result = []
+    for part, inner in selections:
+        if not inner.any():
+            result.append(part)
+            continue
+        outer = part.submesh([np.flatnonzero(~inner)], append=True, repair=False) if (~inner).any() else None
+        if outer is not None:
+            result.append(outer)
+        inside = part.submesh([np.flatnonzero(inner)], append=True, repair=False)
+        scale = np.clip((mouth.rim - inside.vertices[:, 1]) / max(mouth.rim - mouth.floor, .01), 0, 1)
+        smooth = scale**2 * (3 - 2 * scale)
+        shade = 1 - .18 * smooth
+        rgba = np.column_stack([shade[:, None] * color[None, :], np.full(len(scale), 255)]).round().astype(np.uint8)
+        material = trimesh.visual.material.PBRMaterial(
+            name='Interior glaze',
+            baseColorFactor=[1., 1., 1., 1.],
+            metallicFactor=0.,
+            roughnessFactor=.45,
+            doubleSided=True,
+        )
+        inside.visual = trimesh.visual.ColorVisuals(mesh=inside, vertex_colors=rgba)
+        inside.visual.material = material
+        result.append(inside)
+    return trimesh.Scene(result)
 
 
 def export_photo_model(mesh,path):

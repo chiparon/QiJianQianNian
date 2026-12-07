@@ -4,9 +4,17 @@ import json
 import os
 from pathlib import Path
 from urllib import error, request
+from urllib.parse import urlsplit
 
 
 def load_environment():
+    if os.getenv('QJQN_OFFLINE_DEMO') == '1':
+        for name in (
+            'TOKENHUB_API_KEY', 'TENCENTCLOUD_SECRET_ID', 'TENCENTCLOUD_SECRET_KEY',
+            'TRIPO_API_KEY', 'GEMINI_API_KEY', 'ATRIA_API_KEY', 'HF_TOKEN', 'HUGGING_FACE_HUB_TOKEN',
+        ):
+            os.environ.pop(name, None)
+        return
     path = Path(__file__).resolve().parents[1] / '.env'
     if path.exists():
         for line in path.read_text(encoding='utf-8-sig').splitlines():
@@ -25,6 +33,12 @@ class ProviderError(RuntimeError):
 
 class ProviderNotConfigured(ProviderError):
     pass
+
+
+class ProviderHTTPError(ProviderError):
+    def __init__(self, status_code, message):
+        super().__init__(message)
+        self.status_code = status_code
 
 
 class NoRedirect(request.HTTPRedirectHandler):
@@ -46,13 +60,13 @@ def post_json(url, body, headers, secret, timeout=180):
     except error.HTTPError as exc:
         with exc:
             if exc.code == 405:
-                raise ProviderError('模型服务返回 405。请核对模型服务的 API 地址。') from None
+                raise ProviderHTTPError(exc.code, '模型服务返回 405。请核对模型服务的 API 地址。') from None
             message = ''
             content_type = exc.headers.get_content_type() if exc.headers else ''
             if content_type == 'application/json' or content_type.endswith('+json'):
                 message = exc.read(4096).decode('utf-8', errors='replace').replace(secret, '[redacted]')
         detail = f'：{message[:240]}' if message else ''
-        raise ProviderError(f'模型服务返回 {exc.code}{detail}') from None
+        raise ProviderHTTPError(exc.code, f'模型服务返回 {exc.code}{detail}') from None
     except (error.URLError, TimeoutError, OSError) as exc:
         raise ProviderError(f'模型服务连接失败：{str(exc).replace(secret, "[redacted]")[:200]}') from None
     except (ValueError, KeyError, IndexError):
@@ -74,11 +88,27 @@ def parse_object(text):
     return result
 
 
+def _local_chat_config():
+    if os.getenv('QJQN_OFFLINE_DEMO') != '1':
+        return None
+    url = os.getenv('QJQN_LOCAL_VISION_URL', '')
+    model = os.getenv('QJQN_LOCAL_VISION_MODEL', '').strip()
+    parsed = urlsplit(url)
+    if (model and parsed.scheme == 'http' and parsed.hostname == '127.0.0.1' and parsed.path.rstrip('/') == '/v1'
+            and not (parsed.username or parsed.password or parsed.query or parsed.fragment)):
+        return url.rstrip('/'), model
+    return None
+
+
 def _chat_completion(messages, max_tokens, empty_response_error):
-    key = os.environ.get('ATRIA_API_KEY', '')
-    base = os.environ.get('ATRIA_BASE_URL', 'https://api.atria-asi.ai/v1').rstrip('/')
+    local = _local_chat_config()
+    if os.getenv('QJQN_OFFLINE_DEMO') == '1' and local is None:
+        raise ProviderNotConfigured('本地视觉服务未配置')
+    base, model = local or (os.environ.get('ATRIA_BASE_URL', 'https://api.atria-asi.ai/v1').rstrip('/'),
+                            os.environ.get('ATRIA_MODEL', 'Atria-Dawn-Preview'))
+    key = 'local-only' if local else os.environ.get('ATRIA_API_KEY', '')
     body = {
-        'model': os.environ.get('ATRIA_MODEL', 'Atria-Dawn-Preview'),
+        'model': model,
         'messages': messages, 'max_completion_tokens': max_tokens,
     }
     reasoning_effort = os.environ.get('ATRIA_REASONING_EFFORT', '').strip()
@@ -110,7 +140,7 @@ def _uses_chat_vision():
 
 def vision_completion(image_bytes, mime_type, prompt):
     encoded_image = base64.b64encode(image_bytes).decode('ascii')
-    if _uses_chat_vision():
+    if _local_chat_config() or _uses_chat_vision():
         content = [
             {'type': 'text', 'text': prompt + '\n仅返回 JSON 对象。'},
             {'type': 'image_url', 'image_url': {'url': f'data:{mime_type};base64,{encoded_image}'}},
@@ -137,12 +167,19 @@ def vision_completion(image_bytes, mime_type, prompt):
 
 
 def provider_status():
+    if os.getenv('QJQN_OFFLINE_DEMO') == '1':
+        local = _local_chat_config()
+        return {'textConfigured': bool(local), 'visionConfigured': bool(local),
+                'visionLocal': bool(local),
+                'textModel': local[1] if local else None, 'visionModel': local[1] if local else None}
     text_configured = bool(os.environ.get('ATRIA_API_KEY'))
     text_model = os.environ.get('ATRIA_MODEL', 'Atria-Dawn-Preview')
     chat_vision = _uses_chat_vision()
+    vision_base = os.environ.get('ATRIA_BASE_URL' if chat_vision else 'GOOGLE_GEMINI_BASE_URL', '')
     return {
         'textConfigured': text_configured,
         'visionConfigured': text_configured if chat_vision else bool(os.environ.get('GEMINI_API_KEY')),
+        'visionLocal': urlsplit(vision_base).hostname in {'localhost', '127.0.0.1', '::1'},
         'textModel': text_model,
         'visionModel': text_model if chat_vision else os.environ.get('GEMINI_MODEL', 'gemini-3.8-flash'),
     }

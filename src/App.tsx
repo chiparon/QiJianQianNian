@@ -1,4 +1,5 @@
-import { Route, Routes, Outlet } from "react-router-dom";
+import { useLayoutEffect } from "react";
+import { Route, Routes, Outlet, useLocation, useNavigationType } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import { PorcelainModelManagerProvider } from "./stores/PorcelainModelManager";
 import Home from "./pages/Home";
@@ -17,6 +18,11 @@ import Learning from "./pages/Learning";
 import { AuthProvider, CatalogProvider } from "./stores/Platform";
 
 function Layout() {
+  const { pathname } = useLocation();
+  const navigation = useNavigationType();
+  useLayoutEffect(() => {
+    if (navigation === "PUSH") window.scrollTo(0, 0);
+  }, [pathname, navigation]);
   return (
     <div className="flex min-h-full flex-col">
       <Navbar />

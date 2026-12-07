@@ -3,6 +3,7 @@ import hashlib
 import hmac
 import io
 import json
+import os
 import re
 import secrets
 import time
@@ -134,11 +135,19 @@ def dynasty_artifact(dynasty: str):
 class MatchRequest(BaseModel):
     category: str = Field(max_length=80)
     features: list[str] = Field(default_factory=list,max_length=20)
+    modelUrl: str | None = None
 
 
 @router.post('/evolution/match')
-def evolution_match(payload: MatchRequest):
+def evolution_match(payload: MatchRequest, request: Request):
     ranked = retrieve(' '.join([payload.category,*payload.features]),category=payload.category,limit=100)
+    if payload.modelUrl:
+        from .fingerprint_routes import FingerprintRequest, _target_fingerprint, ensure_index
+
+        query, _ = _target_fingerprint(FingerprintRequest(modelUrl=payload.modelUrl), request)
+        index, weight, _ = ensure_index()
+        ranks = {item['id']: position for position, item in enumerate(index.search(query['vector'], top=len(index.entries), weight=weight))}
+        ranked.sort(key=lambda item: ranks.get(item['id'], len(ranks)))
     matches = []
     for pid,name,_ in PERIODS:
         same = [x for x in ranked if x['dynasty']==pid and x.get('category')==payload.category]
@@ -255,6 +264,7 @@ _UPLOAD_EXPLAIN = {}
 
 class ExplainAllRequest(BaseModel):
     porcelainId: str | None = None
+    modelUrl: str | None = None
     name: str = Field(default='', max_length=120)
     category: str | None = None
     context: str = Field(default='', max_length=3000)
@@ -294,15 +304,37 @@ def explain_parts_for_upload(porcelain_id, name, category, context):
 
 
 @router.post('/explain/all')
-def explain_all(payload: ExplainAllRequest):
+def explain_all(payload: ExplainAllRequest, request: Request):
     """一次拿到一件器物的全部部位讲解：馆藏读预置，上传器物只调一次模型。"""
     parts = preset_parts(payload.porcelainId) if payload.porcelainId else None
     if parts:
         return {'parts': parts, 'cached': True, 'source': 'preset'}
-    if payload.porcelainId and payload.porcelainId in _UPLOAD_EXPLAIN:
-        return {'parts': _UPLOAD_EXPLAIN[payload.porcelainId], 'cached': True, 'source': 'model'}
+    cache_key = payload.porcelainId
+    if payload.modelUrl:
+        from .agent_pipeline import select_model_version
+        from .morphology_routes import authorize_model, uploaded_model_ref
+
+        authorize_model(payload.modelUrl, request)
+        task_id, variant = uploaded_model_ref(payload.modelUrl)
+        task = storage.reconstruction(task_id)
+        selected = select_model_version(task, variant) if variant != 'mesh' else task
+        description = selected['porcelain']
+        cache_key = f'{task_id}:{variant}'
+        if os.getenv('QJQN_OFFLINE_DEMO') == '1':
+            params = description['params']
+            notes = {
+                'mouth': f"所选网格的归一化口径约为 {params['mouthDiameter']:.1f}。",
+                'neck': '可拖动模型观察颈口和肩部的衔接轮廓。',
+                'body': f"所选网格的最大腹径约为 {params['maxBellyDiameter']:.1f}（归一化通高 30）。",
+                'foot': f"所选网格的归一化足径约为 {params['footDiameter']:.1f}，背面和器底由模型推断。",
+                'decoration': '、'.join(description.get('decorationFeatures', [])) or '请从正面照片观察可见纹饰。',
+            }
+            return {'parts': {part: {'formDescription': note, 'sources': []} for part, note in notes.items()},
+                    'cached': False, 'source': 'geometry'}
+    if cache_key and cache_key in _UPLOAD_EXPLAIN:
+        return {'parts': _UPLOAD_EXPLAIN[cache_key], 'cached': True, 'source': 'model'}
     try:
-        parts = explain_parts_for_upload(payload.porcelainId, payload.name, payload.category, payload.context)
+        parts = explain_parts_for_upload(cache_key, payload.name, payload.category, payload.context)
     except ProviderError as exc:
         raise HTTPException(422 if '缺少图像观察' in str(exc) else 502, str(exc)) from None
     return {'parts': parts, 'cached': False, 'source': 'model'}

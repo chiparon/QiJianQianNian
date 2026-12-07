@@ -31,9 +31,10 @@ export function PorcelainModelManagerProvider({
     let alive = true
     setValue(null)
     if (key) {
-      const id = localStorage.getItem(key)
+      const stored = localStorage.getItem(key)
+      const [id, version] = stored?.split(':', 2) ?? []
       if (id)
-        PorcelainReconstructionService.getModel(id)
+        PorcelainReconstructionService.getModel(id, version)
           .then((m) => {
             if (alive) setValue(asCurrent(m))
           })
@@ -46,7 +47,7 @@ export function PorcelainModelManagerProvider({
   const setCurrent = useCallback(
     (c: CurrentPorcelain) => {
       setValue(c)
-      if (key && c.source === 'uploaded') localStorage.setItem(key, c.id)
+      if (key && c.source === 'uploaded') localStorage.setItem(key, c.version ? `${c.id}:${c.version}` : c.id)
     },
     [key],
   )

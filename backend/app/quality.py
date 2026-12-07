@@ -82,7 +82,7 @@ def silhouette_iou(mesh: trimesh.Trimesh, mask: np.ndarray, width: float) -> tup
     offset = (canvas_w - target_w) // 2
 
     sample_count = min(max(canvas_w * target_h * 8, 60_000), 400_000)
-    points, _ = trimesh.sample.sample_surface(mesh, sample_count)
+    points, _ = trimesh.sample.sample_surface(mesh, sample_count, seed=42)
     px = np.clip(
         (points[:, 0] / width * (target_w - 1) + offset + target_w / 2).astype(int),
         0, canvas_w - 1,
@@ -217,3 +217,275 @@ def quality_report(
         },
         "method": "结构30 + 轮廓30 + 纹理15 + 证据15 + 经济10，缺项计0并标注",
     }
+
+
+def section_width_profile(vertices, axis):
+    """Return the robust span along an axis as a function of relative height."""
+    from scipy.ndimage import gaussian_filter1d
+
+    y = vertices[:, 1]
+    if not len(y) or np.ptp(y) < 1e-8:
+        return None
+    levels = np.linspace(.025, .975, 49)
+    relative = (y - y.min()) / np.ptp(y)
+    widths = np.full(len(levels), np.nan)
+    for index, level in enumerate(levels):
+        strip = vertices[np.abs(relative - level) <= .018, axis]
+        if len(strip) >= 8:
+            widths[index] = np.ptp(np.quantile(strip, [.015, .985]))
+    valid = np.isfinite(widths)
+    if valid.sum() < 12:
+        return None
+    widths = gaussian_filter1d(np.interp(levels, levels[valid], widths[valid]), .8)
+    return levels, widths
+
+
+def neck_start(vertices):
+    """Find the first sustained narrowing above the widest part of the belly."""
+    profile = section_width_profile(vertices, 0)
+    if profile is None:
+        return .75
+    levels, widths = profile
+    body = np.flatnonzero((levels >= .23) & (levels < .68))
+    widest = body[np.argmax(widths[body])]
+    for index in np.flatnonzero((levels >= max(.60, levels[widest] + .12)) & (levels <= .82)):
+        if np.all(widths[index:index + 3] <= .55 * widths[widest]):
+            return float(levels[index])
+    return .75
+
+
+def _neck_section_ratios(mesh, start):
+    """Measure the central section; detached ear sections are not the neck."""
+    bounds = mesh.bounds
+    center = bounds.mean(axis=0)
+    heights = np.linspace(start + .055, .92, 6)
+    neck, rim = [], []
+    for level in [*heights, .955, .975]:
+        plane = center.copy()
+        plane[1] = bounds[0, 1] + level * mesh.extents[1]
+        try:
+            path = mesh.section(plane_origin=plane, plane_normal=[0, 1, 0])
+            loops = path.discrete if path is not None else []
+        except (IndexError, ValueError):
+            continue
+        contours = [np.asarray(contour)[:, [0, 2]] for contour in loops]
+        # At a ring with inner and outer loops, keep the larger central contour.
+        central = [loop for loop in contours if abs((loop[:, 0].min() + loop[:, 0].max()) / 2 - center[0])
+                   < max(.04 * mesh.extents[0], .6 * np.ptp(loop[:, 0]))]
+        if not central:
+            continue
+        width, depth = max((np.ptp(loop, axis=0) for loop in central), key=lambda span: span[0])
+        if width > 1e-6 and depth > 1e-6:
+            (neck if level <= .92 else rim).append((width, depth))
+    # Prefer the narrow central rings when a cross-section includes attached ears.
+    neck.sort(key=lambda span: span[0])
+    central_neck = neck[:max(1, (len(neck) + 1) // 2)]
+    return tuple(float(np.median([depth / width for width, depth in rings])) if rings else None
+                 for rings in (central_neck, rim))
+
+
+def porcelain_checks(mesh, diagnosis):
+    """Estimate vessel section ratios and emit only bounded, actionable corrections."""
+    from scipy.spatial import cKDTree
+
+    points, _ = trimesh.sample.sample_surface(mesh, 18000, seed=42)
+    points[:, 1] -= mesh.bounds[0, 1]
+    points[:, 1] /= mesh.extents[1]
+    base = points[points[:, 1] < .075]
+    foot = points[(points[:, 1] >= .075) & (points[:, 1] < .17)]
+    belly = points[(points[:, 1] > .23) & (points[:, 1] < .70)]
+    # Use the same sections for width and depth. The narrower shoulder can
+    # retain more depth after a belly edit and must not set the belly's depth.
+    sections = []
+    belly_bands = np.linspace(.23, .70, 17)
+    for bottom, top in zip(belly_bands[:-1], belly_bands[1:]):
+        section = belly[(belly[:, 1] >= bottom) & (belly[:, 1] < top)]
+        if len(section) >= 20:
+            sections.append(np.ptp(np.quantile(section[:, [0, 2]], [.01, .99], axis=0), axis=0))
+    sections.sort(key=lambda span: span[0], reverse=True)
+    main_belly = sections[:max(1, len(sections) // 3)]
+    ratio = float(np.median([depth / max(width, .01) for width, depth in main_belly])) if main_belly else None
+    expansion = None
+    if len(base) >= 30 and len(foot) >= 30:
+        base_width = np.ptp(np.quantile(base[:, [0, 2]], [.02, .98], axis=0), axis=0)
+        foot_width = np.ptp(np.quantile(foot[:, [0, 2]], [.02, .98], axis=0), axis=0)
+        expansion = float(np.max(base_width / np.maximum(foot_width, .01)))
+    target = (diagnosis['depthRatio'] or .33) if diagnosis['flatProfile'] else None
+    neck_y = neck_start(mesh.vertices) if target else None
+    neck_ratio, rim_ratio = _neck_section_ratios(mesh, neck_y) if neck_y is not None else (None, None)
+    symmetry = None
+    if diagnosis['axisSymmetric'] is True:
+        centered = points.copy()
+        centered[:, 1] *= mesh.extents[1]
+        mirrored = centered * [-1, 1, 1]
+        symmetry = float(np.quantile(cKDTree(centered).query(mirrored)[0], .9) / max(mesh.extents[0], .01))
+    defects, actions = [], {}
+    critical = False
+    if expansion is not None and expansion > 1.25 and diagnosis['hasReflection'] is True:
+        defects.append(f'底部截面外扩约 {(expansion - 1):.0%}，疑似倒影粘连')
+        actions['floor'] = .07
+        critical = expansion > 1.5
+    if target and ratio is not None and ratio > target * 1.22:
+        defects.append(f'腹部厚宽比约 {ratio:.0%}，高于器型先验 {target:.0%}')
+        actions['depth'] = float(np.clip(target / ratio, .38, .86))
+        critical = critical or ratio > max(.65, target * 1.65)
+    elif target and ratio is not None and ratio < target * .78:
+        defects.append(f'腹部厚宽比约 {ratio:.0%}，低于器型先验 {target:.0%}')
+        actions['depth'] = float(np.clip(target / max(ratio, .01), 1.12, 1.35))
+    if neck_ratio is not None and not .82 <= neck_ratio <= 1 / .82:
+        defects.append(f'颈部中心截面厚宽比约 {neck_ratio:.0%}，圆度不足')
+    if rim_ratio is not None and not .82 <= rim_ratio <= 1 / .82:
+        defects.append(f'器口截面厚宽比约 {rim_ratio:.0%}，圆度不足')
+    if symmetry is not None and symmetry > .035:
+        defects.append('主体左右镜像偏差较大')
+        actions['symmetry'] = .45
+    measurements = {'baseExpansion': expansion, 'depthRatio': ratio,
+                    'expectedDepthRatio': target, 'symmetryError': symmetry,
+                    'neckStart': neck_y, 'neckDepthRatio': neck_ratio, 'rimDepthRatio': rim_ratio}
+    return measurements, defects, actions, critical
+
+
+def remove_dangling_triangles(mesh):
+    """Repair tiny mesh-decimation flaps only when their removal restores a closed surface."""
+    if mesh.is_watertight:
+        return mesh
+    counts = np.bincount(mesh.edges_unique_inverse)
+    incidence = counts[mesh.edges_unique_inverse].reshape(-1, 3)
+    flaps = (np.count_nonzero(incidence == 1, axis=1) == 2) & (np.count_nonzero(incidence == 3, axis=1) == 1)
+    small = mesh.area_faces <= mesh.area * .00008
+    if not flaps.any() or flaps.sum() > 8 or np.any(flaps & ~small):
+        return mesh
+    candidate = mesh.copy()
+    candidate.update_faces(~flaps)
+    candidate.remove_unreferenced_vertices()
+    return candidate if candidate.is_watertight and candidate.is_winding_consistent else mesh
+
+
+def round_vessel_sections(mesh):
+    """Sample the outer envelope at equal heights and angles, ignoring any nested cavity."""
+    height = float(mesh.extents[1])
+    if height <= 0:
+        return None
+    levels = np.linspace(.075, .988, 43)
+    edges = mesh.vertices[mesh.edges_unique]
+    low, high = (edges[:, :, 1].min(axis=1), edges[:, :, 1].max(axis=1))
+    section_centers, section_radii = [], []
+    count = 64
+    for level in levels:
+        y = mesh.bounds[0, 1] + height * level
+        intersecting = (low <= y) & (high > y)
+        a, b = edges[intersecting].transpose(1, 0, 2)
+        if len(a) < 12:
+            return None
+        points = (a + (b - a) * ((y - a[:, 1]) / (b[:, 1] - a[:, 1]))[:, None])[:, [0, 2]]
+        extreme = np.quantile(points, [.02, .98], axis=0)
+        center = extreme.mean(axis=0)
+        offsets = points - center
+        direction = np.mod(np.arctan2(offsets[:, 1], offsets[:, 0]) * count / (2 * np.pi), count)
+        sectors = np.floor(direction + .5).astype(int) % count
+        radii = np.zeros(count)
+        np.maximum.at(radii, sectors, np.linalg.norm(offsets, axis=1))
+        supported = np.flatnonzero(radii > 0)
+        if len(supported) < count * .32:
+            return None
+        radii = np.interp(np.arange(count), supported, radii[supported], period=count)
+        section_centers.append(center)
+        section_radii.append(radii)
+    return levels, np.asarray(section_centers), np.asarray(section_radii)
+
+
+def round_vessel_metrics(sections):
+    levels, centers, radius = sections
+    shoulder = (levels > .70) & (levels < .935)
+    rim = levels > .945
+    belly = (levels > .29) & (levels < .57)
+    center_belly = np.median(centers[belly], axis=0)
+    median = np.median(radius, axis=1)
+    difference = np.abs(radius / median[:, None] - 1)
+    side_span = (radius[:, 16] + radius[:, 48]) / (radius[:, 0] + radius[:, 32])
+    return {
+        'shoulderRoundError': float(np.quantile(difference[shoulder], .90)),
+        'rimRoundError': float(np.quantile(difference[rim], .90)),
+        'shoulderOffset': float(np.quantile(np.linalg.norm(centers[shoulder] - center_belly, axis=1) / median[shoulder], .9)),
+        'roundBodyRatio': float(np.median(side_span[belly])),
+    }
+
+
+def eligible_round_vessel(mesh, surface, diagnosis):
+    """Require photo and mesh evidence before a round prior may modify a vessel."""
+    import re
+    from scipy.ndimage import binary_fill_holes, label, median_filter
+    from .mouth_cavity import covered_mouth
+
+    diagnosis = diagnosis or {}
+    side_ratio = (diagnosis.get('sideEvidence') or {}).get('ratio')
+    if (surface is None or not getattr(surface, 'glaze', {}).get('lowTexture') or not mesh.is_watertight
+            or diagnosis.get('flatProfile') is True
+            or any(isinstance(ratio, (int, float)) and ratio < .78 for ratio in (side_ratio, diagnosis.get('depthRatio')))
+            or diagnosis.get('attachments') or covered_mouth(diagnosis)
+            or re.search(r'双耳|单耳|衔枝耳|抱月|扁壶|扁瓶|带把|带柄|执壶|带流|执柄|净瓶|提梁', diagnosis.get('type') or '')):
+        return None
+    mask = surface.mask
+    holes, _ = label(binary_fill_holes(mask) & ~mask)
+    if np.bincount(holes.ravel())[1:].max(initial=0) > mask.sum() * .0007:
+        return None
+    h, w = mask.shape
+    left = mask.argmax(axis=1)
+    right = w - 1 - mask[:, ::-1].argmax(axis=1)
+    valid = mask.any(axis=1)
+    left = np.interp(np.arange(h), np.flatnonzero(valid), left[valid])
+    right = np.interp(np.arange(h), np.flatnonzero(valid), right[valid])
+    center = (left + right) / 2
+    width = right - left
+    body = slice(int(h * .12), int(h * .80))
+    protrusion = width - median_filter(width, size=max(5, int(h * .13) | 1), mode='nearest')
+    if (np.quantile(np.abs(center[body] - np.median(center[body])), .90) > w * .085
+            or np.quantile(protrusion[body], .94) > w * .067):
+        return None
+    sections = round_vessel_sections(mesh)
+    if sections is None:
+        return None
+    metrics = round_vessel_metrics(sections)
+    if not .78 <= metrics['roundBodyRatio'] <= 1.30:
+        return None
+    if not (metrics['shoulderRoundError'] > .092 or metrics['shoulderOffset'] > .07 or metrics['rimRoundError'] > .12):
+        return None
+    return sections, metrics
+
+
+def mouth_quality(mesh, parts, diagnosis):
+    import re
+    from .mouth_cavity import cavity_faces, covered_mouth, inspect_mouth
+    from .photo_surface import sample_mesh_colors
+
+    profile = inspect_mouth(mesh, diagnosis)
+    measurements = {'mouthState': 'covered' if covered_mouth(diagnosis) else 'unknown',
+                    'cavityDepthRatio': None, 'cavitySaturationRatio': None, 'cavityChromaSpread': None}
+    if profile is None:
+        return measurements, [], {}
+    measurements['mouthState'] = profile.state
+    if profile.state == 'covered':
+        return measurements, [], {}
+    measurements['cavityDepthRatio'] = round(profile.depth_ratio, 4) if profile.state == 'open' else 0.
+    if profile.state == 'sealed':
+        expected_open = 'open' in (diagnosis.get('mouthMode'), diagnosis.get('mouthObservation')) or re.search(r'瓶|壶|杯|碗', diagnosis.get('type') or '')
+        if expected_open:
+            return measurements, ['应开口器物的顶部检出封口，建议检查俯视图'], {'mouth': .75} if mesh.is_watertight else {}
+        return measurements, ['顶部疑似封口，请先确认器物是否有盖'], {}
+
+    chroma, weights = [], []
+    for part in parts:
+        faces = np.flatnonzero(cavity_faces(part, profile))
+        if len(faces):
+            rgb = sample_mesh_colors(part, part.triangles_center[faces], faces)
+            chroma.extend(np.ptp(rgb, axis=1))
+            weights.extend(part.area_faces[faces])
+    if not weights or not np.any(weights):
+        return measurements, [], {}
+    chroma, weights = np.asarray(chroma), np.asarray(weights)
+    saturation = float(np.average(chroma > 60, weights=weights))
+    spread = float(np.quantile(chroma, .90) - np.quantile(chroma, .10))
+    measurements.update(cavitySaturationRatio=round(saturation, 4), cavityChromaSpread=round(spread, 2))
+    if saturation > .07 and spread > 30:
+        return measurements, [f'俯视内腔约 {saturation:.0%} 区域出现彩色纹理异常，建议清理放射状拉丝'], {'cavity': 1.}
+    return measurements, [], {}

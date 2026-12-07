@@ -265,6 +265,11 @@ function GLTFModel({
   region?: { yMin: number; yMax: number };
 }) {
   const { scene: original } = useGLTF(url);
+  const modelPath = useMemo(() => new URL(url, window.location.href).pathname, [url]);
+  useFrame(({ gl }) => {
+    if (visible && gl.domElement.dataset.renderedModel !== modelPath)
+      gl.domElement.dataset.renderedModel = modelPath;
+  });
   const { scene, generatedGeometries } = useMemo(() => {
     const cloned = original.clone(true);
     const generatedGeometries = new Map<THREE.BufferGeometry, THREE.BufferGeometry>();
@@ -742,7 +747,7 @@ export function PorcelainViewer(props: PorcelainViewerProps) {
                 />
               </ModelErrorBoundary>
             )}
-            {heatmapUrl && (
+            {heatmapUrl && showHeatmap && (
               <ModelErrorBoundary fallback={null}>
                 <GLTFModel
                   url={heatmapUrl}
@@ -753,7 +758,7 @@ export function PorcelainViewer(props: PorcelainViewerProps) {
                 />
               </ModelErrorBoundary>
             )}
-            {!modelUrl && !heatmapUrl && vessel}
+            {!modelUrl && !(heatmapUrl && showHeatmap) && vessel}
           </group>
           {showcase && <ShowcasePedestal radius={bounds.maxR * 1.17} />}
         </Suspense>

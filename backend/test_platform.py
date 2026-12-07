@@ -15,10 +15,24 @@ from fastapi.testclient import TestClient
 from app.main import _recognize_for_reconstruction, app, startup
 from app import storage
 from app.platform_routes import learning_tasks
-from app.providers import parse_object, post_json, ProviderError
+from app.providers import parse_object, post_json, provider_status, ProviderError, text_completion
 
 
 class ProviderTests(unittest.TestCase):
+    def test_offline_provider_only_uses_loopback(self):
+        with patch.dict(os.environ, {'QJQN_OFFLINE_DEMO': '1', 'QJQN_LOCAL_VISION_MODEL': 'local',
+                                     'QJQN_LOCAL_VISION_URL': 'http://example.org/v1', 'ATRIA_API_KEY': 'ignored'}), \
+             patch('app.providers.post_json') as post:
+            self.assertFalse(provider_status()['visionConfigured'])
+            with self.assertRaises(ProviderError):
+                text_completion([])
+            post.assert_not_called()
+            with patch.dict(os.environ, {'QJQN_LOCAL_VISION_URL': 'http://127.0.0.1:11439/v1'}):
+                post.return_value = {'choices': [{'message': {'content': '{}'}}]}
+                self.assertTrue(provider_status()['visionConfigured'])
+                self.assertEqual(text_completion([]), '{}')
+                self.assertEqual(post.call_args.args[0], 'http://127.0.0.1:11439/v1/chat/completions')
+
     def test_migrated_endpoint_html_error_stays_out_of_user_message(self):
         url = 'https://provider.example/v1/chat/completions'
         headers = Message()
@@ -118,7 +132,7 @@ class PlatformTests(unittest.TestCase):
 
     def test_ask_uses_catalog_excerpts_without_text_key(self):
         item = self.items[0]
-        with patch.dict(os.environ, {'ATRIA_API_KEY': ''}):
+        with patch.dict(os.environ, {'ATRIA_API_KEY': ''}), patch('app.platform_routes.cached_explanations', return_value={}):
             for path, query in [
                 ('/api/ask', {'question': '制作工艺'}),
                 ('/api/ask/part', {'partId': 'mouth'}),

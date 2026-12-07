@@ -32,13 +32,17 @@ class CompareRequest(BaseModel):
     rightModelUrl: str | None = None
 
 
-def local_model_path(model_url):
-    # 只解析重建服务的模型标识，不访问 URL，避免下载任意地址或读取任意本地文件。
-    path = urlparse(model_url).path
-    match = re.fullmatch(r"/files/([0-9a-fA-F-]{36})/mesh\.glb", path)
+def uploaded_model_ref(model_url):
+    match = re.fullmatch(r"/files/([0-9a-fA-F-]{36})/(mesh|v[1-9][0-9]{0,2})\.glb", urlparse(model_url).path)
     if not match:
-        raise HTTPException(422, "modelUrl 必须为重建服务生成的 /files/{taskId}/mesh.glb")
-    target = Path(config.OUTPUT_DIR) / f"{match[1]}.glb"
+        raise HTTPException(422, "modelUrl 必须为重建服务生成的模型地址")
+    return match.groups()
+
+
+def local_model_path(model_url):
+    task_id, variant = uploaded_model_ref(model_url)
+    directory = Path(config.OUTPUT_DIR)
+    target = directory / f"{task_id}.glb" if variant == 'mesh' else directory / f'{task_id}.agent' / f'{variant}.glb'
     if not target.is_file():
         raise HTTPException(404, "模型文件不存在")
     return target
@@ -49,9 +53,11 @@ def authorize_model(model_url,request):
     from .platform_routes import current_user
     user = current_user(request)
     if not user: raise HTTPException(401,'请先登录')
-    path = local_model_path(model_url)
-    task = storage.reconstruction(path.stem)
+    task_id, variant = uploaded_model_ref(model_url)
+    task = storage.reconstruction(task_id)
     if not task or task['owner_id']!=user['id']: raise HTTPException(404,'模型不存在')
+    if variant != 'mesh' and not any(v['id'] == variant for v in task.get('versions', [])):
+        raise HTTPException(404, '模型版本不存在')
 
 
 def measure(artifact_id=None, model_url=None):
@@ -59,7 +65,11 @@ def measure(artifact_id=None, model_url=None):
         if model_url:
             scene = trimesh.load(local_model_path(model_url), force="scene", process=False)
             # dump 合并应用每个节点的变换。
-            return measure_mesh(scene.to_geometry())
+            mesh = scene.to_geometry()
+            if len(mesh.faces) > 300_000:
+                from .uncertainty import reduce_faces
+                mesh = reduce_faces(mesh)
+            return measure_mesh(mesh)
         item = catalog().get(artifact_id)
         if item is None:
             raise HTTPException(404, "参考器物不存在")

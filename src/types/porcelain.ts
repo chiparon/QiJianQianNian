@@ -194,7 +194,130 @@ export interface PersonalizedMatch {
 export type TaskStatus =
   'idle' | 'processing' | 'success' | 'error' | 'cancelled'
 
-export interface ReconstructTask {
+export type AgentEngine = 'auto' | 'hunyuan_cloud' | 'tripo_cloud' | 'hunyuan' | 'triposr' | 'silhouette'
+export type RefineMode = 'auto' | 'fast' | 'deep'
+export type CaptureRisk = 'top' | 'bottom' | 'left' | 'right' | 'glare' | 'reflection' | 'tilt' | 'dim' | 'clutter' | 'side-shadow' | 'plain-glaze'
+export interface CaptureEvidence {
+  risks: CaptureRisk[]
+  sideImage?: File
+  depthHint?: number
+  depthOverride?: number
+}
+
+export interface AgentDiagnosis {
+  source: 'vlm' | 'unavailable'
+  category: string
+  type: string
+  summary: string
+  axisSymmetric: boolean | null
+  flatProfile: boolean | null
+  depthRatio: number | null
+  attachments: string[]
+  regions: string[]
+  hasReflection: boolean | null
+  hasWatermark: boolean | null
+  hasSpecularGlare: boolean | null
+  hasOcclusion: boolean | null
+  hasTilt: boolean | null
+  captureRisks?: string[]
+  glazeEvidence?: { lowTexture: boolean; sideShadow: boolean; overheadOpening: boolean }
+  sideEvidence?: {
+    originalUrl: string
+    purifiedUrl?: string
+    source: 'photo-pair' | 'manual' | 'unverified'
+    hint?: number | null
+    ratio?: number
+    measuredRatio?: number
+    frontWidthHeight?: number
+    sideWidthHeight?: number
+    frontMethod?: string
+    sideMethod?: string
+    warning?: string
+  }
+}
+
+export interface AgentTraceEntry {
+  agent: string
+  stage: string
+  summary: string
+  at: number
+  version?: string | null
+  imageUrl?: string
+  topViewUrl?: string
+  defects?: string[]
+  warnings?: string[]
+  reflectionCut?: { ratio: number; source: 'auto' | 'manual' | 'vlm'; row: number; height: number; removedPixels: number } | null
+}
+
+export interface AgentVersion {
+  id: string
+  parentId: string | null
+  source: 'baseline' | 'initial' | 'imported' | 'texture' | 'side-calibrated' | 'auto' | 'fast' | 'deep'
+  instruction: string | null
+  reviewNote?: string
+  sideCalibration?: { before: number; target: number; after: number }
+  roundRegularization?: {
+    before: { shoulderRoundError: number; rimRoundError: number }
+    after: { shoulderRoundError: number; rimRoundError: number }
+  }
+  modelUrl: string
+  renderUrl: string
+  topViewUrl?: string
+  elapsedMs: number
+  quality: import('../services/QualityService').QualityReport
+  assessment: {
+    score: number
+    geometryScore: number
+    visualScore: number | null
+    basis: 'geometry' | 'geometry-vision'
+    critical: boolean
+    defects: string[]
+    note: string
+    measurements: {
+      baseExpansion: number | null
+      depthRatio: number | null
+      neckDepthRatio?: number | null
+      rimDepthRatio?: number | null
+      mouthState?: 'open' | 'sealed' | 'covered' | 'unknown'
+      cavityDepthRatio?: number | null
+      cavitySaturationRatio?: number | null
+      cavityChromaSpread?: number | null
+      expectedDepthRatio: number | null
+      symmetryError: number | null
+    }
+  }
+}
+
+export interface AgentTaskDetails {
+  mode?: 'agentic' | 'cloud-direct' | 'multiview'
+  resolvedEngine?: string
+  agentTrace?: AgentTraceEntry[]
+  diagnosis?: AgentDiagnosis
+  originalImageUrl?: string
+  purifiedImageUrl?: string
+  multiviewUrls?: Partial<Record<'right' | 'back' | 'left', string>>
+  versions?: AgentVersion[]
+  currentVersion?: string
+  importStats?: {
+    sourceBytes: number
+    sourceFaces: number
+    sourceWatertight: boolean
+    sourceIndexedWatertight?: boolean
+    browseBytes: number
+    browseFaces: number
+    browseWatertight: boolean
+  }
+  refinement?: {
+    status: TaskStatus
+    stage?: string
+    progress?: number
+    error?: string
+    version?: string
+    parentId?: string
+  }
+}
+
+export interface ReconstructTask extends AgentTaskDetails {
   taskId: string
   status: TaskStatus
   stage?: string
@@ -203,8 +326,8 @@ export interface ReconstructTask {
 }
 
 /** 三维重建得到的模型信息。modelUrl 为真实 GLB 地址，Mock 时为 null（用程序化轮廓）。 */
-export interface ModelInfo {
-  mode?: 'multiview'
+export interface ModelInfo extends AgentTaskDetails {
+  selectedVersion?: string
   engine?: string
   /** 程序化兜底瓷器（Mock 或真实后端缺失时用于展示/识别） */
   porcelain: Porcelain
@@ -247,6 +370,7 @@ export type ModelSource = 'uploaded' | 'historical' | 'demo'
 /** 共享的"当前瓷器"信息（上传对象 / 演示对象）。 */
 export interface CurrentPorcelain {
   id: string
+  version?: string
   name: string
   imageUrl: string | null
   modelUrl: string | null

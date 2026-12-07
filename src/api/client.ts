@@ -4,7 +4,7 @@ const BACKEND_ORIGIN = String(
 const API_BASE: string =
   import.meta.env.VITE_API_BASE ?? `${BACKEND_ORIGIN}/api`
 const TOKEN_KEY = 'qjqn-native-token'
-const assetAccessCache = new Map<string, Promise<string>>()
+const assetAccessCache = new Map<string, { pending: Promise<string>; expiresAt: number }>()
 
 export function getAccessToken() {
   return localStorage.getItem(TOKEN_KEY)
@@ -30,34 +30,31 @@ async function resolvePrivateAsset(path: string, headers: Headers) {
   const parsed = new URL(path, BACKEND_ORIGIN || window.location.origin)
   if (parsed.searchParams.has('ticket')) return resolveBackendUrl(path) ?? path
   const cacheKey = `${getAccessToken() ?? ''}:${parsed.pathname}`
-  let pending = assetAccessCache.get(cacheKey)
-  if (!pending) {
-    pending = fetch(
-      `${API_BASE}/files/access?path=${encodeURIComponent(parsed.pathname)}`,
-      { headers, credentials: 'include' },
-    )
-      .then(async (response) => {
-        if (!response.ok) throw new Error('无法获取模型文件访问权限。')
-        const result = (await response.json()) as { url: string }
-        return resolveBackendUrl(result.url) ?? result.url
-      })
-      .catch((error) => {
+  const cached = assetAccessCache.get(cacheKey)
+  if (cached && cached.expiresAt > Date.now()) return cached.pending
+  const pending = fetch(
+    `${API_BASE}/files/access?path=${encodeURIComponent(parsed.pathname)}`,
+    { headers, credentials: 'include' },
+  )
+    .then(async (response) => {
+      if (!response.ok) throw new Error('无法获取模型文件访问权限。')
+      const result = (await response.json()) as { url: string }
+      return resolveBackendUrl(result.url) ?? result.url
+    })
+    .catch((error) => {
+      if (assetAccessCache.get(cacheKey)?.pending === pending)
         assetAccessCache.delete(cacheKey)
-        throw error
-      })
-    assetAccessCache.set(cacheKey, pending)
-  }
+      throw error
+    })
+  assetAccessCache.set(cacheKey, { pending, expiresAt: Date.now() + 110 * 60_000 })
   return pending
 }
 
 async function resolveAssets<T>(value: T, headers: Headers): Promise<T> {
   if (typeof value === 'string') {
-    const parsed = new URL(value, BACKEND_ORIGIN || window.location.origin)
-    if (parsed.pathname.startsWith('/files/'))
+    if (value.startsWith('/files/'))
       return (await resolvePrivateAsset(value, headers)) as T
-    return (
-      parsed.pathname.startsWith('/media/') ? resolveBackendUrl(value) : value
-    ) as T
+    return (value.startsWith('/media/') ? resolveBackendUrl(value) : value) as T
   }
   if (Array.isArray(value))
     return (await Promise.all(

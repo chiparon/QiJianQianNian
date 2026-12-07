@@ -1,0 +1,15 @@
+# API, CPU reconstruction, model inspection and cloud adapters.
+onnxruntime
+trimesh>=4.11
+scipy
+numpy
+Pillow
+pygltflib
+opencv-python
+fastapi
+uvicorn[standard]
+python-multipart
+fast-simplification
+pymeshlab
+scikit-image
+httpx
