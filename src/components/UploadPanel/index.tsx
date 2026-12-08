@@ -21,6 +21,7 @@ interface UploadPanelProps {
   mode?: ReconstructMode;
   onModeChange?: (mode: ReconstructMode) => void;
   hunyuanAvailable?: boolean;
+  dgx?: boolean;
   agentOptions?: React.ReactNode;
 }
 
@@ -30,7 +31,7 @@ export function UploadPanel({
   mode = "silhouette",
   onModeChange,
   hunyuanAvailable = true,
-  agentOptions,
+  dgx = false, agentOptions,
 }: UploadPanelProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const cameraRef = useRef<HTMLInputElement>(null);
@@ -52,6 +53,7 @@ export function UploadPanel({
   const [sideChecking, setSideChecking] = useState(false);
   const [showOverlay, setShowOverlay] = useState(true);
   const [depthEdit, setDepthEdit] = useState("");
+  const [extraViews, setExtraViews] = useState<CaptureEvidence["extraViews"]>({});
   const pairedMode = mode === "agentic" || mode === "hunyuan";
   const roughRatio = analysis?.bodyRatio && sideAnalysis?.bodyRatio
     ? Math.min(1.15, Math.max(.22, sideAnalysis.bodyRatio / analysis.bodyRatio)) : undefined;
@@ -74,6 +76,7 @@ export function UploadPanel({
       setSideImage(f);
       setSidePreview(URL.createObjectURL(f));
     } else {
+      setExtraViews({});
       setFile(f);
       setPreview(URL.createObjectURL(f));
     }
@@ -391,7 +394,7 @@ export function UploadPanel({
 
       {pairedMode && file && (
         <details className="rounded-lg border border-gold/30 bg-gold/5 p-3 text-xs">
-          <summary className="cursor-pointer font-medium">补充一张 90° 侧面实拍图（可选）</summary>
+          <summary className="cursor-pointer font-medium">{dgx ? "上传右侧 90° 实拍图（DGX 必需）" : "补充一张 90° 侧面实拍图（可选）"}</summary>
           <p className="mt-2 leading-5 text-ink-soft">扁壶和扁瓶尤其适用。保持器物完整入镜，手机与器腹齐平。</p>
           <input type="file" accept="image/*" ref={sideInputRef} hidden onChange={event => onPick(event, "side")} />
           <input type="file" accept="image/*" capture="environment" ref={sideCameraRef} hidden onChange={event => onPick(event, "side")} />
@@ -400,6 +403,12 @@ export function UploadPanel({
             <button type="button" className="btn-ghost !min-h-8 !px-2 !py-1 text-xs" disabled={loading || picking} onClick={() => void choosePhoto("side")}>选择侧面照片</button>
             {sideImage && <button type="button" className="text-gold underline" disabled={loading} onClick={clearSide}>清空侧面图</button>}
           </div>
+          {dgx && (["back", "left"] as const).map(k => <label key={k} className="block mt-2">
+            {k === "back" ? "背面 180°" : "左侧 90°"}（可选）
+            <input type="file" accept="image/*" disabled={loading} onChange={e => {
+              const f = e.target.files?.[0]; setExtraViews(prev => ({ ...prev, [k]: f }));
+            }} />
+          </label>)}
           {sidePreview && <div className="relative mt-3 inline-block max-w-full">
             <img src={sidePreview} alt="侧面预览" className="block max-h-36 max-w-full rounded" />
             {showOverlay && sideAnalysis && <CaptureOverlay analysis={sideAnalysis} />}
@@ -450,7 +459,7 @@ export function UploadPanel({
       <button
         type="button"
         className="btn-gold disabled:cursor-not-allowed disabled:opacity-50"
-        disabled={!file || loading || checking || (pairedMode && (sideChecking || !validOverride))}
+        disabled={!file || loading || checking || (dgx && !sideImage) || (pairedMode && (sideChecking || !validOverride))}
         onClick={() =>
           file &&
           onReconstruct(
@@ -459,6 +468,7 @@ export function UploadPanel({
             mode === "silhouette" ? heightCm.trim() || undefined : undefined,
             {
               risks: analysis?.risks ?? [],
+              extraViews: dgx ? extraViews : undefined,
               sideImage: pairedMode ? sideImage ?? undefined : undefined,
               depthHint: roughRatio,
               depthOverride: depthEdit === "" ? undefined : ratio,

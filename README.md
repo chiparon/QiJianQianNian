@@ -10,6 +10,10 @@
 
 [器口和首页的效果预览](docs/zzh-previews/)
 
+## DGX 多视角重建
+
+智能体工作台支持在私有 DGX 上调用 Hunyuan3D-2mv 与 Hunyuan3D-2.1 Paint。上传正面与右侧照片，可补背面和左侧。参见[部署与复现](deploy/dgx/README.md)。
+
 ## 本机运行
 
 在项目目录运行 PowerShell：

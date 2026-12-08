@@ -431,13 +431,17 @@ def _start_reconstruction(image, user, values, worker, args):
 
 
 def _start_agentic(image, user, engine, height, multiview, rounds, baseline=False, shape_prior='auto', reflection_cut=None,
-                   side_image=None, depth_hint=None, depth_override=None, capture_risks=(), mouth='auto'):
+                   side_image=None, depth_hint=None, depth_override=None, capture_risks=(), mouth='auto', extra_views=None):
     from .agent_pipeline import run_pipeline
     from .reconstruction_engine import AGENT_ENGINES, agent_engine
 
     requested = engine.strip().lower() or 'auto'
     if requested not in {'auto', *AGENT_ENGINES}:
         raise HTTPException(422, '不支持的智能体重建引擎')
+    if requested == 'dgx' and (baseline or side_image is None):
+        raise HTTPException(422, 'DGX 需要正面和右侧面照片')
+    if extra_views and requested != 'dgx':
+        raise HTTPException(422, '额外视角仅用于 DGX 多视角引擎')
     try:
         resolved = agent_engine(requested)
     except RuntimeError as exc:
@@ -450,7 +454,7 @@ def _start_agentic(image, user, engine, height, multiview, rounds, baseline=Fals
         mouthMode=mouth,
         agentTrace=[], versions=[],
         originalImageUrl=None, purifiedImageUrl=None, multiviewUrls={},
-    ), run_pipeline, (baseline, side_image))
+    ), run_pipeline, (baseline, side_image, extra_views) if extra_views else (baseline, side_image))
 
 
 @app.post('/api/reconstruct/agentic', status_code=202)
@@ -461,6 +465,7 @@ async def reconstruct_agentic(
     mouth: Literal['auto', 'open', 'covered']=Form('auto'),
     reflectionCut: float | None=Form(None, ge=.62, le=.97),
     side_image: UploadFile | None=File(None),
+    left_image: UploadFile | None=File(None), back_image: UploadFile | None=File(None),
     depth_width_ratio_hint: float | None=Form(None, ge=.22, le=1.15),
     depth_width_ratio_override: float | None=Form(None, ge=.22, le=1.15),
     capture_risks: str=Form('', max_length=150),
@@ -470,10 +475,15 @@ async def reconstruct_agentic(
     side = (await _read_reconstruction_image(side_image, None))[0] if side_image is not None else None
     if side is None and (depth_width_ratio_hint is not None or depth_width_ratio_override is not None):
         raise HTTPException(422, '厚宽比需配对实际侧面照片')
+    extra = {k: (await _read_reconstruction_image(f, None))[0] for k, f in
+             (('left', left_image), ('back', back_image)) if f is not None}
+    images = [photo for photo in (image, side, *extra.values()) if photo is not None]
+    if engine.strip().lower() == 'dgx' and len(set(images)) != len(images):
+        raise HTTPException(422, '不同角度不能使用同一张图片')
     return _start_agentic(image, user, engine, height_cm, enableMultiview, maxRefineRounds,
                           shape_prior=shapePrior, reflection_cut=reflectionCut, side_image=side,
                           depth_hint=depth_width_ratio_hint, depth_override=depth_width_ratio_override,
-                          capture_risks=capture_risks.split(','), mouth=mouth)
+                          capture_risks=capture_risks.split(','), mouth=mouth, extra_views=extra)
 
 
 @app.post('/api/reconstruct/import', status_code=202)

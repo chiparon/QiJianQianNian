@@ -137,8 +137,10 @@ def _references(task_id, version, original, diagnosis, engine, multiview, instru
                 measured_front, measured_method = None, None
         side = _paired_reference(task_id, original, side_photo, measured_front, measured_method, diagnosis, task)
     transport = multiview_transport(engine)
-    if side is not None and transport == 'inline' and multiview:
-        views = {'right': cloud_front(side)}
+    if engine == 'dgx' and side is None:
+        raise ValueError('DGX 需要通过净化的正面和右侧面照片')
+    if side is not None and transport == 'inline' and (multiview or engine == 'dgx'):
+        views = {'right': encode_image(side, 'PNG') if engine == 'dgx' else cloud_front(side)}
         urls = {'right': diagnosis['sideEvidence']['purifiedUrl']}
         _trace(task_id, 'multiview', '多视角约束', 39, '正面与 90° 侧面实拍参与出模', version=version, refine=refine)
     elif side_photo is not None:
@@ -179,6 +181,16 @@ def _generate(task_id, version, engine, front, views, raw=None, refine=False, di
 
     _trace(task_id, 'generate', '3D 生成', 42, f'{engine} · ' + ('多视角参考' if views else '单张正面图'),
            version=version, refine=refine)
+    if engine == 'dgx':
+        from tempfile import TemporaryDirectory
+        from .dgx_engine import reconstruct_to
+        from .external_model import import_external_scene
+        with TemporaryDirectory() as temp:
+            path = Path(temp) / 'inference.glb'
+            reconstruct_to(path, encode_image(front, 'PNG'), views, progress)
+            scene, stats = import_external_scene(path, lambda s, v: progress(s, 75 + v // 4))
+            _change(task_id, refine, importStats=stats)
+            return scene
     if engine in CLOUD_ENGINES:
         glb = reconstruct_cloud(raw if raw is not None else cloud_front(front), progress, engine, views)
         scene = trimesh.load_scene(file_obj=io.BytesIO(glb), file_type='glb', process=False)
@@ -270,6 +282,8 @@ def _describe_geometry(mesh, evidence, elapsed, task):
     report = build_report(mesh, evidence, elapsed)
     if task['resolvedEngine'] in CLOUD_ENGINES:
         report['note'] = '可观测性按表面朝向估算；单张原图只提供正面证据，合成视图和背面材质均为推断。'
+    elif task['resolvedEngine'] == 'dgx':
+        report['note'] = '几何使用上传的多视角；材质由 2.1 Paint 推断。热力图仍按正面朝向估算，并非多视角测量误差。'
     elif task['resolvedEngine'] == 'external-glb':
         report['note'] = '可观测性按表面朝向估算。模型的几何和材质来自导入文件，热力图为观察角度的启发式提示。'
     return dict(shape=shape, params=params, measured=measured, report=report, fingerprint=_fingerprint_of(params))
@@ -308,6 +322,8 @@ def _publish_current(task_id, record, assessed, task, diagnosis, elapsed, refine
         '智能体云端三维重建 · PBR 请求' if cloud else '智能体本地重建 · 正面照片投影')
     if task['resolvedEngine'] == 'external-glb':
         method = '外部 GLB · 本地优化与质检'
+    if task['resolvedEngine'] == 'dgx':
+        method = 'DGX · Hunyuan3D-2mv 多视角几何 + Hunyuan3D-2.1 PBR'
     name = diagnosis['type'] if diagnosis['type'] != '未知' else '上传器物'
     display_name = (task.get('porcelain', {}).get('name') if refine else None) or name
     parts = [
@@ -384,7 +400,7 @@ def _calibrate_from_side(task_id, scene, base, assessed, refs, evidence_surface,
 def _repair_mouth(task_id, scene, base, refs, evidence_surface, diagnosis, engine, original_image):
     actions = {key: value for key, value in base['assessment']['actions'].items() if key in {'mouth', 'cavity'}}
     # Provider-generated geometry needs a positive mouth observation before automatic indentation.
-    if engine in CLOUD_ENGINES and 'open' not in (diagnosis.get('mouthMode'), diagnosis.get('mouthObservation')):
+    if (engine in CLOUD_ENGINES or engine == 'dgx') and 'open' not in (diagnosis.get('mouthMode'), diagnosis.get('mouthObservation')):
         actions.pop('mouth', None)
     if not actions:
         return None
@@ -439,7 +455,7 @@ def _regularize_round(task_id, scene, base, assessed, refs, evidence_surface, di
     return candidate, record, checked
 
 
-def run_pipeline(task_id, original, baseline=False, side_photo=None):
+def run_pipeline(task_id, original, baseline=False, side_photo=None, extra_views=None):
     started = time.monotonic()
     try:
         with _workers:
@@ -465,6 +481,12 @@ def run_pipeline(task_id, original, baseline=False, side_photo=None):
             if not baseline:
                 front, views, refs = _references(task_id, 'v1', original, diagnosis, engine, task['enableMultiview'],
                                                 manual_cut=manual_cut, side_photo=side_photo, task=task)
+                if engine == 'dgx':
+                    for angle, photo in (extra_views or {}).items():
+                        rgba = purify(photo, diagnose(photo, use_vision=False))[0]
+                        views[angle] = encode_image(rgba, 'PNG')
+                        refs['multiviewUrls'][angle] = _write(task_id, f'v1.{angle}.jpg', cloud_front(rgba))
+                    refs['observedViews'] = ['front', *views]
                 if refs.get('reflectionCut'):
                     diagnosis['hasReflection'] = True
                     _change(task_id, diagnosis=diagnosis)

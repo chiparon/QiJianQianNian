@@ -126,7 +126,7 @@ export function AgentTrace({ data, ready }: { data: AgentTaskDetails; ready: boo
         {entry?.agent === 'multiview' && entry.imageUrl && entry.version === data.currentVersion && (
           <div className="flex flex-wrap gap-3">
             {Object.entries(data.multiviewUrls ?? {}).map(([key, url]) => (
-              <a key={key} href={url} download className="text-gold underline">{VIEW_LABELS[key as keyof typeof VIEW_LABELS]}</a>
+              <a key={key} href={url} download className="text-gold underline">{data.resolvedEngine === 'dgx' ? ({right:'右视',back:'背视',left:'左视'}[key] + ' · 上传参考') : VIEW_LABELS[key as keyof typeof VIEW_LABELS]}</a>
             ))}
           </div>
         )}

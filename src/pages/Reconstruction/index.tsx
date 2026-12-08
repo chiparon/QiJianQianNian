@@ -15,6 +15,7 @@ import { AgentTrace, AgentVersions } from "./AgentWorkbench";
 
 const ENGINE_OPTIONS: { name: AgentEngine; label: string }[] = [
   { name: "auto", label: "自动选择可用引擎" },
+  { name: "dgx", label: "DGX · 多视角几何 + PBR（需右侧图）" },
   { name: "hunyuan_cloud", label: "腾讯云混元 3D Pro" },
   { name: "tripo_cloud", label: "Tripo3D 云端" },
   { name: "hunyuan", label: "本地混元 2mini" },
@@ -368,6 +369,7 @@ export default function Reconstruction() {
             onReconstruct={upload}
             mode={mode}
             onModeChange={setMode}
+            dgx={mode === "agentic" && agentEngine === "dgx"}
             hunyuanAvailable={hunyuanAvailable}
             agentOptions={
               <div className="space-y-2 rounded-lg border border-gold/25 bg-gold/5 p-3 text-xs text-ink-soft">
@@ -397,7 +399,7 @@ export default function Reconstruction() {
                     disabled={loading || refining || submitting} onChange={(event) => setReflectionCut(event.target.value)}
                     className="w-20 rounded border border-ink/20 bg-paper px-2 py-1 text-ink" />
                 </label>
-                <p>{cloudSelection
+                <p>{agentEngine === "dgx" ? "净化后的照片发往已配置的 DGX。正、右视图必需，背、左视图可选。纹理由 2.1 Paint 生成。" : cloudSelection
                   ? (offerMultiview ? "云端引擎会处理上传照片，合成侧背视图属于推断。" : "云端引擎使用正面参考图。")
                   : "当前可用本地引擎，支持几何质检与本地快修。"}</p>
               </div>

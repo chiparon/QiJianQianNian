@@ -320,7 +320,9 @@ def explain_all(payload: ExplainAllRequest, request: Request):
         selected = select_model_version(task, variant) if variant != 'mesh' else task
         description = selected['porcelain']
         cache_key = f'{task_id}:{variant}'
-        if os.getenv('QJQN_OFFLINE_DEMO') == '1':
+        if os.getenv('QJQN_OFFLINE_DEMO') == '1' or (
+            selected.get('resolvedEngine') == 'dgx' and not provider_status()['textConfigured']
+        ):
             params = description['params']
             notes = {
                 'mouth': f"所选网格的归一化口径约为 {params['mouthDiameter']:.1f}。",

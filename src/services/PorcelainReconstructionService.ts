@@ -59,6 +59,9 @@ export const PorcelainReconstructionService = {
     body.append('mouth', mouth)
     if (reflectionCut !== undefined) body.append('reflectionCut', String(reflectionCut))
     if (capture?.risks.length) body.append('capture_risks', capture.risks.join(','))
+    if (engine === 'dgx') for (const [angle, f] of Object.entries(capture?.extraViews ?? {})) {
+      if (f) body.append(angle + '_image', f)
+    }
     if (capture?.sideImage) {
       body.append('side_image', capture.sideImage)
       if (capture.depthHint !== undefined) body.append('depth_width_ratio_hint', String(capture.depthHint))

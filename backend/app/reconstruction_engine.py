@@ -15,11 +15,14 @@ from . import config
 # hunyuan 可显式调用，但不在 DEFAULT_AUTO_ORDER 中，auto 默认不会选它。
 SINGLE_IMAGE_ENGINES = ("silhouette", "triposr", "sf3d", "instantmesh", "hunyuan")
 CLOUD_ENGINES = ("hunyuan_cloud", "tripo_cloud")
-AGENT_ENGINES = (*CLOUD_ENGINES, "hunyuan", "triposr", "silhouette")
+AGENT_ENGINES = (*CLOUD_ENGINES, "hunyuan", "triposr", "silhouette", "dgx")
 DEFAULT_AUTO_ORDER = ("triposr", "instantmesh")
 
 
 def _available(name: str) -> bool:
+    if name == "dgx":
+        from .dgx_engine import is_available
+        return is_available()
     if name in CLOUD_ENGINES:
         return import_module(f".{name}_engine", package=__package__).is_available()
     if name == "silhouette":
@@ -154,7 +157,7 @@ def reconstruct_cloud(image_bytes, progress, engine, views=None):
 
 
 def multiview_transport(engine):
-    if engine == 'tripo_cloud':
+    if engine in ('tripo_cloud', 'dgx'):
         return 'inline'
     if engine == 'hunyuan_cloud':
         from . import hunyuan_cloud_engine, tokenhub_image_engine
@@ -176,7 +179,7 @@ def status():
     }
     # 供前端判断"快速 / 精细"两个模式哪些可点。
     result["singleImageEngines"] = [
-        {"name": name, "available": _available(name)} for name in (*SINGLE_IMAGE_ENGINES, *CLOUD_ENGINES)
+        {"name": name, "available": _available(name)} for name in (*SINGLE_IMAGE_ENGINES, *CLOUD_ENGINES, "dgx")
     ]
     result["agentMultiviewEngines"] = [
         item["name"] for item in result["singleImageEngines"]
@@ -198,10 +201,10 @@ def status():
         except (ImportError, OSError):
             result["triposrInstalled"] = False
             next(item for item in result["singleImageEngines"] if item["name"] == "triposr")["available"] = False
-    if not result["triposrInstalled"] and (Path(config.TRIPOSR_DIR) / "tsr").is_dir():
+    if not result["triposrInstalled"]:
         result["triposrModel"] = {
             "status": "error", "device": "cpu", "progress": 0,
-            "stage": "TripoSR 运行环境未就绪", "error": "未能加载本地 PyTorch 运行环境",
+            "stage": "TripoSR 运行环境未就绪", "error": "本地 TripoSR 源码或 PyTorch 依赖未就绪",
         }
     if result["hunyuanInstalled"]:
         from .hunyuan_engine import model_status as hunyuan_status

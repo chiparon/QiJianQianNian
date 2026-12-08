@@ -1,0 +1,18 @@
+[Unit]
+Description=Porcelain-Agent3D private Hunyuan inference
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/porcelain-agent3d/worker
+Environment=HF_HUB_OFFLINE=1
+Environment=TRANSFORMERS_OFFLINE=1
+Environment=OMP_NUM_THREADS=8
+Environment=PYTHONUNBUFFERED=1
+ExecStart=%h/porcelain-agent3d/venv/bin/python -m uvicorn service:app --host 127.0.0.1 --port 8786
+Restart=on-failure
+RestartSec=5
+UMask=0077
+
+[Install]
+WantedBy=default.target

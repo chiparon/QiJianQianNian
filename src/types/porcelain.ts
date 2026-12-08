@@ -194,10 +194,11 @@ export interface PersonalizedMatch {
 export type TaskStatus =
   'idle' | 'processing' | 'success' | 'error' | 'cancelled'
 
-export type AgentEngine = 'auto' | 'hunyuan_cloud' | 'tripo_cloud' | 'hunyuan' | 'triposr' | 'silhouette'
+export type AgentEngine = 'auto' | 'dgx' | 'hunyuan_cloud' | 'tripo_cloud' | 'hunyuan' | 'triposr' | 'silhouette'
 export type RefineMode = 'auto' | 'fast' | 'deep'
 export type CaptureRisk = 'top' | 'bottom' | 'left' | 'right' | 'glare' | 'reflection' | 'tilt' | 'dim' | 'clutter' | 'side-shadow' | 'plain-glaze'
 export interface CaptureEvidence {
+  extraViews?: Partial<Record<"left" | "back", File>>
   risks: CaptureRisk[]
   sideImage?: File
   depthHint?: number
