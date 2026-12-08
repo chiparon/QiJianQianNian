@@ -15,9 +15,12 @@ _lock = threading.Lock()
 _session = None
 
 
+def model_cache_dir() -> Path:
+    return Path(os.environ.get("U2NET_HOME") or Path(__file__).resolve().parents[1] / "cache" / "rembg")
+
+
 def _model_path() -> Path:
-    root = Path(os.environ.get("U2NET_HOME", Path(__file__).resolve().parents[1] / "cache" / "rembg"))
-    return root / "u2netp.onnx"
+    return model_cache_dir() / "u2netp.onnx"
 
 
 def _ensure_model() -> Path:
@@ -75,3 +78,8 @@ def remove_background(image: Image.Image) -> Image.Image:
     mask = Image.fromarray((np.squeeze(prediction) * 255).astype(np.uint8), mode="L")
     original.putalpha(mask.resize(original.size, Image.Resampling.LANCZOS))
     return original
+
+
+if __name__ == "__main__":
+    # Provision explicitly; requests without cached weights can still run offline.
+    print(_ensure_model())

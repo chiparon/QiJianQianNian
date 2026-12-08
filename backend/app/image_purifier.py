@@ -11,7 +11,7 @@ from PIL import Image, ImageOps
 from scipy.ndimage import gaussian_filter1d, grey_opening, label
 
 from . import tokenhub_image_engine
-from .foreground import remove_background
+from .foreground import model_cache_dir, remove_background
 from .providers import ProviderError, ProviderHTTPError, post_json
 
 ANGLES = {'right': '右侧 90°', 'back': '背面 180°', 'left': '左侧 90°'}
@@ -105,7 +105,7 @@ def _birefnet_mask(logits):
 
 def _segment(image):
     warnings = []
-    cache = Path(os.getenv('U2NET_HOME', ''))
+    cache = model_cache_dir()
     bundled = cache / 'BiRefNet-general-epoch_244.onnx'
     path = os.getenv('QJQN_BIREFNET_ONNX') or (str(bundled) if bundled.is_file() else None)
     if path:

@@ -1,0 +1,112 @@
+{
+  "object": 42505,
+  "source_files": [
+    "front-DP342648.jpg",
+    "side-DP342660.jpg"
+  ],
+  "before_job": "9c66a78c8103404da08b7fdcf0437b40",
+  "after_job": "c336d423ec784e69b1556817a66f1129",
+  "task": "6a52555c-8109-48e1-a0d2-2ef1d1983c6c",
+  "alpha_threshold": 128,
+  "masks": {
+    "front": {
+      "before": {
+        "alpha_pixels": 91459,
+        "bbox_width_px": 314
+      },
+      "after": {
+        "alpha_pixels": 80096,
+        "bbox_width_px": 297
+      },
+      "removed": 11390,
+      "added": 27
+    },
+    "right": {
+      "before": {
+        "alpha_pixels": 63668,
+        "bbox_width_px": 264
+      },
+      "after": {
+        "alpha_pixels": 53025,
+        "bbox_width_px": 188
+      },
+      "removed": 10672,
+      "added": 29
+    }
+  },
+  "before_side": {
+    "source": "photo-pair",
+    "hint": null,
+    "frontMethod": "GrabCut",
+    "sideMethod": "GrabCut",
+    "reflectionCut": null,
+    "frontWidthHeight": 0.7018,
+    "sideWidthHeight": 0.567,
+    "ratio": 0.8078,
+    "measuredRatio": 0.8078
+  },
+  "after_side": {
+    "source": "photo-pair",
+    "hint": null,
+    "frontMethod": "U2NetP",
+    "sideMethod": "U2NetP",
+    "reflectionCut": null,
+    "frontWidthHeight": 0.6876,
+    "sideWidthHeight": 0.4359,
+    "ratio": 0.6339,
+    "measuredRatio": 0.6339
+  },
+  "before_mesh_depth_ratio": 0.6039463927546723,
+  "after_mesh_depth_ratio": 0.7551995558542548,
+  "published_version": "v1",
+  "dgx_glb": {
+    "bytes": 9014032,
+    "faces": 110000,
+    "vertices": 55000,
+    "watertight": true,
+    "maps": [
+      {
+        "baseColorTexture": [
+          2048,
+          2048
+        ],
+        "metallicRoughnessTexture": [
+          2048,
+          2048
+        ]
+      }
+    ],
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0
+  },
+  "published": {
+    "bytes": 9047916,
+    "faces": 110000,
+    "vertices": 55000,
+    "watertight": true,
+    "maps": [
+      {
+        "baseColorTexture": [
+          2048,
+          2048
+        ],
+        "metallicRoughnessTexture": [
+          2048,
+          2048
+        ]
+      }
+    ],
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0
+  },
+  "downstream_http_success": [
+    "measure",
+    "quality",
+    "compare",
+    "fingerprint/search",
+    "evolution/match",
+    "explain/all"
+  ],
+  "shape_seconds": 89.49,
+  "paint_seconds": 78.32
+}

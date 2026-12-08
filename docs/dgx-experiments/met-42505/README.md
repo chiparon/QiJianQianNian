@@ -51,9 +51,32 @@ Hunyuan Paint 在 `DifferentiableRenderer/mesh_utils.py` 的 `_create_obj_conten
 
 本地 10 项相关回归和 DGX 上真实 OBJ 写入器的精度回归均通过。修复后工作台六个下游接口全部成功。参见[修复后实测](metrics-fixed.json)、[旧作业逐阶段检查](precision-before.json)及[新作业逐阶段检查](precision-after.json)。
 
+## 去除拍摄阴影后的同图复跑
+
+对照基线是上一轮**已修复水密导出**的 GrabCut 作业。本次使用完全相同的两张 JPEG 和相同的 Hunyuan 推理配置。在工作台缓存并校验项目已有的 U2NetP 权重，正面与侧面均改由它提取前景，未手工描边或补画。以下叠图使用 DGX 实际收到的透明 PNG，前后共享原始照片坐标，以 alpha > 128 计算轮廓。
+
+![馆方照片叠加旧、新轮廓及对应的去背景输入](shadow-contours.jpg)
+
+| 指标 | GrabCut（基线） | U2NetP（本次） |
+| --- | ---: | ---: |
+| 正面 / 侧面轮廓包围框宽度，像素 | 314 / 264 | 297 / 188 |
+| 正面 / 侧面前景面积，像素 | 91,459 / 63,668 | 80,096 / 53,025 |
+| 正面 / 侧面器腹宽度除以各自器高 | 0.7018 / 0.5670 | 0.6876 / 0.4359 |
+| 照片估计的厚宽比 | 0.8078 | 0.6339 |
+| 发布网格的腹部厚宽比 | 0.6039 | 0.7552 |
+| DGX 导出与发布 GLB 的水密检查 | 均通过 | 均通过 |
+
+侧面腹部右缘突出的投影已去除，正面双耳开孔更清楚。照片比值按器高归一后，在器腹区间取接近最大值的宽度计算，与整张蒙版的包围框宽度口径不同。
+
+![去阴影前后工作台发布模型四视图](shadow-models.png)
+
+**输入侧面变窄，生成模型的腹部反而变厚。** 以同一份净化后照片估计值 0.6339 为参照，旧模型相差约 0.0300，新模型相差约 0.1213。新模型的正面轮廓更干净，但不能据此认定厚度更准确；本件没有独立的厚度实测值或扫描真值。
+
+本次 DGX 几何耗时 89.49 秒，Paint 耗时 78.32 秒。分别读回 DGX 带材质 GLB 与工作台发布 GLB，两者均为 110,000 面、55,000 个焊接后顶点、0 条开放边、0 条非流形边，均包含两张 2048² PBR 贴图。工作台六个下游接口成功，本地 99 项回归通过。见[机器可读对照数据](shadow-metrics.json)。
+
 ## 复跑
 
-在已连接 DGX 的工作台上，用项目的 Python 环境从仓库根目录执行以下命令。交互输入隔离实验账号的密码，已有账号可省略 `--register`。
+复现去阴影结果时，先在工作台的 `backend` 目录用项目 Python 执行 `python -m app.foreground`，使用 U2NetP 且不配置更高优先级的 BiRefNet。再从仓库根目录执行以下命令。交互输入隔离实验账号的密码，已有账号可省略 `--register`。
 
 ```sh
 python deploy/dgx/smoke_workbench.py docs/dgx-experiments/met-42505/front-DP342648.jpg docs/dgx-experiments/met-42505/side-DP342660.jpg backend/cache/dgx-workbench/met-42505 --category 扁壶 --username met42505_run --register

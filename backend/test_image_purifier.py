@@ -2,12 +2,14 @@
 import base64
 import os
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 import numpy as np
 from PIL import Image
 
 from app.image_purifier import _birefnet_mask, _edit, _foreground, detect_reflection_cut, encode_image, measure_paired_depth
+from app.foreground import model_cache_dir, remove_background
 from app.providers import ProviderHTTPError
 
 
@@ -41,6 +43,23 @@ class ImagePurifierTest(unittest.TestCase):
         front = vessel(320, .30)
         self.assertAlmostEqual(measure_paired_depth(front, vessel(220, .30))['ratio'], 1, delta=.02)
         self.assertAlmostEqual(measure_paired_depth(front, vessel(220, .12))['ratio'], .40, delta=.02)
+
+    def test_real_flask_shadow_and_handle_when_weights_are_cached(self):
+        if not (model_cache_dir() / 'u2netp.onnx').is_file():
+            self.skipTest('run python -m app.foreground to cache the segmentation weights')
+        photos = Path(__file__).resolve().parents[1] / 'docs/dgx-experiments/met-42505'
+        masks = []
+        for name in ('front-DP342648.jpg', 'side-DP342660.jpg'):
+            with Image.open(photos / name) as image:
+                rgba = remove_background(image)
+            rgba.putalpha(rgba.getchannel('A').point(lambda v: 255 if v > 150 else 0))
+            masks.append(rgba)
+        front, side = [m.getchannel('A') for m in masks]
+        self.assertEqual(front.getpixel((286, 225)), 0)    # right handle opening
+        self.assertEqual(side.getpixel((351, 380)), 0)     # cast shadow
+        self.assertEqual(side.getpixel((245, 400)), 255)   # painted body
+        ratio = measure_paired_depth(*masks)['ratio']
+        self.assertTrue(.62 < ratio < .65, ratio)
 
     def test_detects_foot_seam_and_discards_reflection(self):
         image, mask, line = mirrored_vessel()

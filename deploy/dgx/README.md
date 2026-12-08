@@ -42,6 +42,10 @@ cd backend
 
 在「三维复原 → 智能体重建」选择 DGX，上传同一件器物的正面和右侧面照片。背、左两张可选。平台先核验轮廓和厚宽比，随后调用远端。返回的 GLB 进入本地材质保留、几何检查、侧图校正和版本发布流程。可以用发布版本查看形态对比、以形搜形、历史演化和讲解。DGX 模型在未配置文本服务时显示基于网格测量的部位说明；演示模式也使用这种说明。
 
+## 工作台去背景
+
+在工作台的 `backend` 目录用项目 Python 执行 `python -m app.foreground`，提前下载并校验 U2NetP 权重。默认缓存为 `backend/cache/rembg`，可用 `U2NET_HOME` 改写。权重留在本机，不随 Git 提交。如果已经配置 BiRefNet，它仍优先；两者均不可用时才退回 GrabCut。验收记录中的 `side.frontMethod` 和 `side.sideMethod` 可用于核对本次实际采用的分割方法。
+
 ## 重建环境或复现实验
 
 使用已支持 GB10 的 ARM64 CUDA PyTorch 环境。先运行真实 CUDA 张量运算；本机实验使用 PyTorch 2.13.0+cu132、TorchVision 0.28.0+cu132 和 CUDA 13.0 编译器。请保留前述版本的上游代码。模型使用各自上游许可。
