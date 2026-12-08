@@ -10,7 +10,7 @@ from pathlib import Path
 import httpx
 
 
-def run(url, username, password, front, right, out, register, left=None, back=None):
+def run(url, username, password, front, right, out, register, left=None, back=None, category="梅瓶"):
     out.mkdir(parents=True, exist_ok=True)
     with httpx.Client(base_url=url, timeout=120., trust_env=False) as c:
         c.post('/api/auth/'+('register' if register else 'login'),
@@ -41,11 +41,11 @@ def run(url, username, password, front, right, out, register, left=None, back=No
             ('measure',payload),('quality',payload),
             ('compare',{'leftId':task,'leftModelUrl':model,'rightId':'cma-119681'}),
             ('fingerprint/search',{**payload,'top':3}),
-            ('evolution/match',{**payload,'category':'梅瓶','features':[]}),
-            ('explain/all',{**payload,'porcelainId':task,'name':'梅瓶','category':'梅瓶'})):
+            ('evolution/match',{**payload,'category':category,'features':[]}),
+            ('explain/all',{**payload,'porcelainId':task,'name':category,'category':category})):
             results[route]=c.post('/api/'+route,json=body).raise_for_status().json()
         (out/'published.glb').write_bytes(c.get(model).raise_for_status().content)
-        (out/'inspection.png').write_bytes(c.get(data['versions'][0]['renderUrl']).raise_for_status().content)
+        (out/'inspection.png').write_bytes(c.get(next(v['renderUrl'] for v in data['versions'] if v['id']==data['currentVersion'])).raise_for_status().content)
         from verify_glb import inspect
         report=dict(taskId=task, version=data['currentVersion'], method=data['porcelain']['modelMethod'],
                     versions=[{'id':v['id'],'source':v['source'],'assessment':v['assessment']} for v in data['versions']],
@@ -61,9 +61,10 @@ if __name__=='__main__':
     for name in ('front','right','out'):p.add_argument(name,type=Path)
     p.add_argument('--url',default='http://127.0.0.1:8774')
     p.add_argument('--username',required=True)
+    p.add_argument('--category', default='梅瓶')
     p.add_argument('--left',type=Path)
     p.add_argument('--back',type=Path)
     p.add_argument('--register',action='store_true')
     a=p.parse_args()
     run(a.url,a.username,os.environ.get('QJQN_SMOKE_PASSWORD') or getpass.getpass(),
-        a.front,a.right,a.out,a.register,a.left,a.back)
+        a.front,a.right,a.out,a.register,a.left,a.back,a.category)

@@ -49,3 +49,7 @@
 ## 文件
 
 本机双视角 GLB 保存在 `backend/cache/dgx-workbench/meiping/meiping-pbr.glb`，四视角发布模型保存在 `backend/cache/dgx-workbench/flat-four/published.glb`。服务端原始白模、OBJ、材质图片和日志位于 DGX 的 `~/porcelain-agent3d/jobs/`。模型权重和实验数据库没有加入 Git。
+
+## 真实馆藏照片复跑
+
+[明代景德镇青花扁壶的双视角实验](met-42505/README.md)使用同一件藏品的正面和窄侧面实拍，附实际输入、生成截图和验收数据。

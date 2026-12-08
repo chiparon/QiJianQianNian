@@ -1,0 +1,77 @@
+{
+  "object_id": 42505,
+  "accession": "1991.253.37",
+  "front_photo": "DP342648",
+  "side_photo": "DP342660",
+  "task": "e2f3d6e8-b73c-4d92-8d0a-9c0b707c1125",
+  "dgx_job": "9f39b31b15054825afceb9ba8f266669",
+  "shape_seconds": 89.99,
+  "paint_seconds": 86.76,
+  "shape_peak_cuda_gib": 5.691,
+  "paint_peak_cuda_gib": 13.443,
+  "raw_faces": 651132,
+  "raw_watertight": false,
+  "paint_input_faces": 110000,
+  "paint_input_watertight": true,
+  "dgx_glb": {
+    "bytes": 9849192,
+    "faces": 110000,
+    "vertices": 54999,
+    "watertight": false,
+    "maps": [
+      {
+        "baseColorTexture": [
+          2048,
+          2048
+        ],
+        "metallicRoughnessTexture": [
+          2048,
+          2048
+        ]
+      }
+    ]
+  },
+  "published_version": "v1",
+  "published": {
+    "bytes": 9884288,
+    "faces": 110000,
+    "vertices": 54999,
+    "watertight": false,
+    "maps": [
+      {
+        "baseColorTexture": [
+          2048,
+          2048
+        ],
+        "metallicRoughnessTexture": [
+          2048,
+          2048
+        ]
+      }
+    ]
+  },
+  "published_edges": {
+    "boundary_edges": 0,
+    "edges_shared_by_more_than_two_faces": 2
+  },
+  "side": {
+    "source": "photo-pair",
+    "hint": null,
+    "frontMethod": "GrabCut",
+    "sideMethod": "GrabCut",
+    "reflectionCut": null,
+    "frontWidthHeight": 0.7018,
+    "sideWidthHeight": 0.567,
+    "ratio": 0.8078,
+    "measuredRatio": 0.8078
+  },
+  "mesh_depth_ratio": 0.6039463317263398,
+  "downstream_http_success": [
+    "measure",
+    "quality",
+    "compare",
+    "fingerprint/search",
+    "evolution/match",
+    "explain/all"
+  ]
+}
