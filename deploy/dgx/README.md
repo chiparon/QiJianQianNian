@@ -54,3 +54,14 @@ cd backend
 6. 在工作台一侧运行 `deploy/dgx/smoke_workbench.py`，传入未净化的正面和右侧照片、输出目录、测试用户名，可以附加左、背两张。脚本实际调用远端推理并访问各教学接口。实验报告将分别记录模型数据和离线讲解来源。
 
 `GET /health` 报告服务就绪状态。`POST /generate` 使用 multipart 字段 front/right/back/left 返回二进制 GLB，GPU 正忙时返回 409。Windows 应用通过本地 SSH 转发访问这两个接口。推理产物保留在用户机器上，服务不会上传到商业 3D 服务。
+
+## 已有 DGX 安装升级
+
+将本目录更新后的脚本同步到部署目录的 `worker/` 后，在 DGX 的 `~/porcelain-agent3d` 中运行：
+
+```sh
+venv/bin/python worker/prepare_source.py
+venv/bin/python worker/test_obj_precision.py
+```
+
+补丁将 Hunyuan Paint 的中间 OBJ 顶点坐标改为九位有效数字，保留 float32 顶点差异。UV 与三角面索引格式保持原样。推理进程会重新读取输出 GLB 检查内嵌贴图和水密性；水密检查失败时不会将该文件返回工作台。可对已有作业执行 `venv/bin/python worker/trace_precision.py jobs/<job-id>`，比较同一张上色前网格在两种坐标精度下的边，以及实际导出的 OBJ 和 GLB。

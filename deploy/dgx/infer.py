@@ -69,7 +69,12 @@ def paint(job):
     if normal.is_file():
         mat.normalTexture = Image.open(normal).convert("RGB")
     mesh.visual.material = mat
-    mesh.export(job / "result.glb")
+    target = job / "result.glb"
+    mesh.export(target)
+    from verify_glb import inspect
+    report = inspect(target)
+    if not report["watertight"]:
+        raise ValueError(f"PBR export failed watertight check: {report}")
 
 
 if __name__ == "__main__":

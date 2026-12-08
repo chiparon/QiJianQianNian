@@ -20,3 +20,8 @@ replace(paint / "utils/multiview_utils.py",
         "model_path = config.multiview_pretrained_path if os.path.isdir(config.multiview_pretrained_path) else huggingface_hub.snapshot_download(")
 replace(paint / "DifferentiableRenderer/mesh_utils.py", "import bpy\n",
         "try:\n    import bpy\nexcept ModuleNotFoundError:\n    bpy = None  # Only used by the optional Blender export.\n")
+
+# Nine significant decimal digits round-trip IEEE float32 POSITION values.
+# Keep UV coordinates, face ordering and texture serialization unchanged.
+replace(paint / "DifferentiableRenderer/mesh_utils.py",
+        'fmt="v %.6f %.6f %.6f"', 'fmt="v %.9g %.9g %.9g"')

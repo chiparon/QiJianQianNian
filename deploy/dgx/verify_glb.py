@@ -22,6 +22,7 @@ def inspect(path):
     mesh.merge_vertices()
     if not len(mesh.faces) or not np.isfinite(mesh.vertices).all():
         raise ValueError('Bad geometry')
+    incidence = np.bincount(mesh.edges_unique_inverse)
     maps = []
     for m in parts:
         mat = m.visual.material
@@ -37,7 +38,9 @@ def inspect(path):
     if any('bufferView' not in image for image in doc['images']):
         raise ValueError('Expected embedded texture images')
     return dict(bytes=length, faces=len(mesh.faces), vertices=len(mesh.vertices),
-                watertight=bool(mesh.is_watertight), maps=maps)
+                watertight=bool(mesh.is_watertight), maps=maps,
+                boundary_edges=int(np.count_nonzero(incidence == 1)),
+                nonmanifold_edges=int(np.count_nonzero(incidence > 2)))
 
 
 if __name__ == '__main__':

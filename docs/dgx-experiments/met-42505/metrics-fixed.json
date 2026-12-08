@@ -1,0 +1,69 @@
+{
+  "task": "9dae7b82-49ad-4342-8075-c09c35b02fac",
+  "dgx_job": "9c66a78c8103404da08b7fdcf0437b40",
+  "shape_seconds": 89.15,
+  "paint_seconds": 86.24,
+  "shape_peak_cuda_gib": 5.691,
+  "paint_peak_cuda_gib": 13.441,
+  "dgx_glb": {
+    "bytes": 9849192,
+    "faces": 110000,
+    "vertices": 55000,
+    "watertight": true,
+    "maps": [
+      {
+        "baseColorTexture": [
+          2048,
+          2048
+        ],
+        "metallicRoughnessTexture": [
+          2048,
+          2048
+        ]
+      }
+    ],
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0
+  },
+  "published_version": "v1",
+  "published": {
+    "bytes": 9884288,
+    "faces": 110000,
+    "vertices": 55000,
+    "watertight": true,
+    "maps": [
+      {
+        "baseColorTexture": [
+          2048,
+          2048
+        ],
+        "metallicRoughnessTexture": [
+          2048,
+          2048
+        ]
+      }
+    ],
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0
+  },
+  "downstream_http_success": [
+    "measure",
+    "quality",
+    "compare",
+    "fingerprint/search",
+    "evolution/match",
+    "explain/all"
+  ],
+  "side": {
+    "source": "photo-pair",
+    "hint": null,
+    "frontMethod": "GrabCut",
+    "sideMethod": "GrabCut",
+    "reflectionCut": null,
+    "frontWidthHeight": 0.7018,
+    "sideWidthHeight": 0.567,
+    "ratio": 0.8078,
+    "measuredRatio": 0.8078
+  },
+  "mesh_depth_ratio": 0.6039463927546723
+}

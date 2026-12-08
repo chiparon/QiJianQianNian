@@ -1,0 +1,70 @@
+{
+  "paint_input_float32": {
+    "positions": 55000,
+    "faces": 110000,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "examples": []
+  },
+  "old_position_format": {
+    "positions": 54999,
+    "faces": 110000,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 2,
+    "examples": [
+      {
+        "xyz": [
+          [
+            0.6271259784698486,
+            -0.029160000383853912,
+            -0.09278199821710587
+          ],
+          [
+            0.6282680034637451,
+            -0.03446200117468834,
+            -0.08748000115156174
+          ]
+        ],
+        "incident_faces": 4
+      },
+      {
+        "xyz": [
+          [
+            0.6282680034637451,
+            -0.03446200117468834,
+            -0.08748000115156174
+          ],
+          [
+            0.6282680034637451,
+            -0.03446200117468834,
+            -0.08747699856758118
+          ]
+        ],
+        "incident_faces": 4
+      }
+    ],
+    "float32_positions_round_trip": false
+  },
+  "new_position_format": {
+    "positions": 55000,
+    "faces": 110000,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "examples": [],
+    "float32_positions_round_trip": true
+  },
+  "paint.obj": {
+    "positions": 55000,
+    "faces": 110000,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "examples": []
+  },
+  "result.glb": {
+    "positions": 55000,
+    "faces": 110000,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "examples": []
+  }
+}
